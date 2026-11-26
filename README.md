@@ -1,6 +1,6 @@
 # Touchline
 
-[Play Touchline](https://touchline-tactics-puzzles.osteenjv.chatgpt.site)
+[Play Touchline](https://jvosteen.github.io/touchline/)
 
 Touchline is an untimed soccer tactics and rules puzzle game. Read a match situation, pick a move or a referee's decision, and unlock a short lesson explaining the clues and what to watch for in a real match.
 
