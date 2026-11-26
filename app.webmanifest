@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Touchline",
+  "short_name": "Touchline",
+  "description": "Bite-sized soccer tactics puzzles",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131319",
+  "theme_color": "#131319",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-large.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
