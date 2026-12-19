@@ -1,7 +1,8 @@
 const CACHE_PREFIX = 'touchline-app-';
-const CACHE_NAME = CACHE_PREFIX + '4';
+const CACHE_NAME = CACHE_PREFIX + '5';
 const shellFiles = [
-  './', './styles.css', './puzzles.js', './app.js',
+  './', './match.css', './match.js', './fixtures.js', './engine.js', './pitch.js',
+  './stadium.js', './avatars.js', './players.js', './academy.html', './styles.css', './puzzles.js', './app.js',
   './pack-attack.js', './pack-defense.js', './pack-set-pieces.js', './pack-rules.js',
   './app.webmanifest', './icon.png', './icon-large.png', './icon-maskable.png', './apple-touch-icon.png',
   './fonts/barlow-condensed.woff2', './fonts/dm-sans.woff2', './fonts/ibm-plex-mono.woff2'

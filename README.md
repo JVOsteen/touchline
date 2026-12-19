@@ -2,9 +2,22 @@
 
 [Play Touchline](https://jvosteen.github.io/touchline/)
 
-Touchline is an untimed soccer tactics and rules puzzle game. Read a match situation, pick a move or a referee's decision, and unlock a short lesson explaining the clues and what to watch for in a real match.
+Manage Riverside through 12 short soccer challenges. Beat the press, drag a marker out of position, or protect a one-goal lead in the final minute. Time pauses while you think.
 
-The lineup contains 110 puzzles, from switching play and defending corners to pressing, counterattacks, and the Laws of the Game. Filter by topic or difficulty to find a puzzle. Progress is saved in your browser, and the game works offline after its first visit.
+## Play a match
+
+* Tap a yellow teammate to pass. Drag a player without the ball into space, or choose **Run** and tap a player and a destination.
+* Use **Shoot** for the best available corner, or tap a side of the goal to aim.
+* When defending, move players across the passing routes. Choose **Play attack** to test your shape.
+* Use **Show hint** to read the passing lanes. After a move ends, pause the replay and step through it to see how the opposition reacted.
+
+Each match awards up to three stars. Win the challenge, avoid hints, and finish without a missed chance or turnover to collect all three. Replay a fixture to improve your best score.
+
+## Academy
+
+The Academy contains 110 exercises covering attack, defense, transitions, set pieces, and the Laws of the Game. There are 43 interactive board puzzles and 67 text exercises. Each match links to a related lesson.
+
+Progress stays in your browser on this device. Add the game to your phone’s home screen for quick access. Once the first visit has finished loading and caching, both modes work offline.
 
 ## Run locally
 
@@ -14,6 +27,8 @@ Start a static server from this directory with Python 3.
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The puzzle collections live in `puzzles.js` and the four `pack-*.js` files. If you change the app or puzzle files, bump the cache version in `sw.js` so returning browsers get the update.
+Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The scenarios live in `fixtures.js`, the match rules in `engine.js`, and the Academy collections live in `puzzles.js` and the four `pack-*.js` files. If you change the app or puzzle files, bump the cache version in `sw.js` so returning browsers get the update.
+
+Run `node test-matchday.cjs` to check a winning line for each match and key failure cases.
 
 The included Barlow Condensed, DM Sans, and IBM Plex Mono fonts come with their SIL Open Font License notices in [the fonts directory](fonts/).

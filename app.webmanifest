@@ -2,12 +2,12 @@
   "id": "./",
   "name": "Touchline",
   "short_name": "Touchline",
-  "description": "Bite-sized soccer tactics puzzles",
+  "description": "Play soccer tactics challenges and study your moves.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#131319",
-  "theme_color": "#131319",
+  "background_color": "#101627",
+  "theme_color": "#101627",
   "icons": [
     {
       "src": "icon.png",

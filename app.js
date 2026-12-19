@@ -31,6 +31,10 @@ function loadProgress() {
   return {};
 }
 
+function puzzleFromHash() {
+  return puzzles.find(item => item.id === location.hash.slice(1));
+}
+
 const saved = loadProgress();
 const solved = new Set(Array.isArray(saved.solved) ? saved.solved.filter(id => puzzles.some(item => item.id === id)) : []);
 const pitch = byId('pitch');
@@ -38,6 +42,7 @@ const canvas = byId('trajectory');
 const layer = byId('players');
 const library = byId('library');
 const moveOptions = byId('move-options');
+const boardSelection = byId('board-selection');
 const caption = byId('offline-status');
 const difficultyFilter = byId('difficulty-filter');
 const topicFilter = byId('topic-filter');
@@ -48,10 +53,11 @@ for (const category of categories) topicFilter.append(new Option(category, categ
 if (difficulties.includes(saved.difficulty)) difficultyFilter.value = saved.difficulty;
 if (categories.includes(saved.category)) topicFilter.value = saved.category;
 
-let puzzle = puzzles.find(item => item.id === saved.active) ?? puzzles[0];
-let selected = puzzle.options.find(option => option.id === saved.selected)?.id ?? null;
+let puzzle = puzzleFromHash() ?? puzzles.find(item => item.id === saved.active) ?? puzzles[0];
+const resuming = saved.active === puzzle.id;
+let selected = resuming ? puzzle.options.find(option => option.id === saved.selected)?.id ?? null : null;
 let wrong = selected && saved.wrong === selected && selected !== puzzle.answer ? selected : null;
-let showingLesson = solved.has(puzzle.id) && saved.showingLesson !== false;
+let showingLesson = solved.has(puzzle.id) && (!resuming || saved.showingLesson !== false);
 let hintOpen = false;
 let localSaving = true;
 let offlineReady = false;
@@ -154,13 +160,14 @@ function renderPitch() {
 
   const active = currentOption();
   const pieces = puzzle.players.map(player => {
-    const optionIndex = puzzle.options.findIndex(option => option.to === player.id);
-    const option = puzzle.options[optionIndex];
+    const option = puzzle.options.find(option => option.to === player.id);
     const playable = option && !showingLesson;
     const possession = player.id === puzzle.ball;
     const piece = element(playable ? 'button' : 'span', 'player ' + player.side, String(player.number));
     const side = player.side === 'home' ? 'Your' : 'Opposition';
-    piece.setAttribute('aria-label', [side + ' #' + player.number, player.role, possession ? 'has the ball' : '', option ? 'move ' + letters[optionIndex] : ''].filter(Boolean).join(', '));
+    piece.setAttribute('aria-label', [
+      side + ' #' + player.number, player.role, possession ? 'has the ball' : '', playable ? option.label : ''
+    ].filter(Boolean).join(', '));
     playerPosition(piece, player.x, player.y);
     piece.classList.toggle('possession', possession);
     if (active?.to === player.id) piece.classList.add('selected');
@@ -170,10 +177,7 @@ function renderPitch() {
       piece.dataset.option = option.id;
       piece.setAttribute('aria-pressed', String(selected === option.id));
       piece.addEventListener('click', () => selectOption(option.id));
-      const label = element('span', 'target-tag', letters[optionIndex]);
-      label.setAttribute('aria-hidden', 'true');
-      piece.append(label);
-    }
+    } else piece.setAttribute('role', 'img');
     return piece;
   });
 
@@ -219,7 +223,7 @@ function drawTrajectory() {
   const startY = y1 + Math.sin(angle) * marker;
   const endX = x2 - Math.cos(angle) * marker;
   const endY = y2 - Math.sin(angle) * marker;
-  const color = showingLesson ? '#d1fb75' : wrong === selected ? '#f7a3b4' : '#f3fbe4';
+  const color = showingLesson ? '#ffda3d' : wrong === selected ? '#ff695d' : '#f5f7fb';
 
   context.strokeStyle = color;
   context.lineWidth = showingLesson ? 3 : 2;
@@ -238,6 +242,14 @@ function drawTrajectory() {
 }
 
 function renderChoices() {
+  const quiz = puzzle.format === 'quiz';
+  moveOptions.hidden = !quiz;
+  boardSelection.hidden = quiz;
+  if (!quiz) {
+    moveOptions.replaceChildren();
+    return;
+  }
+
   const choices = puzzle.options.map((option, index) => {
     const choice = element('label', 'move-option');
     const input = element('input');
@@ -265,8 +277,13 @@ function updateChoices() {
   layer.querySelectorAll('[data-option]').forEach(piece => {
     const active = piece.dataset.option === selected;
     piece.classList.toggle('selected', active);
+    piece.classList.toggle('tried', piece.dataset.option === wrong);
     piece.setAttribute('aria-pressed', String(active));
   });
+  if (!boardSelection.hidden) {
+    const action = currentOption()?.label ?? 'Tap a ringed player on the pitch.';
+    if (boardSelection.textContent !== action) boardSelection.textContent = action;
+  }
 
   const hint = byId('hint');
   hint.hidden = !hintOpen;
@@ -343,6 +360,7 @@ function focusSection(id) {
 }
 
 function openPuzzle(item, replay = false) {
+  history.replaceState(null, '', '#' + item.id);
   if (!replay && item.id === puzzle.id) {
     focusSection('puzzle-title');
     return;
@@ -371,7 +389,7 @@ function animateSolution(option) {
   const to = puzzle.players.find(player => player.id === option.to);
   const marker = element('span', 'ball');
   marker.setAttribute('aria-hidden', 'true');
-  if (option.kind === 'run') marker.style.background = '#d1fb75';
+  if (option.kind === 'run') marker.style.background = '#ffda3d';
   layer.append(marker);
   marker.animate([
     { left: from.x + '%', top: from.y + '%', opacity: 1 },
@@ -386,7 +404,9 @@ byId('check-move').addEventListener('click', () => {
     wrong = selected;
     updateChoices();
     persist();
-    const input = moveOptions.querySelector('input:checked');
+    const input = puzzle.format === 'quiz'
+      ? moveOptions.querySelector('input:checked')
+      : layer.querySelector('[aria-pressed="true"]');
     input?.focus({ preventScroll: true });
     return;
   }
@@ -433,6 +453,10 @@ byId('next-page').addEventListener('click', () => changePage(1));
 difficultyFilter.addEventListener('change', changeFilters);
 topicFilter.addEventListener('change', changeFilters);
 search.addEventListener('input', changeFilters);
+window.addEventListener('hashchange', () => {
+  const next = puzzleFromHash();
+  if (next) openPuzzle(next);
+});
 
 lineupPage = pageFor(puzzle);
 render();
