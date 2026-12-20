@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101627">
-  <meta name="description" content="Train your eye for soccer tactics. Read an 11v11 sequence, predict the opening and see what a coach’s adjustment changes.">
+  <meta name="description" content="Master 108 animated soccer scenarios. Read 11v11 tactics from Guardiola, Mourinho and Ferguson, predict the opening and test an adjustment.">
   <title>Touchline | Film Room</title>
   <link rel="icon" href="icon.png">
   <meta name="apple-mobile-web-app-title" content="Touchline">
@@ -16,6 +16,10 @@
   <script defer src="build-up.js"></script>
   <script defer src="final-third.js"></script>
   <script defer src="without-ball.js"></script>
+  <script defer src="guardiola.js"></script>
+  <script defer src="mourinho.js"></script>
+  <script defer src="ferguson.js"></script>
+  <script defer src="course.js"></script>
   <script defer src="film-pitch.js"></script>
   <script defer src="film.js"></script>
 </head>
@@ -25,7 +29,7 @@
     <a class="wordmark" href="./" aria-label="Touchline home"><canvas width="36" height="24" id="logo" aria-hidden="true"></canvas><b>TOUCH<span>LINE</span></b></a>
     <nav aria-label="Game">
       <a href="./" aria-current="page"><i data-icon="film"></i>Film Room</a>
-      <button id="scenes"><i data-icon="layers"></i>Clips</button>
+      <button id="scenes"><i data-icon="layers"></i>Library</button>
       <a href="matchday.html"><i data-icon="pitch"></i>Matchday</a>
       <a href="academy.html"><i data-icon="book"></i>Academy</a>
     </nav>
@@ -36,12 +40,20 @@
     </div>
   </div>
 </header>
+<div class="pathbar">
+  <div class="wrap" id="paths" role="group" aria-label="Choose your study path"></div>
+</div>
 <main class="wrap">
   <section class="arena" aria-label="Tactical camera">
     <div class="broadcast">
       <span class="kit yellow">Yellow <span>attacks right</span></span>
       <span id="live"></span>
       <span class="kit red">Red <span>attacks left</span></span>
+    </div>
+    <div id="spotHelp" hidden>
+      <span id="trackMessage">Tap up to three shirts to follow.</span>
+      <select id="trackSelect" aria-label="Choose a shirt to track"><option value="">Shirts</option></select>
+      <button id="untrack">Clear</button><button id="doneTracking">Done</button>
     </div>
     <canvas id="field" tabindex="0" aria-label="Full pitch. Mark your prediction by tapping the field or using the arrow keys, then Enter."></canvas>
     <div class="deck">
@@ -50,6 +62,7 @@
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub through the sequence">
       <button id="step" aria-label="Step forward" title="Step forward"><i data-icon="step"></i></button>
       <button id="speed" title="Playback speed" aria-label="Playback speed">1×</button>
+      <button id="follow" title="Follow players" aria-label="Follow players" aria-pressed="false"><i data-icon="shoot"></i><span>Track</span></button>
       <button id="trails" title="Movement trails" aria-label="Movement trails" aria-pressed="true"><i data-icon="layers"></i><span>Trails</span></button>
     </div>
     <div id="evidence" hidden></div>
@@ -57,6 +70,8 @@
   <aside id="readout" aria-label="Match analysis">
     <section id="task">
       <div class="meta"><button id="clip"></button><span id="phase"></span></div>
+      <span class="sr" id="contextInfo"></span>
+      <div class="context"><span id="coachName"></span><span id="difficulty"></span></div>
       <h1 id="title"></h1>
       <div class="eyebrow" id="kicker"></div>
       <p id="cue" role="status"></p>
@@ -69,20 +84,41 @@
     <section class="scout" id="scout">
       <h2>Watch it live</h2>
       <p id="assignment"></p>
-      <button id="note"><i data-icon="notes"></i>Match notes</button>
+      <div id="scoutActions"><button id="note"><i data-icon="notes"></i>Match notes</button><button id="guide"><i data-icon="book"></i>Coach guide</button></div>
     </section>
   </aside>
 </main>
 <dialog id="menu" aria-labelledby="menuTitle">
-  <div class="bar"><h2 id="menuTitle">Clip library</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="bar"><h2 id="menuTitle">Film library</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
   <p id="summary"></p>
+  <div class="filters">
+    <input type="search" id="query" placeholder="Search tactics or teams" aria-label="Search tactics or teams">
+    <select id="who" aria-label="Coach"></select>
+    <select id="stage" aria-label="Level"></select>
+    <select id="situation" aria-label="Phase of play"></select>
+    <select id="status" aria-label="Completion"><option value="all">Any progress</option><option value="new">Unplayed</option><option value="missed">Review misses</option><option value="read">Both correct</option></select>
+  </div>
+  <div class="libraryActions">
+    <span id="matches" role="status"></span>
+    <button id="clearFilters">Clear filters</button>
+    <button id="blind">Blind read</button>
+  </div>
   <div id="list"></div>
+</dialog>
+<dialog id="coachGuide" aria-labelledby="guideTitle">
+  <div class="bar"><h2 id="guideTitle">Coach guide</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="guideTabs" role="group" aria-label="Manager"></div>
+  <div id="profile"></div>
+  <button id="study" class="primary"></button>
 </dialog>
 <dialog id="instructions" aria-labelledby="helpTitle">
   <div class="bar"><h2 id="helpTitle">Train your eye</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
-  <p>Watch the players away from the ball. Each clip uses an original 11v11 animation to illustrate a pattern seen in professional soccer. The movements are fictional. Each clip links to an analysis of a real match for comparison.</p>
+  <p>Watch the players away from the ball. Each clip uses an original 11v11 animation to illustrate a pattern seen in professional soccer. The movements are fictional. The links connect each exercise to a real match, interview or tactical analysis. Each coach adapted to different teams and eras. The same pattern can appear under many managers.</p>
+  <h3>Choose a path</h3>
+  <p>Start with 12 foundations or pick a manager. Each coach has four sets of eight challenges. You’ll progress from spotting one cue to weighing several options under match pressure. Each coach’s color is marked beside the scenario title.</p>
+  <p>Open Library to search by tactic, phase or level. Review misses shows clips where your most recent viewing missed a prediction. Blind read mirrors a clip within your filters and hides the coaching cue.</p>
   <h3>Predict the next action</h3>
-  <p>At the freeze, tap the pitch to mark your prediction. Move your pin as often as you like before you commit. Use the timeline, slow motion and trails to find the clue.</p>
+  <p>At the freeze, tap the pitch to mark your prediction. Move your pin as often as you like before you commit. Use the timeline, slow motion and trails to find the clue. Choose Track and tap up to three shirts. Press Done to watch those players move. Open Track again to clear them.</p>
   <h3>Test a different plan</h3>
   <p>See how the first attack plays out. Then watch one adjustment from the same position and predict what new opening it creates. Your score measures how close you came to each scripted outcome. Other tactical options can be valid.</p>
   <h3>Take it to a live match</h3>

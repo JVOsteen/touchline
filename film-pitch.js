@@ -94,18 +94,56 @@ window.tacticalCamera = canvas => {
       }
     }
   }
-  function draw(frames,time,showTrails,pin,answer){
+  // Separate tightly marked shirt numbers at each keyframe in display space.
+  // Interpolate the adjusted endpoints so a run across a defender stays smooth.
+  // The underlying field coordinates are still used for grading predictions.
+  const layouts=new WeakMap();
+  function layout(frame){
+    const cached=layouts.get(frame);
+    if(cached&&cached.w===w&&cached.h===h)return cached.players;
+    const players=Object.fromEntries(Object.entries(frame.players).map(([id,p])=>[id,p.slice()]));
+    const pts=Object.values(players),sx=w*.00914,sy=h*.904/68;
+    for(let pass=0;pass<4;pass++){
+      let adjusted=false;
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const a=pts[i],b=pts[j];
+        const dx=(a[0]-b[0])*sx,dy=(a[1]-b[1])*sy;
+        const dist=Math.hypot(dx,dy),shift=(r*2+.6-dist)/2;
+        if(shift<.05)continue;
+        const x=(dist?dx/dist:1)*shift/sx,y=(dist?dy/dist:0)*shift/sy;
+        a[0]+=x;a[1]+=y;b[0]-=x;b[1]-=y;
+        adjusted=true;
+      }
+      if(!adjusted)break;
+    }
+    layouts.set(frame,{w,h,players});
+    return players;
+  }
+  let positions={};
+  function nearest([x,y]){
+    let best=null,min=Math.max(21,r*1.8);
+    for(const [id,[a,b]] of Object.entries(positions)){
+      const gap=Math.hypot(X(a)-X(x),Y(b)-Y(y));
+      if(gap<min){best=id;min=gap}
+    }
+    return best;
+  }
+  function draw(frames,time,showTrails,pin,answer,tracked){
     dirty=false;
     const index=Math.min(frames.length-2,Math.floor(time)),a=frames[index],b=frames[index+1],t=time-index;
     const ease=t*t*(3-2*t);
     const tokens=Object.keys(a.players);
-    const current=Object.fromEntries(tokens.map(id=>[id,mix(a.players[id],b.players[id],ease)]));
+    const from=layout(a),dest=layout(b);
+    const current=Object.fromEntries(tokens.map(id=>[id,mix(from[id],dest[id],ease)]));
+    positions=current;
     c.drawImage(grass,0,0,w,h);
     if(showTrails){
       for(let k=Math.max(0,index-1);k<=index;k++){
-        const origin=frames[k],next=frames[k+1],to=k===index?current:next.players;
+        const origin=frames[k],next=frames[k+1],starts=layout(origin),ends=layout(next);
+        const to=k===index?current:ends;
         for(const id of tokens) {
-          const p=origin.players[id],q=to[id];
+          if(tracked.size&&!tracked.has(id))continue;
+          const p=starts[id],q=to[id];
           if(Math.hypot(p[0]-q[0],p[1]-q[1])<2.3)continue;
           c.globalAlpha=k===index?.76:.34;
           line(p,q,id[0]==='H'?'#ffe979':'#ff9c91',Math.max(1.65,r*.22));
@@ -114,13 +152,22 @@ window.tacticalCamera = canvas => {
         c.globalAlpha=1;
         if(origin.ball!==next.ball){
           const frac=k===index?Math.max(0,Math.min(1,(t-.18)/.73)):1;
-          line(origin.players[origin.ball],mix(origin.players[origin.ball],next.players[next.ball],frac),
+          line(starts[origin.ball],mix(starts[origin.ball],ends[next.ball],frac),
             k===index?'#fffffff2':'#ffffff85',w<500?1.35:2.2,[4,5]);
         }
       }
     }
     const holder=a.ball===b.ball?a.ball:t<=.18?a.ball:t>=.91?b.ball:null;
-    for(const id of tokens)if(id!==holder)shirt(id,current[id],false);
+    for(const id of tracked){
+      const [x,y]=current[id];
+      circle(c,X(x),Y(y),r+5,'#6bffff35','#7af6ff',2);
+    }
+    for(const id of tokens){
+      if(id===holder)continue;
+      c.globalAlpha=tracked.size&&!tracked.has(id)?.53:1;
+      shirt(id,current[id],false);
+    }
+    c.globalAlpha=1;
     if(holder)shirt(holder,current[holder],true);
     const p=holder?current[holder]:mix(current[a.ball],current[b.ball],(t-.18)/.73);
     const side=p[1]>61?-1:1;
@@ -129,5 +176,5 @@ window.tacticalCamera = canvas => {
     if(pin)marker(pin,'#48eaff',true);
   }
   resize();new ResizeObserver(resize).observe(canvas);
-  return {point,draw,dirty:()=>dirty};
+  return {point,draw,nearest,dirty:()=>dirty};
 };

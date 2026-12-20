@@ -6,11 +6,24 @@ Touchline trains you to read a match from the touchline. Watch how a team create
 
 ## Film Room
 
-Start with 12 short 11v11 clips and 24 predictions. Follow the off-ball movement and tap the space you expect the play to reach when the clip freezes. Replay the sequence at half speed, inspect the movement trails, and compare the two plans from the same starting position.
+Film Room has **108 illustrated 11v11 scenarios and 216 predictions**. The first 12 teach the core patterns. Then study each coach in turn or follow one manager through all four levels.
 
-Each clip is an original animated illustration. The accompanying analysis links to a real example from UEFA or the FIFA Training Centre. A score measures how close your prediction was to the scripted play. There may be several sensible options on a real pitch.
+| Coach | Scenarios | What to look for |
+| --- | ---: | --- |
+| [Pep Guardiola](https://jvosteen.github.io/touchline/#guardiola) | 32 | Count the pressers and find the player the defense cannot cover. |
+| [José Mourinho](https://jvosteen.github.io/touchline/#mourinho) | 32 | Spot the passing lane a block leaves open and the outlet for a counter. |
+| [Sir Alex Ferguson](https://jvosteen.github.io/touchline/#ferguson) | 32 | Notice when a free passer triggers a run or changes who provides width. |
 
-Use **Clips** to try a blind read with the pitch mirrored and the opening cue hidden. During a real match, open **Match notes** and record repeated triggers, player movements, and adjustments. Your notes stay in your browser.
+Each path starts with eight clips about individual cues, then progresses through combinations, opposition adjustments and game management. The three managers adapted their tactics over time. Treat each example as one possible solution to a match problem.
+
+### Study a clip
+
+1. Select **Track** and tap up to three shirts. Choose **Done**, then replay the move to follow them away from the ball.
+2. At the freeze, tap the spot you expect the ball to reach. Watch the outcome and use **Freeze play** to compare your prediction with the decisive moment.
+3. Test the adjustment and make a second prediction from the changed shape. Compare both plans and read the linked match report, interview or tactical analysis.
+4. Use the **Coach guide** to choose a question for your next live match. Record what you saw in **Match notes**.
+
+Each animation is an original illustration. The score measures proximity to the scripted outcome. Other options can be tactically sound. In **Library**, filter by phase, level, coach or completion. **Review misses** shows the clips where your last attempt missed at least one prediction. **Blind read** mirrors a clip from your selection and hides the opening cue.
 
 ## Matchday
 
@@ -37,8 +50,8 @@ Start a static server from this directory with Python 3.
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. Film Room sequences live in `build-up.js`, `without-ball.js`, and `final-third.js`. The Matchday scenarios live in `fixtures.js`, the match rules in `engine.js`, and the Academy collections live in `puzzles.js` and the four `pack-*.js` files. If you change the app or puzzle files, bump the cache version in `sw.js` so returning browsers get the update.
+Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The Film Room course in `course.js` combines the foundation clips in `build-up.js`, `without-ball.js` and `final-third.js` with `guardiola.js`, `mourinho.js` and `ferguson.js`. The Matchday scenarios live in `fixtures.js`, the match rules in `engine.js`, and the Academy collections live in `puzzles.js` and the four `pack-*.js` files. If you change the app or puzzle files, bump the cache version in `sw.js` so returning browsers get the update.
 
-Run `node test-matchday.cjs` to check a winning line for each match and key failure cases.
+Run `node test-film.cjs` to validate the lineups, prediction targets and progression in all 108 scenarios. Run `node test-matchday.cjs` to check a winning line for each match and key failure cases.
 
 The included Barlow Condensed, DM Sans, and IBM Plex Mono fonts come with their SIL Open Font License notices in [the fonts directory](fonts/).
