@@ -157,3 +157,7 @@ dialog summary{cursor:pointer}
 #finish{padding-inline:15px}
 #report .sequence{font:var(--mono);font-size:12px;color:#bfcee9;line-height:1.5;border-top:1px solid var(--stroke);padding-top:14px}
 @media(max-width:680px){#reviewControls button{font-size:13px;min-width:0;flex:1;padding:0}}
+
+@media(min-width:901px) and (max-width:1150px){nav{gap:18px}nav i{display:none}}
+@media(min-width:681px) and (max-width:900px){nav{gap:12px}nav>*{font-size:13px}.wordmark{font-size:25px}#logo{width:31px}.options button{min-width:34px}.options #total{font-size:13px}}
+@media(max-width:680px){nav i{display:none}nav>*{font-size:clamp(12px,3.45vw,14px);white-space:nowrap}}

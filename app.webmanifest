@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Touchline",
   "short_name": "Touchline",
-  "description": "Play soccer tactics challenges and study your moves.",
+  "description": "Read 11v11 soccer tactics, compare coaching decisions and play match challenges.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
