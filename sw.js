@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'touchline-app-';
-const CACHE_NAME = CACHE_PREFIX + '11';
+const CACHE_NAME = CACHE_PREFIX + '12';
 const shellFiles = [
   './', './film.css', './film.js', './film-pitch.js', './brand.js',
   './course.js', './foundations.js', './klopp.js', './ancelotti.js', './simeone.js', './guardiola.js', './mourinho.js', './ferguson.js',
