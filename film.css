@@ -372,3 +372,21 @@ main{padding-top:clamp(16px,2.5vh,28px)}
   #seek{min-width:22px}
   #lensTools button{padding:4px 5px}
 }
+
+/* Give the installed app a solid, full-width edge behind the iOS status bar. */
+@media (display-mode: standalone) and (max-width: 900px) {
+  html {
+    background-color: #101627;
+    scroll-padding-top: calc(90px + env(safe-area-inset-top, 0px));
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #101627;
+    margin-left: calc(0px - env(safe-area-inset-left, 0px));
+    margin-right: calc(0px - env(safe-area-inset-right, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
