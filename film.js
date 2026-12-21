@@ -2,14 +2,6 @@
   const $=id=>document.getElementById(id);
   const {icon}=TouchUI;
   const {coaches,levels,chapters,clips,path,coachByKey}=Course;
-  const narrow=matchMedia('(max-width:900px)');
-  function orderEvidence(){
-    const card=$('evidence');
-    if(narrow.matches)$('readout').append(card);
-    else document.querySelector('.arena').append(card);
-  }
-  narrow.addEventListener('change',orderEvidence);
-  orderEvidence();
   const key='touchline-film-v1';
   let keyMoment=-1;
   const pad=n=>String(n).padStart(2,'0');
@@ -37,32 +29,133 @@
   },base.slice());
   const total=()=>clips.filter(c=>studied(c.index)).length;
   const maxPoints=()=>clips.reduce((sum,c)=>sum+points(c.index),0);
-  // Each path shows progress across the same underlying clips.
-  const paths=[{key:'all',short:'Full course',name:'Full course'},{key:'foundations',short:'Foundations',name:'Foundations'},...coaches];
-  const pathButtons=paths.map(item=>{
-    const btn=document.createElement('button');
-    btn.dataset.path=item.key;
-    btn.innerHTML='<span>'+item.short+'</span><small></small>';
-    btn.onclick=()=>startPath(item.key);
-    $('paths').append(btn);
-    return btn;
-  });
-  function startPath(key){
-    const track=path(key);
-    const next=track.find(c=>c.index===data.resume[key]&&!studied(c.index))||
-      track.find(c=>!studied(c.index))||track.find(c=>points(c.index)<2)||track[0];
-    data.path=key;
-    load(next.index);returnToField();
-  }
+  const first=path('foundations')[0];
+  let guided=false,mode='course',waiting=false,teaching=true,report=null,firstTry=[],startPending=false;
+  const hub=$('hub'),game=$('game');
+  const linked=(id,text)=>{const el=$(id);el.textContent=text;Tactics.link(el)};
+  const progress=()=>Training.showProgress();
   function score(){
-    pathButtons.forEach(btn=>{
-      const list=path(btn.dataset.path),n=list.filter(c=>studied(c.index)).length;
-      btn.setAttribute('aria-pressed',String(btn.dataset.path===data.path));
-      btn.querySelector('small').textContent=n+'/'+list.length;
-      btn.style.setProperty('--progress',n/list.length*100+'%');
-    });
-    $('count').textContent=total()+'/'+clips.length;
-    $('total').title=total()+' clips completed. '+maxPoints()+' of '+clips.length*2+' predictions matched.';
+    const stats=Training.stats();
+    $('count').textContent=stats.xp+' XP';
+    $('total').title=stats.rank+' · '+stats.streak+' day streak';
+  }
+  function setPage(home){
+    hub.hidden=!home;game.hidden=home;
+    document.body.classList.toggle('inGame',!home);
+    for(const id of ['homeNav','scenes']){
+      if(home===(id==='homeNav'))$(id).setAttribute('aria-current','page');
+      else $(id).removeAttribute('aria-current');
+    }
+    if(home)playing=false;
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function nextCourse(key){
+    const track=path(key),resume=clips[data.resume[key]];
+    return (track.includes(resume)&&!studied(resume.index)?resume:null)||
+      track.find(c=>!studied(c.index))||track.find(c=>points(c.index)<2)||track[0];
+  }
+  function startPath(key){
+    data.path=key;
+    const next=nextCourse(key);
+    load(next.index,false,data.attempt?.index===next.index);
+  }
+  function special(item,type,hide=false){
+    if(!data.sideSession)data.savedCourse={path:data.path,index:data.index,attempt:data.attempt||null,inLesson:!!data.inLesson,failed:!!data.failed,blind:!!data.blind,guided:!!data.guided};
+    data.sideSession=type;
+    data.path=item.coach?.key||'foundations';
+    load(item.index,hide,false,type);
+  }
+  function showHome(){
+    if(data.sideSession&&data.savedCourse){
+      Object.assign(data,data.savedCourse);
+      delete data.sideSession;delete data.savedCourse;
+    }
+    setPage(true);
+    const stats=Training.stats(),daily=Training.daily(),rec=Training.recommendation();
+    const active=data.inLesson||data.attempt;
+    const next=active?clips[data.index]:nextCourse(data.path);
+    const fresh=!active&&!total()&&next===first;
+    $('resumeLabel').textContent=fresh?'Film Room  ·  Guided lesson':active&&data.blind?'Film Room  ·  No hints':(next.coach?.short||'Foundations')+'  /  Lesson '+pad(next.number);
+    $('welcome').textContent=fresh?'Read the ':active&&data.blind?'Read the play':next.title;
+    if(fresh)textBlock($('welcome'),'em','game');
+    $('subtitle').textContent=fresh?'Watch the play. Predict the pass. See what changes the next time.':
+      data.attempt?'One prediction down. See how the plan changes.':
+      active&&data.blind?'Read the play without hints.':(next.coach?levels[next.level].name:chapters[next.chapter].name)+' · '+Training.skill(next.index);
+    $('resume').querySelector('span').textContent=fresh?'Start guided lesson':active?'Continue lesson':'Next lesson';
+    $('resume').onclick=()=>{
+      if(fresh)runTutorial();
+      else load(next.index,!!(active&&data.blind),!!active,active&&data.guided?'tutorial':'course');
+    };
+    $('today').textContent=stats.dailyDone?'Completed today · Replay':daily.title;
+    $('practiceText').textContent=(Training.isDue(rec.index)?'Review · ':'')+Training.skill(rec.index);
+    $('rank').textContent=stats.rank;
+    const foundations=path('foundations').filter(c=>studied(c.index)).length;
+    document.querySelector('[data-path=foundations] strong').textContent=foundations+'/32';
+    $('managers').querySelector('strong').textContent=(total()-foundations)+'/192';
+    $('daily').onclick=()=>special(Training.daily(),'daily');
+    $('practice').onclick=()=>{const c=Training.recommendation();special(c,'practice',Training.isDue(c.index))};
+    score();persist();
+  }
+  function runTutorial(){
+    $('instructions').close();
+    if(!total()&&!data.inLesson&&!data.attempt){
+      data.path='foundations';
+      load(first.index,false,false,'tutorial');
+    }else special(first,'tutorial');
+  }
+  function randomClip(){
+    const fresh=clips.filter(c=>!studied(c.index)&&c.index!==clip?.index);
+    const candidates=fresh.length?fresh:clips.filter(c=>c.index!==clip?.index);
+    special(candidates[Math.floor(Math.random()*candidates.length)],'quick');
+  }
+  function showPaths(){
+    const list=$('choices');
+    list.replaceChildren();
+    for(const c of coaches){
+      const btn=textBlock(list,'button','');
+      const info=textBlock(btn,'span','');
+      textBlock(info,'b',c.name);
+      textBlock(info,'small',c.label);
+      textBlock(btn,'strong',path(c.key).filter(item=>studied(item.index)).length+'/32');
+      btn.onclick=()=>{$('pathsMenu').close();startPath(c.key)};
+    }
+    $('pathsMenu').showModal();
+  }
+  function soundIcon(){
+    const on=TouchUI.sound();
+    $('audio').innerHTML=icon(on?'volume':'quiet');
+    $('audio').setAttribute('aria-pressed',on);
+    $('audio').title=on?'Mute sounds':'Enable sounds';
+  }
+  $('audio').onclick=()=>{TouchUI.sound(!TouchUI.sound());soundIcon();TouchUI.chime('correct')};
+  soundIcon();
+  $('homeNav').onclick=$('leave').onclick=$('finishHome').onclick=()=>{$('finish').close();showHome()};
+  $('walk').onclick=$('tryGuide').onclick=runTutorial;
+  $('dictionary').onclick=()=>Tactics.glossary();
+  $('managers').onclick=showPaths;
+  $('quick').onclick=randomClip;
+  $('profileLink').onclick=$('progressNav').onclick=$('total').onclick=progress;
+  document.querySelector('[data-path=foundations]').onclick=()=>startPath('foundations');
+  $('tools').onclick=()=>{
+    const tools=$('analysisTools');
+    tools.hidden=!tools.hidden;
+    $('tools').setAttribute('aria-expanded',!tools.hidden);
+    if(tools.hidden)stopTracking();
+  };
+  $('teach').onclick=()=>{
+    teaching=!teaching;
+    $('teach').setAttribute('aria-pressed',teaching);
+    $('teachingKey').hidden=!teaching;
+    render=true;
+  };
+  function rounds(){
+    const node=$('rounds');
+    node.replaceChildren();
+    for(let n=0;n<2;n++){
+      const value=firstTry[n];
+      const slot=textBlock(node,'span',value===1?'✓':value===0?'×':String(n+1),value===1?'hit':value===0?'miss':n===round?'current':'');
+      slot.setAttribute('aria-label','Prediction '+(n+1)+(value===1?' correct':value===0?' missed':n===round?' current':' upcoming'));
+    }
   }
   function seek(t,run=false){
     playhead=clamp(t,0,end());playing=run&&playhead<end();last=performance.now();render=true;
@@ -74,17 +167,21 @@
     const reached=playhead>=end();
     const pct=playhead/end();
     $('seek').value=Math.round(pct*1000);$('seek').style.setProperty('--pct',pct*100+'%');
-    const status=revealed?(round?(comparingOriginal?'Original plan':'Adjusted plan'):playing?'Replay':'Review'):reached?'Freeze frame':playing?'In play':'Paused';
+    const status=revealed||waiting?comparingOriginal?'Original play':({correct:'Correct!',close:'Almost!',miss:'Missed'})[game.dataset.result]:
+      reached?'Freeze frame':playing?'In play':'Paused';
     if(status!==previousStatus){
       $('live').textContent=status;previousStatus=status;
     }
     $('step').disabled=reached;
-    if(!revealed) {
+    if(startPending&&playhead>0)startPending=false;
+    if(!revealed&&!waiting) {
       $('confirm').disabled=reached&&!mark;
-      $('confirm').textContent=!reached?'Skip to freeze':mark?'Play out my prediction':'Tap the pitch to predict';
+      $('confirm').textContent=startPending?'Watch the move':!reached?'Skip animation':mark?'Check prediction':guided?'Tap the pitch to place your pin':'Tap the pitch to predict';
     }
   }
   function tick(now){
+    requestAnimationFrame(tick);
+    if(game.hidden){last=now;return}
     if(playing&&!live()&&!document.hidden){
       playhead+=Math.min(120,Math.max(0,now-last))*data.speed/1450;
       if(playhead>=end())seek(end());
@@ -92,17 +189,17 @@
       render=true;
     }
     last=now;
-    if(render||camera.dirty()) {
+    if(camera.dirty()||render) {
       const atEnd=playhead>=end();
       const atTarget=Math.abs(playhead-keyMoment)<.27;
-      const counts=camera.draw(frames,playhead,data.trails,atEnd||revealed?mark:null,revealed&&(atEnd||atTarget)?answer:null,tracked,lens);
+      const counts=camera.draw(frames,playhead,data.trails,atEnd||revealed?mark:null,revealed&&(atEnd||atTarget)?answer:null,tracked,lens,
+        revealed&&teaching?{clip,alternate:round===1&&!comparingOriginal}:null);
       if(counts){
         const line='Within 15 m   ·   Yellow '+counts.H+'   /   Red '+counts.A;
         if($('lensTip').textContent!==line)$('lensTip').textContent=line;
       }
       render=false;
     }
-    requestAnimationFrame(tick);
   }
   // Live viewing exercises are kept separate from the scripted solutions.
   const scouting={
@@ -134,36 +231,52 @@
   function newRound(number){
     stopTracking();
     round=number;comparingOriginal=false;mark=null;revealed=false;answer=null;previousStatus='';
+    waiting=false;keyMoment=-1;
     const alternate=round===1;
     frames=build;
     if(alternate){
       const freeze=build.at(-1),first=clip.alternate[0];
-      // Keep the forward pass hidden when it gives away the new opening.
       const early=first.ball===clip.alternate.at(-1).ball;
       const move=early?Object.fromEntries(Object.entries(first.move).filter(([id])=>id[0]!==first.ball[0])):first.move;
       frames=extend([freeze],[{move,ball:early?freeze.ball:first.ball}]);
     }
-    $('decision').hidden=false;$('debrief').hidden=true;
-    $('evidence').hidden=true;
+    $('decision').hidden=false;
+    for(const id of ['verdict','retry','annotations','debrief','evidence'])$(id).hidden=true;
+    delete game.dataset.result;
     identify();
-    $('title').textContent=alternate?'The adjustment':blind?'Read the game':clip.title;
-    $('kicker').textContent=alternate?'02 / 02 · New plan':'01 / 02 · Watch off the ball';
-    $('cue').textContent=alternate?clip.adjustment+'.':
-      blind?'Follow both teams as the ball moves. Look for the player whose movement forces someone else to make a choice.':clip.focus;
-    $('prompt').textContent=alternate?clip.secondQuestion:clip.question;
-    $('assignment').textContent=blind?trainingPrompt:alternate?clip.watch:chapters[clip.chapter]?.cue||scouting[clip.phase]||trainingPrompt;
-    const inPath=data.path!=='all';
-    $('clip').textContent='Clip '+pad(inPath?clip.number:clip.ordinal)+' / '+path(data.path).length;
-    $('clip').title='Choose a clip';
-    seek(reduce?end():0,!reduce);
+    startPending=guided&&!alternate;
+    if(guided){
+      tracked.clear();
+      for(const id of (alternate?['A3','A4','H8']:['H7','A3']))tracked.add(id);
+      trackMessage();
+    }
+    $('title').textContent=guided?(alternate?'The defender moves wide':'Watch yellow #7'):alternate?'One change of plan':blind?'Read the play':clip.title;
+    $('kicker').textContent=alternate?'Prediction 2 of 2':'Prediction 1 of 2';
+    const cue=guided?(alternate?'Red #3 now runs out to stop #7. This change is called an adjustment. Look inside, toward yellow #8.':'Yellow attacks right. Watch #7 near the top line and the red defender #3.'):
+      alternate?clip.adjustment.replace(/[.]+$/,'')+'.':blind?'Watch both teams. Who makes an opponent change position?':clip.focus;
+    linked('cue',cue);
+    linked('prompt',guided?(alternate?'Where can #8 get the pass between red #3 and #4?':'Where can #7 receive the next pass?'):alternate?clip.secondQuestion:clip.question);
+    linked('assignment',blind?trainingPrompt:alternate?clip.watch:chapters[clip.chapter]?.cue||scouting[clip.phase]||trainingPrompt);
+    const trackName={tutorial:'Tutorial',daily:'Daily challenge',practice:'Practice',quick:'Quick play'}[mode];
+    $('clip').textContent=trackName||((clip.coach?.short||'Foundations')+' · '+pad(clip.number)+'/32');
+    $('clip').title='Choose a lesson';
+    rounds();
+    seek(startPending?0:reduce?end():0,!startPending&&!reduce);
     score();persist();
   }
-  function load(index,test=false,restore=false){
+  function load(index,test=false,restore=false,type='course'){
+    if(type==='course'){
+      delete data.sideSession;delete data.savedCourse;
+    }
+    mode=type;guided=type==='tutorial';
     data.index=clips[index]?index:path('all')[0].index;blind=test;
-    data.resume[data.path]=data.index;
-    tracked.clear();
-    if(!restore)data.attempt=null;
-    clip=clips[data.index];results=[];pins=[];
+    data.blind=test;data.guided=guided;data.inLesson=true;
+    if(!data.sideSession)data.resume[data.path]=data.index;
+    setPage(false);
+    tracked.clear();setLens('');
+    $('analysisTools').hidden=true;$('tools').setAttribute('aria-expanded','false');
+    if(!restore){data.attempt=null;data.failed=false}
+    clip=clips[data.index];results=[];pins=[];firstTry=[];report=null;
     if(blind){
       const flip=([x,y])=>[x,68-y];
       const mirror=points=>Object.fromEntries(Object.entries(points).map(([id,point])=>[id,flip(point)]));
@@ -173,26 +286,35 @@
     }
     build=extend([{players:clip.start,ball:clip.ball}],clip.build);
     const attempt=data.attempt;
-    if(restore&&attempt?.index===data.index&&attempt.firstPin&&!blind){
-      pins[0]=attempt.firstPin;results[0]=attempt.hit;newRound(1);
-    }else newRound(0);
+    if(restore&&attempt?.index===data.index&&attempt.firstPin){
+      pins[0]=attempt.firstPin;firstTry[0]=results[0]=attempt.hit;
+      if(data.failed)firstTry[1]=0;
+      newRound(1);
+    }else{
+      if(restore&&data.failed)firstTry[0]=0;
+      newRound(0);
+    }
   }
   function returnToField(){
-    const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
-    if($('field').getBoundingClientRect().top<Math.max(0,headerBottom))window.scrollTo({top:0,behavior:'instant'});
+    window.scrollTo({top:0,behavior:'instant'});
   }
-  function record(hit) {
-    results[round]=Number(hit);
+  function record(){
+    results[round]=firstTry[round];
+    data.failed=false;
     if(round===0){
-      data.attempt=blind?null:{index:data.index,firstPin:mark,hit:Number(hit)};
-      persist();
+      data.attempt={index:data.index,firstPin:mark,hit:results[0]};
     }else{
-      data.attempt=null;
-      data.latest[data.index]=[results[0],results[1]];
+      data.attempt=null;data.inLesson=false;
+      data.latest[data.index]=results.slice();
       const prev=data.best[data.index]||[0,0];
       data.best[data.index]=results.map((correct,i)=>Math.max(correct,prev[i]));
-      score();persist();
+      report=Training.record(data.index,results);
+      if(!data.sideSession){
+        const track=path(data.path),n=track.indexOf(clips[data.index]);
+        if(track[n+1])data.resume[data.path]=track[n+1].index;
+      }
     }
+    score();persist();
   }
   const textBlock=(parent,tag,content,css='')=>{
     const el=document.createElement(tag);el.textContent=content;
@@ -203,80 +325,146 @@
     textBlock(card,'h3',clip.coach?clip.coach.name+' in practice':'In practice');
     textBlock(card,'p',clip.example);
     const link=textBlock(card,'a','Read the analysis · '+clip.source);
+    Tactics.link(card.querySelector('p'));
     link.href=clip.url;link.target='_blank';link.rel='noopener noreferrer';
   }
-  function showResult(){
+  function flash(type,label,detail){
+    game.dataset.result=type;
+    const box=$('verdict');box.hidden=false;box.replaceChildren();
+    const badge=textBlock(box,'span',type==='correct'?'✓':type==='close'?'≈':'×');
+    badge.setAttribute('aria-hidden','true');
+    textBlock(box,'b',label);
+    textBlock(box,'small',detail);
+    previousStatus='';position();
+    if(!reduce)box.animate([{transform:'scale(.96)',opacity:.45},{transform:'scale(1)',opacity:1}],{duration:220});
+  }
+  function checkPin(reveal=false){
     if(!mark||revealed)return;
-    stopTracking();revealed=true;identify();
+    stopTracking();
     const alternate=round===1;
     const fork=frames.at(-1);
     const held=alternate&&clip.alternate[0].ball===clip.alternate.at(-1).ball;
     const adjusted=alternate?extend(held?[build.at(-1),fork]:[build.at(-1)],clip.alternate):null;
-    frames=alternate?adjusted:extend(build,clip.finish);
-    const final=frames.at(-1);
-    // The pressure bait clip asks for the reception before the carry.
-    const outcome=alternate&&clip.firstReception?frames[2].players[final.ball]:final.players[final.ball];
-    answer=alternate?outcome:clip.answer;
-    const dist=Math.hypot(mark[0]-answer[0],mark[1]-answer[1]);
+    const solution=alternate?adjusted:extend(build,clip.finish);
+    const final=solution.at(-1);
+    const outcome=alternate?(clip.firstReception?solution[2].players[final.ball]:final.players[final.ball]):clip.answer;
+    const dist=Math.hypot(mark[0]-outcome[0],mark[1]-outcome[1]);
     const hit=dist<=8.25;
-    record(hit);
+    const status=hit?'correct':dist<15?'close':'miss';
+    firstTry[round]??=Number(hit);
+    rounds();
     $('decision').hidden=true;
-    $('debrief').hidden=false;
-    $('title').textContent=clip.topic;
-    $('kicker').textContent=hit?'You read the play':dist<15?'Close to the opening':'A different outcome';
-    $('cue').textContent=alternate?clip.trade:clip.why;
-    $('assignment').textContent=clip.watch;
+    $('analysisTools').hidden=true;$('tools').setAttribute('aria-expanded','false');
+    setLens('');
+    if(!hit&&!reveal){
+      waiting=true;data.failed=true;persist();
+      flash(status,status==='close'?'Almost!':'Missed the play','Try again or reveal');
+      TouchUI.chime(status);
+      $('retry').hidden=false;
+      const dx=outcome[0]-mark[0],dy=outcome[1]-mark[1];
+      const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'bottom':'top');
+      $('title').textContent=status==='close'?'Right area, just off':'Look again';
+      linked('cue',blind?'Your pin missed the target. Try another spot or watch the solution.':
+        'Try '+(status==='close'?'a little ':'')+'farther toward the '+dir+' of the pitch. '+(alternate?clip.secondQuestion:clip.question));
+      returnToField();return;
+    }
+    waiting=false;revealed=true;identify();
+    $('retry').hidden=true;
+    answer=outcome;frames=solution;
+    pins[round]=mark;
+    record();
+    $('debrief').hidden=false;$('annotations').hidden=false;
+    $('teachingKey').hidden=!teaching;
+    $('assignment').textContent=clip.watch;Tactics.link($('assignment'));
     const details=$('debrief');details.replaceChildren();
     const keyFrame=textBlock(details,'button','','pinKey');
     keyFrame.id='keyFrame';
     textBlock(keyFrame,'span','Your pin');
     textBlock(keyFrame,'span','Outcome','playMark');
-    textBlock(keyFrame,'strong','Freeze play');
+    textBlock(keyFrame,'strong','Key moment');
     keyFrame.onclick=()=>{seek(keyMoment);returnToField()};
-    function locateAnswer(start){
-      const target=frames.findIndex((f,i)=>i>start&&f.players[f.ball][0]===answer[0]&&f.players[f.ball][1]===answer[1]);
+    const label=hit?(firstTry[round]?'Correct!':'Correct on retry'):status==='close'?'Almost!':'Missed the play';
+    const resultLine=alternate?results[0]+results[1]+' / 2 first try':
+      firstTry[0]?'1 / 1 first try':'0 / 1 first try';
+    function review(original){
+      comparingOriginal=original;
+      const changed=alternate&&!original;
+      frames=changed?adjusted:solution;
+      if(original)frames=extend([build.at(-1)],clip.finish);
+      answer=changed?outcome:clip.answer;
+      mark=pins[Number(changed)];
+      const target=frames.findIndex((f,i)=>i>(alternate?0:build.length-1)&&
+        f.players[f.ball][0]===answer[0]&&f.players[f.ball][1]===answer[1]);
       keyMoment=target<0?end():target;
+      $('title').textContent=clip.topic;
+      $('kicker').textContent=changed?'Why it changed':'Why it worked';
+      linked('cue',changed?clip.trade:clip.why);
+      Tactics.key($('teachingKey'),clip,changed);
+      if(original)flash(results[0]?'correct':'miss',results[0]?'Correct!':'Missed first try','Original play');
+      else flash(status,label,resultLine);
     }
-    locateAnswer(alternate?0:build.length-1);
-    if(alternate){
-      const receiver=(final.ball[0]==='H'?'Yellow':'Red')+' #'+final.ball.slice(1);
-      textBlock(details,'p',receiver+' finishes with the ball. You read '+(results[0]+results[1])+' of 2 outcomes on this viewing.');
-    }
-    const track=path(data.path),current=track.findIndex(c=>c.index===data.index);
-    const next=track[current+1];
-    const nextLabel=blind?'Another blind read':!next?'See progress':next.level!==clip.level?'Next level':next.chapter!==clip.chapter?'Next chapter':'Next clip';
-    const button=textBlock(details,'button',alternate?nextLabel:'Test the adjustment','primary');
-    button.id='advance';
-    button.onclick=()=>{
-      if(!alternate)newRound(1);
-      else if(blind)shuffle();
-      else if(!next)library();
-      else load(next.index);
-      returnToField();
-    };
-    const replay=textBlock(details,'button',alternate?'Compare both plans':'Replay the full move','alt');
-    replay.id='compare';let original=false;
+    const advance=textBlock(details,'button',alternate?'Finish lesson':guided?'What if red moves wider?':'Try a different plan','primary');
+    advance.id='advance';
+    advance.onclick=()=>{if(alternate)finishLesson();else{newRound(1);returnToField()}};
+    const replay=textBlock(details,'button',alternate?'Compare both plays':'Replay the move','alt');
+    replay.id='compare';
     replay.onclick=()=>{
-      if(alternate) {
-        original=!original;comparingOriginal=original;
-        frames=original?extend([build.at(-1)],clip.finish):adjusted;
-        answer=original?clip.answer:outcome;
-        mark=pins[original?0:1];
-        locateAnswer(0);
-        $('cue').textContent=original?clip.why:clip.trade;
-        $('kicker').textContent=original?'Original plan':'Adjusted plan';
-        replay.textContent=original?'Show adjusted plan':'Show original plan';
+      if(alternate){
+        review(!comparingOriginal);
+        replay.textContent=comparingOriginal?'Show changed play':'Show original play';
       }
       seek(0,true);returnToField();
     };
-    showEvidence();
-    pins[round]=mark;
+    review(false);showEvidence();
     const at=alternate?1:build.length-1;
-    seek(at,true);returnToField();
+    seek(reduce?keyMoment:at,!reduce);
+    TouchUI.chime(status);returnToField();
   }
+  $('retryPin').onclick=()=>{
+    waiting=false;mark=null;render=true;delete game.dataset.result;
+    $('retry').hidden=true;$('verdict').hidden=true;$('decision').hidden=false;
+    $('title').textContent='Try another spot';
+    linked('cue',round?clip.adjustment:blind?trainingPrompt:clip.focus);
+    previousStatus='';seek(end());returnToField();
+    $('field').focus({preventScroll:true});
+  };
+  $('reveal').onclick=()=>checkPin(true);
+  function finishLesson(){
+    const modal=$('finish');
+    const track=path(data.path),next=track[track.indexOf(clips[clip.index])+1];
+    const a=report;
+    $('stars').replaceChildren();
+    for(let i=0;i<3;i++){
+      const star=textBlock($('stars'),'i','',i<a.stars?'lit':'');
+      star.innerHTML=icon('star');
+    }
+    $('stars').setAttribute('aria-label',a.stars+' out of 3 stars');
+    $('finishLabel').textContent=a.rankUp?'Promoted · '+a.rankUp:a.dailyEarned?'Daily challenge complete':a.skill;
+    $('finishTitle').textContent=guided?'Tutorial complete':mode==='daily'?'Challenge complete':'Lesson complete';
+    $('finishStats').textContent=(results[0]+results[1])+'/2 correct on the first try · '+(a.earned?'+'+a.earned+' XP':'XP already earned');
+    $('takeaway').textContent=clip.topic;
+    linked('lessonSummary',clip.trade);
+    linked('matchCue',clip.watch);
+    const nextButton=$('next');
+    nextButton.textContent=guided?'Continue Foundations':mode==='daily'?'Back to home':mode==='quick'?'Another quick play':mode==='practice'?'Next practice':blind?'Play without hints':!next?'See my progress':next.level!==clip.level?'Next level':next.chapter!==clip.chapter?'Next chapter':'Next lesson';
+    nextButton.onclick=()=>{
+      modal.close();
+      if(guided){data.path='foundations';load(path('foundations')[1].index)}
+      else if(mode==='daily')showHome();
+      else if(mode==='quick')randomClip();
+      else if(mode==='practice')$('practice').click();
+      else if(blind)shuffle();
+      else if(next)load(next.index);
+      else progress();
+    };
+    modal.showModal();modal.scrollTop=0;TouchUI.chime('complete');
+  }
+  $('again').onclick=()=>{$('finish').close();load(data.index,blind,false,mode)};
+  $('seePlans').onclick=()=>{$('finish').close();$('compare').click()};
   function pin(p){
-    if(revealed)return;
-    if(playhead<end()){seek(end());return}
+    if(revealed||waiting)return;
+    if(startPending){startPending=false;seek(0,true);return}
+    if(playhead<end())seek(end());
     mark=p;render=true;position();
   }
   $('field').addEventListener('click',e=>{
@@ -292,7 +480,7 @@
     const k=e.key;
     if(tracking&&k==='Escape'){stopTracking();return}
     if(k===' '){e.preventDefault();toggle();return}
-    if(revealed)return;
+    if(revealed||waiting)return;
     if(k==='Enter'){e.preventDefault();$('confirm').click()}
     if(k.startsWith('Arrow')){
       e.preventDefault();if(playhead<end())seek(end());
@@ -301,7 +489,10 @@
         clamp(y+delta*((k==='ArrowDown')-(k==='ArrowUp')),0,68)]);
     }
   };
-  $('confirm').onclick=()=>{if(playhead<end())seek(end());else showResult()};
+  $('confirm').onclick=()=>{
+    if(startPending){startPending=false;seek(0,true);return}
+    if(playhead<end())seek(end());else checkPin();
+  };
   function toggle(){if(playing)seek(playhead);else seek(playhead>=end()?0:playhead,true)}
   $('play').onclick=toggle;
   $('step').onclick=()=>seek(Math.floor(playhead+.0001)+1);
@@ -380,6 +571,7 @@
       };
       textBlock(content,'p',chapter.cue);
     });
+    Tactics.link(content);
     $('study').textContent='Browse coach guides';
     $('coachGuide').showModal();$('coachGuide').scrollTop=0;
   }
@@ -405,14 +597,15 @@
     textBlock(content,'p',coach.assignment);
     const source=textBlock(content,'a',coach.source);
     source.href=coach.url;source.target='_blank';source.rel='noopener noreferrer';
-    $('study').textContent=(data.path===guideKey?'Return to ':'Study ')+coach.short+' · '+path(guideKey).filter(c=>studied(c.index)).length+' / 32';
+    Tactics.link(content);
+    $('study').textContent=(!game.hidden&&data.path===guideKey?'Return to ':'Study ')+coach.short+' · '+path(guideKey).filter(c=>studied(c.index)).length+' / 32';
     if(!$('coachGuide').open)$('coachGuide').showModal();
     $('coachGuide').scrollTop=0;
   }
   $('study').onclick=()=>{
     if(guideKey==='foundations'){openGuide('guardiola');return}
     $('coachGuide').close();
-    if(data.path!==guideKey)startPath(guideKey);
+    if(game.hidden||data.path!==guideKey)startPath(guideKey);
   };
   $('guide').onclick=()=>clip.coach?openGuide(clip.coach.key):fieldGuide();
 
@@ -494,9 +687,9 @@
     for(const id of ['stage','situation','status'])$(id).value='all';
     showList();
   }
-  function library(){
+  function library(selected='all'){
     $('summary').textContent=total()+' of '+clips.length+' clips studied · '+maxPoints()+' of '+clips.length*2+' predictions matched across attempts.';
-    resetFilters(data.path);
+    resetFilters(selected);
     $('menu').showModal();
     const current=$('list').querySelector('[aria-current]');
     if(current)$('list').scrollTop=Math.max(0,current.offsetTop-75);
@@ -506,7 +699,8 @@
   for(const id of ['stage','situation','status'])$(id).onchange=showList;
   $('clearFilters').onclick=()=>resetFilters();
   $('blind').onclick=shuffle;
-  $('scenes').onclick=$('total').onclick=$('clip').onclick=library;
+  $('scenes').onclick=()=>library('all');
+  $('clip').onclick=()=>library(data.path);
 
   function showNotes(){
     $('entries').replaceChildren();
@@ -525,14 +719,14 @@
     }
   }
   $('notebook').onclick=$('note').onclick=()=>{
-    $('fieldTask').textContent=$('assignment').textContent;
+    $('fieldTask').textContent=game.hidden?trainingPrompt:$('assignment').textContent;
     showNotes();$('journal').showModal();
   };
   $('entry').onsubmit=e=>{
     e.preventDefault();
     const fields=['matchName','observation','counter'].map(id=>$(id).value.trim());
     if(!fields[0]||!fields[1])return;
-    const tactic=(clip.coach?clip.coach.short+' · ':'')+(revealed||studied(clip.index)?clip.topic:clip.title);
+    const tactic=game.hidden?'':(clip.coach?clip.coach.short+' · ':'')+(revealed||studied(clip.index)?clip.topic:clip.title);
     data.notes.unshift({name:fields[0],observation:fields[1],counter:fields[2],tactic});
     persist();showNotes();$('entry').reset();$('saved').textContent=persistent?'Saved on this device.':'Saved for this session only.';
   };
@@ -553,12 +747,14 @@
       history.replaceState(null,'',location.pathname+location.search);
     }else if(hash==='library'){
       history.replaceState(null,'',location.pathname+location.search);
-      load(data.index,false,true);library();
+      showHome();library();
     }else if(/^[a-z0-9-]+$/i.test(hash)&&hash!=='film'){
       location.replace('./academy.html'+location.hash);
-    }else load(data.index,false,true);
+    }else if(hash==='film')load(data.index,!!data.blind,true,data.sideSession||(data.inLesson&&data.guided?'tutorial':'course'));
+    else showHome();
   }
   window.addEventListener('hashchange',openRoute);
+  Training.init(data,(index,test)=>special(clips[index],'practice',test));
   settings();openRoute();requestAnimationFrame(tick);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

@@ -1,0 +1,141 @@
+#trainingProgress {
+  width: min(600px, 94vw);
+  padding: 0;
+  --tp-pad: clamp(14px, 3.8vw, 24px);
+  --tp-green: #71ecc6;
+}
+#trainingProgress .bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px var(--tp-pad);
+  border-bottom: 1px solid var(--stroke);
+  background: var(--panel);
+}
+#trainingProgress .bar button {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -9px;
+}
+#trainingProgress .tp-body { padding: var(--tp-pad); }
+#trainingProgress h3 {
+  margin: 22px 0 5px;
+  color: white;
+  font: 800 25px/1.05 var(--display);
+  text-transform: uppercase;
+}
+#trainingProgress p { margin: 0; font-size: 14px; line-height: 1.45; color: #c6d2e8; }
+#trainingProgress p + p { margin-top: 10px; }
+#trainingProgress .tp-profile {
+  border-radius: 10px;
+  border: 1px solid #445678;
+  padding: 16px 14px 0;
+  background: linear-gradient(115deg, #263a60 0%, #182743 68%, #1c3157 68%, #1c3157 78%, #182743 78%);
+}
+#trainingProgress .tp-rank {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+#trainingProgress .tp-rank > span {
+  flex: 0 0 45px;
+  height: 49px;
+  background: var(--gold);
+  color: #15223c;
+  clip-path: polygon(50% 0, 98% 16%, 94% 59%, 83% 78%, 50% 100%, 17% 78%, 6% 59%, 2% 16%);
+  display: grid;
+  place-items: center;
+}
+#trainingProgress .tp-rank svg { width: 24px; height: 24px; fill: currentColor; }
+#trainingProgress small {
+  display: block;
+  color: var(--gold);
+  font: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+#trainingProgress .tp-rank strong {
+  display: block;
+  font: 800 clamp(23px, 6.5vw, 29px)/1.1 var(--display);
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+#trainingProgress .tp-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.3fr;
+  align-items: start;
+  text-align: center;
+  margin: 17px -6px 13px;
+  font-size: 13px;
+  color: #d2ddef;
+}
+#trainingProgress .tp-stats > div + div { border-left: 1px solid #435573; }
+#trainingProgress .tp-stats b {
+  display: block;
+  font: 800 25px/1.05 var(--display);
+  color: white;
+  margin-bottom: 3px;
+}
+#trainingProgress details { margin: 0; border-top: 1px solid #435573; }
+#trainingProgress summary {
+  margin: 0;
+  padding: 13px 0;
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+#trainingProgress ul { list-style: none; padding: 0; margin: 0 0 12px; }
+#trainingProgress ul li, #trainingProgress ul b { display: flex; align-items: center; gap: 7px; }
+#trainingProgress ul li { justify-content: space-between; margin: 6px 0; font-size: 14px; }
+#trainingProgress ul b { font: var(--mono); }
+#trainingProgress ul svg { color: var(--tp-green); }
+#trainingProgress ol { padding-left: 20px; font-size: 14px; line-height: 1.6; }
+#trainingProgress [aria-current] { color: var(--gold); font-weight: 700; }
+#trainingProgress .tp-next, #trainingProgress .tp-skills button {
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  scroll-margin-top: 65px;
+}
+#trainingProgress .tp-next {
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px solid #30726b;
+  background: #123c41;
+  padding: 14px;
+}
+#trainingProgress .tp-next small { color: var(--tp-green); }
+#trainingProgress .tp-next b { display: block; font-size: 17px; margin: 4px 0 2px; color: white; }
+#trainingProgress .tp-next span span { display: block; font-size: 14px; line-height: 1.35; color: #d0ecec; }
+#trainingProgress .tp-next i {
+  background: var(--tp-green);
+  color: #0a262e;
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+}
+#trainingProgress .tp-next svg { width: 18px; fill: currentColor; }
+#trainingProgress .tp-skills { margin: 6px 0; }
+#trainingProgress .tp-skills button { padding: 12px 0; }
+#trainingProgress .tp-skills button + button { border-top: 1px solid var(--stroke); }
+#trainingProgress .tp-skills button > span { flex: 1; }
+#trainingProgress .tp-skills svg { color: var(--pale); width: 16px; }
+#trainingProgress .tp-label { display: flex; justify-content: space-between; color: white; font-weight: 700; font-size: 15px; }
+#trainingProgress .tp-label b { font: var(--mono); color: var(--tp-green); }
+#trainingProgress .tp-track { display: block; height: 6px; border-radius: 6px; margin: 6px 0; background: #384968; }
+#trainingProgress .tp-track span { display: block; height: 100%; border-radius: inherit; background: var(--tp-green); }
+#trainingProgress .tp-foot { display: block; font-size: 12px; line-height: 1.4; color: var(--pale); }
+#trainingProgress .tp-save { margin-top: 8px; color: var(--pale); font-size: 13px; }
+@media (max-width: 370px) {
+  #trainingProgress .tp-profile { padding: 12px 10px 0; }
+  #trainingProgress .tp-rank { gap: 9px; }
+  #trainingProgress .tp-stats { font-size: 12px; }
+}

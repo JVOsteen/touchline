@@ -58,6 +58,7 @@ const resuming = saved.active === puzzle.id;
 let selected = resuming ? puzzle.options.find(option => option.id === saved.selected)?.id ?? null : null;
 let wrong = selected && saved.wrong === selected && selected !== puzzle.answer ? selected : null;
 let showingLesson = solved.has(puzzle.id) && (!resuming || saved.showingLesson !== false);
+let previewing = false;
 let hintOpen = false;
 let localSaving = true;
 let offlineReady = false;
@@ -71,7 +72,7 @@ function updateCaption() {
 function persist() {
   try {
     localStorage.setItem(storeKey, JSON.stringify({
-      active: puzzle.id, solved: [...solved], selected, wrong, showingLesson,
+      active: puzzle.id, solved: [...solved], selected, wrong, showingLesson: showingLesson && !previewing,
       difficulty: difficultyFilter.value, category: topicFilter.value
     }));
   } catch {
@@ -127,6 +128,7 @@ function renderLineup() {
     const entry = element('li');
     const button = element('button', 'puzzle-link');
     button.type = 'button';
+    button.classList.toggle('is-solved', complete);
     button.setAttribute('aria-current', String(current));
     button.addEventListener('click', () => openPuzzle(item));
     const number = element('span', 'lineup-index', puzzleNumber(item));
@@ -168,6 +170,7 @@ function renderPitch() {
     ].filter(Boolean).join(', '));
     playerPosition(piece, player.x, player.y);
     piece.classList.toggle('possession', possession);
+    piece.classList.toggle('answer', showingLesson && option?.id === puzzle.answer);
     if (playable) {
       piece.classList.add('target');
       piece.type = 'button';
@@ -218,7 +221,7 @@ function drawTrajectory() {
   const startY = y1 + Math.sin(angle) * marker;
   const endX = x2 - Math.cos(angle) * marker;
   const endY = y2 - Math.sin(angle) * marker;
-  const color = showingLesson ? '#ffda3d' : wrong === selected ? '#ff695d' : '#f5f7fb';
+  const color = showingLesson ? '#73f2ba' : wrong === selected ? '#ff695d' : '#f5f7fb';
 
   context.strokeStyle = color;
   context.lineWidth = showingLesson ? 3 : 2;
@@ -281,19 +284,34 @@ function updateChoices() {
   }
 
   const hint = byId('hint');
-  hint.hidden = !hintOpen;
-  byId('show-hint').setAttribute('aria-expanded', String(hintOpen));
-  byId('show-hint').textContent = hintOpen ? 'Hide hint' : 'Show hint';
+  hint.hidden = !hintOpen || showingLesson;
+  byId('show-hint').hidden = showingLesson;
+  byId('show-hint').setAttribute('aria-expanded', String(!hint.hidden));
+  byId('show-hint').textContent = hintOpen ? 'Hide hint' : 'Hint';
   const feedback = byId('move-feedback');
-  const attempt = puzzle.options.find(option => option.id === wrong);
+  const attempt = !showingLesson && puzzle.options.find(option => option.id === wrong);
   feedback.hidden = !attempt;
-  feedback.textContent = attempt ? attempt.feedback + ' Try another move.' : '';
+  byId('move-footer').hidden = !!attempt;
+  if (attempt) {
+    byId('miss-reason').textContent = attempt.feedback;
+    Tactics.link(byId('miss-reason'));
+  }
   byId('check-move').disabled = !selected || selected === wrong;
   drawTrajectory();
 }
 
-function renderLesson() {
+function renderLesson(justSolved) {
   const { headline, summary, reads, takeaway, source } = puzzle.lesson;
+  byId('lesson').classList.toggle('preview', previewing);
+  byId('lesson').classList.toggle('celebrate', justSolved);
+  byId('solved-label').textContent = previewing ? 'Solution' : justSolved ? '✓ Correct!' : '✓ Solved';
+  byId('solved-count').textContent = previewing
+    ? 'Review only'
+    : solved.size === puzzles.length ? 'Academy complete' : solved.size + ' / ' + puzzles.length + ' solved';
+  byId('lesson-answer').textContent = currentOption().label;
+  byId('next-puzzle').hidden = previewing;
+  byId('replay-puzzle').textContent = previewing ? 'Try this puzzle' : 'Replay puzzle';
+  byId('breakdown').open = false;
   byId('lesson-title').textContent = headline;
   byId('lesson-summary').textContent = summary;
   byId('lesson-takeaway').textContent = takeaway;
@@ -306,15 +324,16 @@ function renderLesson() {
   const sourceLink = byId('lesson-source');
   sourceLink.textContent = source.title;
   sourceLink.href = source.url;
+  for (const id of ['lesson-summary', 'lesson-reads', 'lesson-takeaway']) Tactics.link(byId(id));
 }
 
 function updateNextButton() {
   byId('next-puzzle').textContent = nextPuzzle() ? 'Next puzzle' : 'Back to lineup';
 }
 
-function render() {
+function render(justSolved = false) {
   const quiz = puzzle.format === 'quiz';
-  byId('puzzle-number').textContent = 'Puzzle ' + puzzleNumber(puzzle);
+  byId('puzzle-number').textContent = 'Academy ' + puzzleNumber(puzzle);
   byId('puzzle-topic').textContent = puzzle.topic;
   byId('puzzle-difficulty').textContent = puzzle.difficulty;
   byId('puzzle-title').textContent = puzzle.title;
@@ -326,18 +345,19 @@ function render() {
   if (!quiz) {
     const direction = byId('board-direction');
     const leftward = puzzle.direction === 'left';
-    direction.firstChild.textContent = puzzle.defending ? 'Opposition attacks ' : 'Attack ';
+    direction.firstChild.textContent = puzzle.defending ? 'They attack ' : 'You attack ';
     direction.querySelector('[aria-hidden]').textContent = leftward ? '←' : '→';
     direction.querySelector('.sr-only').textContent = leftward ? ' right to left' : ' left to right';
     renderPitch();
   }
   byId('hint').textContent = puzzle.hint;
+  for (const id of ['puzzle-brief', 'puzzle-objective', 'hint']) Tactics.link(byId(id));
   byId('move-panel').hidden = showingLesson;
   byId('lesson').hidden = !showingLesson;
   renderChoices();
   updateChoices();
   renderLineup();
-  if (showingLesson) renderLesson();
+  if (showingLesson) renderLesson(justSolved);
 }
 
 function selectOption(id) {
@@ -348,10 +368,11 @@ function selectOption(id) {
   persist();
 }
 
-function focusSection(id) {
+function focusSection(id, region = id) {
   const heading = byId(id);
   heading.focus({ preventScroll: true });
-  heading.scrollIntoView({ block: 'nearest' });
+  if (id === 'puzzle-title') window.scrollTo({ top: 0, behavior: 'instant' });
+  else byId(region).scrollIntoView({ block: 'nearest' });
 }
 
 function openPuzzle(item, replay = false) {
@@ -364,6 +385,7 @@ function openPuzzle(item, replay = false) {
   selected = null;
   wrong = null;
   hintOpen = false;
+  previewing = false;
   showingLesson = solved.has(item.id) && !replay;
   lineupPage = pageFor(item);
   render();
@@ -397,21 +419,38 @@ byId('check-move').addEventListener('click', () => {
   if (showingLesson || !selected || wrong === selected) return;
   if (selected !== puzzle.answer) {
     wrong = selected;
+    hintOpen = false;
     updateChoices();
     persist();
-    const input = puzzle.format === 'quiz'
-      ? moveOptions.querySelector('input:checked')
-      : layer.querySelector('[aria-pressed="true"]');
-    input?.focus({ preventScroll: true });
+    focusSection('miss-label', 'move-feedback');
+    TouchUI.chime('miss');
     return;
   }
   const option = currentOption();
   solved.add(puzzle.id);
   showingLesson = true;
-  render();
+  render(true);
   animateSolution(option);
   persist();
-  focusSection('lesson-title');
+  focusSection('solved-label', 'lesson');
+  TouchUI.chime(solved.size === puzzles.length ? 'complete' : 'correct');
+});
+byId('retry-move').addEventListener('click', () => {
+  const quiz = puzzle.format === 'quiz';
+  const input = quiz ? moveOptions.querySelector('input:checked') : layer.querySelector('[aria-pressed="true"]');
+  selected = wrong = null;
+  updateChoices();
+  persist();
+  input?.focus({ preventScroll: true });
+  (quiz ? moveOptions : pitch).scrollIntoView({ block: 'nearest' });
+});
+byId('show-solution').addEventListener('click', () => {
+  // A guided review shows the move but leaves this attempt unsolved.
+  previewing = true;
+  showingLesson = true;
+  render();
+  animateSolution(currentOption());
+  focusSection('solved-label', 'lesson');
 });
 byId('show-hint').addEventListener('click', () => {
   hintOpen = !hintOpen;
@@ -423,7 +462,23 @@ byId('next-puzzle').addEventListener('click', () => {
   else focusSection('library-title');
 });
 byId('replay-puzzle').addEventListener('click', () => openPuzzle(puzzle, true));
-byId('open-help').addEventListener('click', () => byId('help-dialog').showModal());
+function updateSound() {
+  const on = TouchUI.sound();
+  byId('academy-sound').textContent = on ? 'Sound on' : 'Sound off';
+  byId('academy-sound').setAttribute('aria-pressed', String(on));
+}
+byId('open-help').addEventListener('click', () => {
+  updateSound();
+  byId('help-dialog').showModal();
+});
+byId('academy-sound').addEventListener('click', () => {
+  TouchUI.sound(!TouchUI.sound());
+  updateSound();
+});
+byId('open-glossary').addEventListener('click', () => {
+  byId('help-dialog').close();
+  Tactics.glossary();
+});
 document.querySelector('.library-link').addEventListener('click', event => {
   event.preventDefault();
   library.scrollIntoView({ block: 'start' });
