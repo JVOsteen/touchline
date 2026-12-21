@@ -40,9 +40,8 @@
 
   function puzzle(data) {
     const category = data.id.startsWith('defend-') ? 'Defending' : 'Transitions';
-    const minutes = data.difficulty === 'Advanced' ? 2 : 1;
     const format = data.players ? 'board' : 'quiz';
-    return { category, minutes, format, ...data };
+    return { category, format, ...data };
   }
 
   window.TOUCHLINE_PUZZLES.push(...[
