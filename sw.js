@@ -1,16 +1,20 @@
 const CACHE_PREFIX = 'touchline-app-';
-const CACHE_NAME = CACHE_PREFIX + '7';
+const CACHE_NAME = CACHE_PREFIX + '9';
 const shellFiles = [
-  './', './matchday.html', './film.css', './film.js', './film-pitch.js', './brand.js',
-  './course.js', './guardiola.js', './mourinho.js', './ferguson.js',
-  './build-up.js', './final-third.js', './without-ball.js', './match.css', './match.js', './fixtures.js', './engine.js', './pitch.js',
-  './stadium.js', './avatars.js', './players.js', './academy.html', './styles.css', './puzzles.js', './app.js',
+  './', './film.css', './film.js', './film-pitch.js', './brand.js',
+  './course.js', './foundations.js', './klopp.js', './ancelotti.js', './simeone.js', './guardiola.js', './mourinho.js', './ferguson.js',
+  './build-up.js', './final-third.js', './without-ball.js', './match.css', './academy.html', './styles.css', './puzzles.js', './app.js',
   './pack-attack.js', './pack-defense.js', './pack-set-pieces.js', './pack-rules.js',
-  './app.webmanifest', './icon.png', './icon-large.png', './icon-maskable.png', './apple-touch-icon.png',
+  './app.webmanifest', './touchline.svg', './touchline-192.png', './touchline-512.png', './touchline-mask.png', './touchline-180.png',
   './fonts/barlow-condensed.woff2', './fonts/dm-sans.woff2', './fonts/ibm-plex-mono.woff2'
 ];
 const appURL = self.registration.scope;
 const indexURL = new URL('./index.html', appURL).href;
+const academyURL = new URL('./academy.html', appURL).href;
+const pages = new Map([
+  [appURL, appURL], [indexURL, appURL], [academyURL, academyURL],
+  [new URL('./academy', appURL).href, academyURL]
+]);
 const shellURLs = new Set(shellFiles.map(path => new URL(path, appURL).href));
 
 self.addEventListener('install', event => {
@@ -28,8 +32,16 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(appURL)) return;
-  if (request.mode === 'navigate' && (request.url === appURL || request.url === indexURL)) {
-    event.respondWith(caches.match(appURL, { cacheName: CACHE_NAME }).then(cached => cached || fetch(request)));
+  if (request.mode === 'navigate' && pages.has(request.url)) {
+    event.respondWith(caches.match(pages.get(request.url), { cacheName: CACHE_NAME }).then(cached => {
+      if (!cached) return fetch(request);
+      // Static hosts may redirect .html to a clean URL. Navigation in manual
+      // redirect mode needs the final document without the redirect history.
+      if (cached.redirected) return new Response(cached.body, {
+        status: cached.status, statusText: cached.statusText, headers: cached.headers
+      });
+      return cached;
+    }));
   } else if (shellURLs.has(request.url)) {
     event.respondWith(caches.match(request, { cacheName: CACHE_NAME }).then(cached => cached || fetch(request)));
   }

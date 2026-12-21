@@ -1,46 +1,49 @@
 # Touchline
 
-[Play Touchline](https://jvosteen.github.io/touchline/)
+[Play Touchline](https://jvosteen.github.io/touchline/) · [Open the Film Room library](https://jvosteen.github.io/touchline/#library)
 
-Touchline trains you to read a match from the touchline. Watch how a team creates a free player, sets a pressing trap, or protects itself against a counterattack. Make a prediction on the pitch and test it against a different coaching decision.
+Touchline trains you to read a match from the touchline. Predict where the next pass will go, see what opened the space and test what happens when one team changes its plan.
 
 ## Film Room
 
-Film Room has **108 illustrated 11v11 scenarios and 216 predictions**. The first 12 teach the core patterns. Then study each coach in turn or follow one manager through all four levels.
+There are **224 illustrated 11v11 scenarios and 448 predictions**. The full course starts with 32 tactical foundations, then alternates between six managers at each difficulty. Pick a single coach to go through their four levels in order.
 
-| Coach | Scenarios | What to look for |
+### [Foundations](https://jvosteen.github.io/touchline/#foundations)
+
+| Chapter | Clips | Question for a live match |
 | --- | ---: | --- |
-| [Pep Guardiola](https://jvosteen.github.io/touchline/#guardiola) | 32 | Count the pressers and find the player the defense cannot cover. |
-| [José Mourinho](https://jvosteen.github.io/touchline/#mourinho) | 32 | Spot the passing lane a block leaves open and the outlet for a counter. |
-| [Sir Alex Ferguson](https://jvosteen.github.io/touchline/#ferguson) | 32 | Notice when a free passer triggers a run or changes who provides width. |
+| [Read space](https://jvosteen.github.io/touchline/#foundations-1) | 8 | Whose position frees a teammate who might receive the next pass? |
+| [Beat pressure](https://jvosteen.github.io/touchline/#foundations-9) | 8 | Which passing angle removes the first presser? |
+| [Defend together](https://jvosteen.github.io/touchline/#foundations-17) | 8 | Who covers the gap behind a teammate who steps out? |
+| [Read turnovers](https://jvosteen.github.io/touchline/#foundations-25) | 8 | Who can attack immediately and who protects the counter? |
 
-Each path starts with eight clips about individual cues, then progresses through combinations, opposition adjustments and game management. The three managers adapted their tactics over time. Treat each example as one possible solution to a match problem.
+### Coach paths
+
+| Coach | Clips | What to look for |
+| --- | ---: | --- |
+| [Pep Guardiola](https://jvosteen.github.io/touchline/#guardiola) | 32 | Track the spare player when the press commits. |
+| [José Mourinho](https://jvosteen.github.io/touchline/#mourinho) | 32 | Identify the passing route a block leaves open and the outlet for a counter. |
+| [Sir Alex Ferguson](https://jvosteen.github.io/touchline/#ferguson) | 32 | Watch for a run that begins when a passer gets time to look up. |
+| [Jürgen Klopp](https://jvosteen.github.io/touchline/#klopp) | 32 | Watch the second and third players supporting a press and the space left behind them. |
+| [Carlo Ancelotti](https://jvosteen.github.io/touchline/#ancelotti) | 32 | Follow which teammate takes over a role when the shape changes. |
+| [Diego Simeone](https://jvosteen.github.io/touchline/#simeone) | 32 | See who closes the wing and how the rest of the block protects the center. |
+
+Each path starts with eight clips on individual cues, then progresses through combinations, opponent adjustments and game management. The illustrations are original teaching examples. Each explanation links to a real match, coach interview or tactical analysis. The same idea can occur under different managers.
 
 ### Study a clip
 
-1. Select **Track** and tap up to three shirts. Choose **Done**, then replay the move to follow them away from the ball.
+1. Use **Lens** (the pitch icon) to shade the two inside channels, mark the thirds or count both teams within 15 meters of the ball on the model pitch. Use **Track** to follow up to three shirts.
 2. At the freeze, tap the spot you expect the ball to reach. Watch the outcome and use **Freeze play** to compare your prediction with the decisive moment.
-3. Test the adjustment and make a second prediction from the changed shape. Compare both plans and read the linked match report, interview or tactical analysis.
-4. Use the **Coach guide** to choose a question for your next live match. Record what you saw in **Match notes**.
+3. Test the adjustment from the same position. Compare both plans and use the source link to explore the pattern.
+4. Use the **Field guide** in Foundations or a manager’s **Coach guide** to choose a question for your next live match. Record what you saw in **Match notes**.
 
-Each animation is an original illustration. The score measures proximity to the scripted outcome. Other options can be tactically sound. In **Library**, filter by phase, level, coach or completion. **Review misses** shows the clips where your last attempt missed at least one prediction. **Blind read** mirrors a clip from your selection and hides the opening cue.
-
-## Matchday
-
-Manage Riverside through 12 short soccer challenges. Beat the press, drag a marker out of position, or protect a one-goal lead in the final minute. Time pauses while you think.
-
-* Tap a yellow teammate to pass. Drag a player without the ball into space, or choose **Run** and tap a player and a destination.
-* Use **Shoot** for the best available corner, or tap a side of the goal to aim.
-* When defending, move players across the passing routes. Choose **Play attack** to test your shape.
-* Use **Show hint** to read the passing lanes. After a move ends, pause the replay and step through it to see how the opposition reacted.
-
-Each match awards up to three stars. Win the challenge, avoid hints, and finish without a missed chance or turnover to collect all three. Replay a fixture to improve your best score.
+Your score measures proximity to the scripted outcome. Other options can be tactically sound. In **Library**, filter by phase, level, coach or completion. **Review misses** finds clips where your last attempt missed at least one prediction. **Blind read** mirrors a clip and hides the opening cue.
 
 ## Academy
 
-The Academy contains 110 exercises covering attack, defense, transitions, set pieces, and the Laws of the Game. There are 43 interactive board puzzles and 67 text exercises. Each match links to a related lesson.
+The [Academy](https://jvosteen.github.io/touchline/academy.html) contains 110 exercises covering attack, defense, transitions, set pieces and the Laws of the Game. There are 43 interactive board puzzles and 67 text exercises.
 
-Progress stays in your browser on this device. Add the game to your phone’s home screen for quick access. Once the first visit has finished loading and caching, all three modes work offline.
+Progress stays in your browser on this device. Add the game to your phone’s home screen for quick access. Once the first visit has finished loading and caching, both modes work offline.
 
 ## Run locally
 
@@ -50,8 +53,6 @@ Start a static server from this directory with Python 3.
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The Film Room course in `course.js` combines the foundation clips in `build-up.js`, `without-ball.js` and `final-third.js` with `guardiola.js`, `mourinho.js` and `ferguson.js`. The Matchday scenarios live in `fixtures.js`, the match rules in `engine.js`, and the Academy collections live in `puzzles.js` and the four `pack-*.js` files. If you change the app or puzzle files, bump the cache version in `sw.js` so returning browsers get the update.
+Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The course in `course.js` keeps saved clip IDs independent of lesson order. The original exercises in `build-up.js`, `without-ball.js` and `final-third.js` are interleaved with `foundations.js`. Each coach has a file named after them. When changing the app, bump the cache version in `sw.js` so returning browsers receive fresh files.
 
-Run `node test-film.cjs` to validate the lineups, prediction targets and progression in all 108 scenarios. Run `node test-matchday.cjs` to check a winning line for each match and key failure cases.
-
-The included Barlow Condensed, DM Sans, and IBM Plex Mono fonts come with their SIL Open Font License notices in [the fonts directory](fonts/).
+Run `node test-film.cjs` to check all 224 sequences, the prediction targets, the four Foundations chapters and the six coaching paths.

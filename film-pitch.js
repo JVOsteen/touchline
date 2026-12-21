@@ -128,7 +128,37 @@ window.tacticalCamera = canvas => {
     }
     return best;
   }
-  function draw(frames,time,showTrails,pin,answer,tracked){
+  function overlay(mode,players,center){
+    if(!mode)return;
+    c.save();
+    c.fillStyle='#d8f8ff20';
+    c.strokeStyle='#e5f3ffb3';c.lineWidth=w<500?1.2:1.6;
+    c.setLineDash([6,5]);
+    if(mode==='numbers'){
+      const [a,b]=center,counts={H:0,A:0};
+      c.beginPath();c.rect(X(0),Y(0),X(100)-X(0),Y(68)-Y(0));c.clip();
+      c.beginPath();c.ellipse(X(a),Y(b),X(15)-X(0),Y(15)-Y(0),0,0,2*Math.PI);
+      c.fill();c.stroke();
+      for(const [id,[x,y]] of Object.entries(players)){
+        if(Math.hypot(x-a,y-b)<=15)counts[id[0]]++;
+      }
+      c.restore();
+      return counts;
+    }
+    c.beginPath();
+    if(mode==='lanes'){
+      for(let i=1;i<5;i++){
+        const y=Y(68*i/5);
+        if(i%2)c.fillRect(X(0),y,X(100)-X(0),Y(68/5)-Y(0));
+        c.moveTo(X(0),y);c.lineTo(X(100),y);
+      }
+    }else{
+      c.fillRect(X(100/3),Y(0),X(100/3)-X(0),Y(68)-Y(0));
+      for(const x of [100/3,200/3]){c.moveTo(X(x),Y(0));c.lineTo(X(x),Y(68))}
+    }
+    c.stroke();c.restore();
+  }
+  function draw(frames,time,showTrails,pin,answer,tracked,lens){
     dirty=false;
     const index=Math.min(frames.length-2,Math.floor(time)),a=frames[index],b=frames[index+1],t=time-index;
     const ease=t*t*(3-2*t);
@@ -137,6 +167,9 @@ window.tacticalCamera = canvas => {
     const current=Object.fromEntries(tokens.map(id=>[id,mix(from[id],dest[id],ease)]));
     positions=current;
     c.drawImage(grass,0,0,w,h);
+    const holder=a.ball===b.ball?a.ball:t<=.18?a.ball:t>=.91?b.ball:null;
+    const p=holder?current[holder]:mix(current[a.ball],current[b.ball],(t-.18)/.73);
+    const counts=overlay(lens,current,p);
     if(showTrails){
       for(let k=Math.max(0,index-1);k<=index;k++){
         const origin=frames[k],next=frames[k+1],starts=layout(origin),ends=layout(next);
@@ -157,7 +190,6 @@ window.tacticalCamera = canvas => {
         }
       }
     }
-    const holder=a.ball===b.ball?a.ball:t<=.18?a.ball:t>=.91?b.ball:null;
     for(const id of tracked){
       const [x,y]=current[id];
       circle(c,X(x),Y(y),r+5,'#6bffff35','#7af6ff',2);
@@ -169,11 +201,11 @@ window.tacticalCamera = canvas => {
     }
     c.globalAlpha=1;
     if(holder)shirt(holder,current[holder],true);
-    const p=holder?current[holder]:mix(current[a.ball],current[b.ball],(t-.18)/.73);
     const side=p[1]>61?-1:1;
     ball([p[0]+(p[0]>95?-1:1)*r*1.02/(.00914*w),p[1]+side*r*.85/(.904*h/68)]);
     if(answer)marker(answer,'#b5ff85');
     if(pin)marker(pin,'#48eaff',true);
+    return counts;
   }
   resize();new ResizeObserver(resize).observe(canvas);
   return {point,draw,nearest,dirty:()=>dirty};
