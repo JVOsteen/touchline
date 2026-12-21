@@ -161,7 +161,7 @@
   function load(index,test=false,restore=false){
     data.index=clips[index]?index:path('all')[0].index;blind=test;
     data.resume[data.path]=data.index;
-    tracked.clear();stopTracking();
+    tracked.clear();
     if(!restore)data.attempt=null;
     clip=clips[data.index];results=[];pins=[];
     if(blind){
@@ -226,10 +226,9 @@
     $('cue').textContent=alternate?clip.trade:clip.why;
     $('assignment').textContent=clip.watch;
     const details=$('debrief');details.replaceChildren();
-    const keyFrame=textBlock(details,'button','Freeze the key moment','pinKey');
+    const keyFrame=textBlock(details,'button','','pinKey');
     keyFrame.id='keyFrame';
-    keyFrame.textContent='';
-    textBlock(keyFrame,'span','Your pin','ownMark');
+    textBlock(keyFrame,'span','Your pin');
     textBlock(keyFrame,'span','Outcome','playMark');
     textBlock(keyFrame,'strong','Freeze play');
     keyFrame.onclick=()=>{seek(keyMoment);returnToField()};
@@ -473,7 +472,6 @@
         lastLevel=section;
       }
       const btn=textBlock(list,'button','');
-      btn.dataset.index=index;
       const number=$('who').value!=='all'?item.number:item.ordinal;
       textBlock(btn,'small',pad(number));
       const info=textBlock(btn,'span','','info');
