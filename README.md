@@ -15,7 +15,7 @@
   <a href="https://jvosteen.github.io/touchline/academy.html">Open Academy</a>
 </p>
 
-[![Film Room paused on a Guardiola exercise. Yellow 11 holds the touchline, red 2 faces a decision and a blue prediction pin sits just inside yellow 8.](docs/screenshots/film-room.webp)](https://jvosteen.github.io/touchline/#guardiola-1)
+[![Film Room paused on a Guardiola exercise. Yellow 11 holds the touchline, red 2 faces a decision and a blue prediction pin sits just inside yellow 8.](docs/screenshots/film-room.svg)](https://jvosteen.github.io/touchline/#guardiola-1)
 
 **Can a winger create a chance without touching the ball?** Watch yellow #11 at the top of the pitch. If red #2 follows the winger, where can yellow play next? What changes if the defender stays inside?
 
@@ -37,7 +37,7 @@ Your score measures how close your pin came to the outcome shown. A different pa
 
 | Original plan | Adjusted plan |
 | :--- | :--- |
-| ![The first pass finds yellow 8 inside the fullback.](docs/screenshots/original-plan.webp) | ![The adjusted pass reaches yellow 11 on the wing.](docs/screenshots/adjusted-plan.webp) |
+| ![The first pass finds yellow 8 inside the fullback.](docs/screenshots/original-plan.svg) | ![The adjusted pass reaches yellow 11 on the wing.](docs/screenshots/adjusted-plan.svg) |
 | Red #2 stays wide with #11. Yellow #8 receives just inside the defender. | Red #2 steps inside to close down #8. Now #11 can receive wide and face upfield. |
 
 In both moves the winger holds the same position. The fullback’s choice changes the pass. Look for that defender first the next time you see a winger waiting on the touchline.
@@ -82,7 +82,7 @@ Use **Match notes** to record what repeated and how the opponent responded. Back
 
 [Play around the press](https://jvosteen.github.io/touchline/academy.html#switch-play) puts you in possession as yellow #4. The opposition has crowded one side. Which teammate has time to receive and look forward?
 
-[![Academy tactics board with a proposed pass from yellow 4 to 5, a Check move button and a searchable puzzle list.](docs/screenshots/academy.webp)](https://jvosteen.github.io/touchline/academy.html#switch-play)
+[![Academy tactics board with a proposed pass from yellow 4 to 5, a Check move button and a searchable puzzle list.](docs/screenshots/academy.svg)](https://jvosteen.github.io/touchline/academy.html#switch-play)
 
 Choose a ringed teammate and select **Check move**. If the pass is risky, the feedback explains why and you can try again. Solve the puzzle to read the lesson.
 
