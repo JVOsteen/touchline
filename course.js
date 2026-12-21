@@ -1,5 +1,5 @@
 // Film Room course. Preserve indices 0-107 for existing progress.
-// Coach paths have stable local numbers for links even when studying all three.
+// Coach paths have stable local numbers for links when switching between coaches.
 window.Course=(()=>{
   const coaches=[
     {
