@@ -18,7 +18,8 @@ svg{width:1.25em;height:1.25em;display:block;flex-shrink:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{width:min(94%,1360px);margin-inline:auto}
-header{background:#131a2deb;border-bottom:1px solid #2b3751}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+header{padding-top:env(safe-area-inset-top,0px);background:#131a2d;border-bottom:1px solid #2b3751}
 .top,.meta,.bar{justify-content:space-between}
 .top{height:76px;position:relative}
 .wordmark{gap:10px;font:800 35px/.95 var(--display);letter-spacing:-.7px}
@@ -53,7 +54,7 @@ p{line-height:1.55;color:#c8d2e6}
 .alt{background:#202d48;border-color:#405170;font-size:15px;color:#f0f4ff;width:100%;min-height:43px;box-shadow:0 2px 0 #0e1425}
 .eyebrow{color:var(--gold)}
 .primary.close{width:100%;flex-basis:100%}
-dialog{width:min(540px,94vw);padding:24px;max-height:88svh;color:white;overscroll-behavior:contain}
+dialog{width:min(540px,94vw);padding:24px;max-height:88svh;max-height:min(88svh,calc(100svh - 2 * env(safe-area-inset-top,0px) - 16px));color:white;overscroll-behavior:contain}
 dialog::backdrop{background:#030715c9;backdrop-filter:blur(4px)}
 .bar{margin-bottom:10px}
 .bar h2{font-size:32px}
