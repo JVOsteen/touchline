@@ -127,7 +127,6 @@ function renderLineup() {
     const entry = element('li');
     const button = element('button', 'puzzle-link');
     button.type = 'button';
-    button.dataset.puzzle = item.id;
     button.setAttribute('aria-current', String(current));
     button.addEventListener('click', () => openPuzzle(item));
     const number = element('span', 'lineup-index', puzzleNumber(item));
@@ -158,7 +157,6 @@ function renderPitch() {
     annotation.append(marker);
   }
 
-  const active = currentOption();
   const pieces = puzzle.players.map(player => {
     const option = puzzle.options.find(option => option.to === player.id);
     const playable = option && !showingLesson;
@@ -170,12 +168,10 @@ function renderPitch() {
     ].filter(Boolean).join(', '));
     playerPosition(piece, player.x, player.y);
     piece.classList.toggle('possession', possession);
-    if (active?.to === player.id) piece.classList.add('selected');
     if (playable) {
       piece.classList.add('target');
       piece.type = 'button';
       piece.dataset.option = option.id;
-      piece.setAttribute('aria-pressed', String(selected === option.id));
       piece.addEventListener('click', () => selectOption(option.id));
     } else piece.setAttribute('role', 'img');
     return piece;
@@ -186,7 +182,6 @@ function renderPitch() {
   const possessor = puzzle.players.find(player => player.id === puzzle.ball);
   playerPosition(ball, possessor.x, possessor.y);
   layer.replaceChildren(...pieces, ball);
-  drawTrajectory();
 }
 
 function placeBall() {

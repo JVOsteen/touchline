@@ -380,7 +380,7 @@ h1 {
   background: #2c2c36;
   border: 1px solid #42424e;
   color: #e0ddeb;
-  font: 500 .75rem/1 var(--mono);
+  font: 500 .68rem/1 var(--mono);
 }
 .puzzle-link[aria-current="true"] .lineup-index { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .lineup-copy { display: grid; gap: 4px; min-width: 0; }
@@ -524,7 +524,6 @@ dialog form { margin-top: 16px; }
 .lineup-pages button:hover:not(:disabled) { background: #343443; }
 .lineup-pages button:disabled { opacity: .58; cursor: default; }
 .lineup-pages span { font: 500 .75rem/1 var(--mono); color: var(--muted); }
-.lineup-index { font-size: .68rem; }
 .game:has(#board-card[hidden]) .move-panel { margin-top: 28px; }
 .game:has(#board-card[hidden]) .move-options { grid-template-columns: 1fr; }
 .game:has(#board-card[hidden]) .option-body { min-height: 55px; align-items: center; }

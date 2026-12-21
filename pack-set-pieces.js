@@ -24,7 +24,7 @@
     const [sourceTitle, url] = sources[reference];
     window.TOUCHLINE_PUZZLES.push({
       id: 'set-' + id, title, topic, difficulty, category: 'Set Pieces',
-      minutes: difficulty === 'Advanced' ? 2 : 1, brief, objective,
+      brief, objective,
       ...(field ?? { format: 'quiz' }),
       options: options.map((option, index) => ({ ...option, id: 'move-' + (index + 1) })),
       answer: 'move-' + correct, hint,
