@@ -23,7 +23,6 @@
     return {
       id: 'rules-' + id, title, topic, difficulty, brief, objective, hint,
       format: 'quiz', category: 'Laws & Game Knowledge',
-      minutes: difficulty === 'Advanced' ? 2 : 1,
       options: choices, answer: choices[answer].id,
       lesson: {
         headline, summary, reads: reads.map(([title, body]) => ({ title, body })), takeaway,
