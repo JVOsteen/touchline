@@ -1,7 +1,7 @@
 (() => {
   const $=id=>document.getElementById(id);
   const {icon}=TouchUI;
-  const {coaches,levels,clips,path,coachByKey}=Course;
+  const {coaches,levels,chapters,clips,path,coachByKey}=Course;
   const narrow=matchMedia('(max-width:900px)');
   function orderEvidence(){
     const card=$('evidence');
@@ -14,11 +14,15 @@
   let keyMoment=-1;
   const pad=n=>String(n).padStart(2,'0');
   const camera=tacticalCamera($('field'));
-  const data={index:0,path:'all',notes:[],best:{},latest:{},resume:{},speed:1,trails:true};
+  const data={index:path("all")[0].index,path:'all',notes:[],best:{},latest:{},resume:{},speed:1,trails:true};
   const studied=i=>Array.isArray(data.best[i])&&data.best[i].length===2;
   const points=i=>studied(i)?data.best[i][0]+data.best[i][1]:0;
   try{Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
-  if(!coachByKey(data.path)||clips[data.index]?.coach?.key!==data.path)data.path='all';
+  if(!clips[data.index])data.index=path('all')[0].index;
+  if(!path(data.path).includes(clips[data.index]))data.path='all';
+  // Fresh visitors to the previous release had a blank scorecard at the original first clip.
+  if(!data.courseRevision&&data.index===0&&!Object.keys(data.best).length&&!data.attempt)data.index=path('all')[0].index;
+  data.courseRevision=2;
   let persistent=true;
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{persistent=false}};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,7 +38,7 @@
   const total=()=>clips.filter(c=>studied(c.index)).length;
   const maxPoints=()=>clips.reduce((sum,c)=>sum+points(c.index),0);
   // Each path shows progress across the same underlying clips.
-  const paths=[{key:'all',short:'Full course',name:'Full course'},...coaches];
+  const paths=[{key:'all',short:'Full course',name:'Full course'},{key:'foundations',short:'Foundations',name:'Foundations'},...coaches];
   const pathButtons=paths.map(item=>{
     const btn=document.createElement('button');
     btn.dataset.path=item.key;
@@ -91,7 +95,11 @@
     if(render||camera.dirty()) {
       const atEnd=playhead>=end();
       const atTarget=Math.abs(playhead-keyMoment)<.27;
-      camera.draw(frames,playhead,data.trails,atEnd||revealed?mark:null,revealed&&(atEnd||atTarget)?answer:null,tracked);
+      const counts=camera.draw(frames,playhead,data.trails,atEnd||revealed?mark:null,revealed&&(atEnd||atTarget)?answer:null,tracked,lens);
+      if(counts){
+        const line='Within 15 m   ·   Yellow '+counts.H+'   /   Red '+counts.A;
+        if($('lensTip').textContent!==line)$('lensTip').textContent=line;
+      }
       render=false;
     }
     requestAnimationFrame(tick);
@@ -110,9 +118,9 @@
     const who=clip.coach;
     const hidden=blind&&!revealed;
     const label=$('coachName');
-    label.textContent=hidden?'Blind read':who?who.name:'Core skills';
+    label.textContent=hidden?'Blind read':who?who.name:'Foundations';
     label.className=hidden||!who?'':clip.side==='A'?'redSide':'yellowSide';
-    const level=levels[clip.level];
+    const level=who?levels[clip.level]:chapters[clip.chapter];
     $('phase').textContent=hidden?'Predict':clip.phase;
     $('difficulty').textContent=hidden?'':level.name===clip.phase?'Level '+clip.level+' of 4':level.name;
     $('difficulty').title=levels[clip.level].goal;
@@ -121,6 +129,7 @@
     document.querySelector('.kit.red span').textContent=who&&!hidden&&clip.side==='A'?who.short:'attacks left';
     $('contextInfo').textContent=who&&!hidden?who.short+' · '+(clip.side==='A'?'Red':'Yellow'):'';
     $('guide').hidden=hidden;
+    $('guideName').textContent=who?'Coach guide':'Field guide';
   }
   function newRound(number){
     stopTracking();
@@ -142,15 +151,15 @@
     $('cue').textContent=alternate?clip.adjustment+'.':
       blind?'Follow both teams as the ball moves. Look for the player whose movement forces someone else to make a choice.':clip.focus;
     $('prompt').textContent=alternate?clip.secondQuestion:clip.question;
-    $('assignment').textContent=blind?trainingPrompt:alternate?clip.watch:scouting[clip.phase]||trainingPrompt;
+    $('assignment').textContent=blind?trainingPrompt:alternate?clip.watch:chapters[clip.chapter]?.cue||scouting[clip.phase]||trainingPrompt;
     const inPath=data.path!=='all';
-    $('clip').textContent='Clip '+pad(inPath?clip.number:data.index+1)+' / '+(inPath?32:clips.length);
+    $('clip').textContent='Clip '+pad(inPath?clip.number:clip.ordinal)+' / '+path(data.path).length;
     $('clip').title='Choose a clip';
     seek(reduce?end():0,!reduce);
     score();persist();
   }
   function load(index,test=false,restore=false){
-    data.index=clips[index]?index:0;blind=test;
+    data.index=clips[index]?index:path('all')[0].index;blind=test;
     data.resume[data.path]=data.index;
     tracked.clear();stopTracking();
     if(!restore)data.attempt=null;
@@ -190,7 +199,7 @@
   };
   function showEvidence(){
     const card=$('evidence');card.hidden=false;card.replaceChildren();
-    textBlock(card,'h3',clip.coach?clip.coach.name+' in practice':'From a real match');
+    textBlock(card,'h3',clip.coach?clip.coach.name+' in practice':'In practice');
     textBlock(card,'p',clip.example);
     const link=textBlock(card,'a','Read the analysis · '+clip.source);
     link.href=clip.url;link.target='_blank';link.rel='noopener noreferrer';
@@ -235,7 +244,7 @@
     }
     const track=path(data.path),current=track.findIndex(c=>c.index===data.index);
     const next=track[current+1];
-    const nextLabel=blind?'Another blind read':!next?'See progress':next.level!==clip.level?'Next level':'Next clip';
+    const nextLabel=blind?'Another blind read':!next?'See progress':next.level!==clip.level?'Next level':next.chapter!==clip.chapter?'Next chapter':'Next clip';
     const button=textBlock(details,'button',alternate?nextLabel:'Test the adjustment','primary');
     button.id='advance';
     button.onclick=()=>{
@@ -304,6 +313,20 @@
   }
   $('speed').onclick=()=>{data.speed=data.speed===1?.5:data.speed===.5?1.5:1;settings()};
   $('trails').onclick=()=>{data.trails=!data.trails;settings()};
+  let lens='';
+  const lenses=document.querySelectorAll('[data-lens]');
+  function setLens(value){
+    lens=value;
+    $('lensTools').hidden=!lens;
+    $('lens').setAttribute('aria-pressed',String(!!lens));
+    for(const el of lenses)el.setAttribute('aria-pressed',String(el.dataset.lens===lens));
+    $('lensTip').textContent=lens==='lanes'?'The two shaded strips are the half-spaces, just inside the wings.':
+      lens==='thirds'?'The middle third is shaded. Yellow attack to the right and red to the left.':'';
+    render=true;
+  }
+  for(const el of lenses)el.onclick=()=>setLens(el.dataset.lens);
+  $('lens').onclick=()=>setLens(lens?'':(['Build-up','Final third'].includes(clip.phase)?'lanes':'numbers'));
+  $('hideLens').onclick=()=>{setLens('');$('lens').focus()};
   let tracking=false,tracked=new Set();
   function trackMessage(){
     const labels=Array.from(tracked,id=>(id[0]==='H'?'Yellow ':'Red ')+'#'+id.slice(1));
@@ -338,9 +361,31 @@
     $('trackSelect').add(new Option((code==='H'?'Yellow':'Red')+' #'+n,code+n));
   }
 
-  let guideKey='guardiola';
+  let guideKey='foundations';
+  function fieldGuide(){
+    guideKey='foundations';
+    $('guideTitle').textContent='Field guide';
+    $('guideTabs').replaceChildren();
+    const content=$('profile');content.replaceChildren();
+    textBlock(content,'p','Foundations · 32 clips','eyebrow');
+    textBlock(content,'h2','Read the next play');
+    textBlock(content,'p','Each chapter has eight situations. Start with a question, follow the players off the ball and see whether the same pattern repeats.','lead');
+    chapters.forEach((chapter,i)=>{
+      const set=path('foundations').filter(c=>c.chapter===i);
+      const enter=textBlock(content,'button',pad(i+1)+'   '+chapter.name,'chapterLink');
+      textBlock(enter,'span',set.filter(c=>studied(c.index)).length+'/8  ›');
+      enter.onclick=()=>{
+        $('coachGuide').close();data.path='foundations';
+        load((set.find(c=>!studied(c.index))||set[0]).index);returnToField();
+      };
+      textBlock(content,'p',chapter.cue);
+    });
+    $('study').textContent='Browse coach guides';
+    $('coachGuide').showModal();$('coachGuide').scrollTop=0;
+  }
   function openGuide(key){
     const coach=coachByKey(key)||coaches[0];
+    $('guideTitle').textContent='Coach guide';
     guideKey=coach.key;
     const tabs=$('guideTabs');tabs.replaceChildren();
     coaches.forEach(item=>{
@@ -362,26 +407,35 @@
     source.href=coach.url;source.target='_blank';source.rel='noopener noreferrer';
     $('study').textContent=(data.path===guideKey?'Return to ':'Study ')+coach.short+' · '+path(guideKey).filter(c=>studied(c.index)).length+' / 32';
     if(!$('coachGuide').open)$('coachGuide').showModal();
+    $('coachGuide').scrollTop=0;
   }
   $('study').onclick=()=>{
+    if(guideKey==='foundations'){openGuide('guardiola');return}
     $('coachGuide').close();
     if(data.path!==guideKey)startPath(guideKey);
   };
-  $('guide').onclick=()=>openGuide(clip.coach?.key||guideKey);
+  $('guide').onclick=()=>clip.coach?openGuide(clip.coach.key):fieldGuide();
 
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ');
-  const searchable=clips.map(c=>norm([c.title,c.topic,c.phase,c.coach?.name,c.example,c.why,c.watch,c.trade].join(' ')));
-  $('who').add(new Option('All coaches','all'));
+  const searchable=clips.map(c=>norm([c.title,c.topic,c.phase,c.coach?.name,chapters[c.chapter]?.name,c.example,c.why,c.watch,c.trade].join(' ')));
+  $('who').add(new Option('All paths','all'));
+  $('who').add(new Option('Foundations','foundations'));
   coaches.forEach(c=>$('who').add(new Option(c.name,c.key)));
   $('stage').add(new Option('All levels','all'));
-  levels.forEach((l,i)=>$('stage').add(new Option(l.name,i)));
+  function stages(){
+    const filter=$('stage'),key=$('who').value;
+    filter.replaceChildren(new Option(key==='foundations'?'All chapters':'All levels','all'));
+    if(key==='foundations'||key==='all')chapters.forEach((c,i)=>filter.add(new Option(c.name,'chapter'+i)));
+    if(key!=='foundations')levels.forEach((l,i)=>{if(i)filter.add(new Option(l.name,i))});
+  }
   $('situation').add(new Option('All phases','all'));
   for(const phase of new Set(clips.map(c=>c.phase)))$('situation').add(new Option(phase,phase));
   function filtered(){
     const words=norm($('query').value).split(' ').filter(Boolean);
     return path($('who').value).filter(c=>{
       const i=c.index;
-      if($('stage').value!=='all'&&Number($('stage').value)!==c.level)return false;
+      const stage=$('stage').value;
+      if(stage!=='all'&&stage!==(c.coach?String(c.level):'chapter'+c.chapter))return false;
       if($('situation').value!=='all'&&$('situation').value!==c.phase)return false;
       if(!words.every(word=>searchable[i].includes(word)))return false;
       switch($('status').value){
@@ -412,14 +466,15 @@
     let lastLevel=-1;
     for(const item of found){
       const {index,level,coach}=item;
-      if(level!==lastLevel){
-        const heading=textBlock(list,'h3',levels[level].name);
-        textBlock(heading,'small',levels[level].goal);
-        lastLevel=level;
+      const section=coach?levels[level]:chapters[item.chapter];
+      if(section!==lastLevel){
+        const heading=textBlock(list,'h3',section.name);
+        textBlock(heading,'small',section.goal);
+        lastLevel=section;
       }
       const btn=textBlock(list,'button','');
       btn.dataset.index=index;
-      const number=coach&&$('who').value!=='all'?item.number:index+1;
+      const number=$('who').value!=='all'?item.number:item.ordinal;
       textBlock(btn,'small',pad(number));
       const info=textBlock(btn,'span','','info');
       textBlock(info,'span',item.topic);
@@ -436,7 +491,7 @@
   }
   function resetFilters(selected='all'){
     $('query').value='';
-    $('who').value=selected;
+    $('who').value=selected;stages();
     for(const id of ['stage','situation','status'])$(id).value='all';
     showList();
   }
@@ -448,7 +503,8 @@
     if(current)$('list').scrollTop=Math.max(0,current.offsetTop-75);
   }
   $('query').oninput=showList;
-  for(const id of ['who','stage','situation','status'])$(id).onchange=showList;
+  $('who').onchange=()=>{stages();showList()};
+  for(const id of ['stage','situation','status'])$(id).onchange=showList;
   $('clearFilters').onclick=()=>resetFilters();
   $('blind').onclick=shuffle;
   $('scenes').onclick=$('total').onclick=$('clip').onclick=library;
@@ -490,7 +546,7 @@
   function openRoute(){
     const hash=location.hash.slice(1);
     const [key,id]=hash.split('-');
-    if(coachByKey(key)){
+    if(coachByKey(key)||key==='foundations'){
       const list=path(key),index=Number(id)-1;
       data.path=key;
       if(list[index])load(list[index].index);

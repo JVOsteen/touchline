@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Touchline">
+ <defs>
+  <linearGradient id="gold" x1="0" y1="0" x2=".35" y2="1">
+   <stop stop-color="#ffe967"/><stop offset="1" stop-color="#ffbf17"/>
+  </linearGradient>
+  <g id="seam" fill="#0e1830">
+   <path d="M-8 -34L0 -26L10 -29L13 -36Z"/>
+   <path d="M0 -28L1 -9" stroke="#0e1830" stroke-width="2.8"/>
+  </g>
+ </defs>
+ <path fill="url(#gold)" d="M0 0H256V256H0Z"/>
+ <path fill="#fff" opacity=".17" d="M0 212L54 0H15L0 60ZM160 256L225 0H256L191 256Z"/>
+ <g fill="#0e1830">
+  <path d="M47 62H172L177 43L220 81L158 120L163 101H127L103 196H61L85 101H37Z"/>
+  <path d="M36 115H71L68 127H33ZM43 138H65L62 150H40Z"/>
+ </g>
+ <g transform="translate(166 163) rotate(14)">
+  <circle r="36" fill="#fff" stroke="#0e1830" stroke-width="8"/>
+  <path d="M0 -14L14 -4L8 12H-8L-14 -4Z" fill="#0e1830"/>
+  <use href="#seam"/><use href="#seam" transform="rotate(72)"/><use href="#seam" transform="rotate(144)"/>
+  <use href="#seam" transform="rotate(216)"/><use href="#seam" transform="rotate(288)"/>
+ </g>
+</svg>

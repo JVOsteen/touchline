@@ -1,0 +1,507 @@
+(() => {
+  const references = {
+    coach: ["Coaches’ Voice", "https://learning.coachesvoice.com/liverpool-jurgen-klopp-coach-watch/"],
+    evolution: ["Coaches’ Voice", "https://learning.coachesvoice.com/cv/jurgen-klopp-tactics-liverpool/"],
+    dortmund: ["UEFA Technical Observers", "https://www.uefa.com/MultimediaFiles/Download/TechnicalReport/competitions/UCL/01/99/10/79/1991079_DOWNLOAD.pdf#page=30"],
+    marseille: ["UEFA Technical Observers", "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/13/86/55/2138655_DOWNLOAD.pdf#page=15"],
+    mature: ["Premier League", "https://www.premierleague.com/en/news/3822688"],
+    villarreal: ["UEFA Performance Analysis", "https://www.uefa.com/uefachampionsleague/news/0275-151a7e681cb9-ea4418db2b60-1000--in-the-zone-how-luis-diaz-revived-reds/"],
+    madrid: ["UEFA Performance Analysis", "https://www.uefa.com/uefachampionsleague/news/0275-15464696cdc6-bf2145620f18-1000--champions-league-final-in-the-zone-liverpool-0-1-real-madrid-pe/"],
+    city: ["Liverpool FC", "https://www.liverpoolfc.com/news/stunning-salah-goal-sees-reds-beat-man-city-anfield"],
+    barcelona: ["UEFA", "https://www.uefa.com/uefachampionsleague/news/025d-0f5553e09799-f2005c82c870-1000--uefa-champions-league-classics-liverpool-4-0-barcelona/"],
+    spurs: ["UEFA Technical Observers", "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/61/96/22/2619622_DOWNLOAD.pdf#page=27"],
+    intensity: ["UEFA Technical Observers", "https://www.uefa.com/MultimediaFiles/Download/Publications/uefaorg/General/02/40/05/26/2400526_DOWNLOAD.pdf#page=15"],
+    rebuild: ["Coaches’ Voice", "https://learning.coachesvoice.com/cv/klopp-new-liverpool-2-0-tactics/"],
+    compact: ["Coaches’ Voice", "https://learning.coachesvoice.com/cv/4-5-1-formation-football-tactics/"],
+    dortmundMadrid: ["UEFA", "https://www.uefa.com/uefachampionsleague/news/0208-0e9f60a2f4bb-7dc0a2b22e46-1000--klopp-lavishes-praise-on-unstoppable-dortmund/"]
+  };
+  // Coordinates in shirt order for both teams. Each clip authors its own adjustments.
+  const shapes = {
+    deep: [
+      [[8,34],[22,58],[20,22],[20,44],[22,10],[33,33],[61,59],[47,22],[64,34],[47,46],[61,9]],
+      [[93,34],[72,14],[75,26],[75,42],[72,55],[53,35],[38,53],[49,46],[28,34],[50,21],[38,15]]
+    ],
+    middle: [
+      [[10,34],[43,58],[32,21],[33,44],[44,10],[48,34],[72,61],[59,23],[75,34],[61,46],[72,7]],
+      [[95,34],[84,12],[87,26],[87,42],[84,56],[67,34],[63,53],[72,45],[43,31],[68,22],[63,15]]
+    ],
+    high: [
+      [[13,34],[60,57],[48,22],[50,43],[59,10],[62,33],[83,61],[73,22],[87,34],[75,46],[83,7]],
+      [[96,34],[89,13],[92,27],[92,43],[90,55],[78,34],[81,54],[84,46],[57,34],[82,22],[80,14]]
+    ],
+    press: [
+      [[9,34],[44,56],[40,22],[41,44],[44,11],[56,34],[72,55],[64,23],[76,34],[65,44],[72,12]],
+      [[94,34],[76,12],[83,23],[83,43],[77,56],[66,34],[50,59],[53,46],[43,34],[53,22],[51,10]]
+    ],
+    retreat: [
+      [[7,34],[26,55],[23,22],[24,43],[26,12],[36,34],[46,58],[39,22],[51,33],[42,45],[45,11]],
+      [[94,34],[53,10],[60,22],[60,45],[54,58],[48,36],[36,59],[43,47],[28,34],[43,22],[36,10]]
+    ]
+  };
+
+  function clip(data) {
+    const { title, topic, phase, focus, question, secondQuestion, setup, build, finish, alternate, why, adjustment, trade, watch, example, ref } = data;
+    const [shape, ball, edits] = setup;
+    const start = { ...Object.fromEntries(shapes[shape].flatMap((team, side) =>
+      team.map((point, i) => [(side ? "A" : "H") + (i + 1), point]))), ...edits };
+    const freeze = Object.assign({}, start, ...build.map(([, move]) => move));
+    const [receiver, firstMoves] = finish[0];
+    const answer = firstMoves[receiver] ?? freeze[receiver];
+    const frames = plan => plan.map(([ball, move]) => ({ move, ball }));
+    const [source, url] = references[ref];
+    return { title, topic, phase, side: "H", focus, question, secondQuestion, start, ball, build: frames(build),
+      finish: frames(finish), alternate: frames(alternate), answer, why, adjustment, trade, watch, example, source, url };
+  }
+
+  const entries = [
+    {
+      title: "Touch gets away", topic: "Heavy touch triggers the press", phase: "Out of possession",
+      focus: "Watch yellow #9 hold the pivot while #11 reads the center back’s reception.",
+      question: "Where will yellow make the first tackle?", secondQuestion: "Red take the first touch away from the press. Where can they play next?",
+      setup: ["press","A1",{H11:[77,15],H8:[66,18],A3:[84,20],A9:[44,35],A6:[70,31]}],
+      build: [["A4",{H9:[77,35],A4:[85,44],H11:[79,16]}],["A1",{A1:[94,32],H9:[79,34],H11:[80,15],A3:[86,20]}],["A3",{A3:[87,19],H11:[82,16],H9:[80,31],H8:[70,20]}]],
+      finish: [["H11",{H11:[86,16],A3:[88,20],H9:[84,29]}],["H9",{H9:[87,30],A6:[75,34],A2:[81,10]}]],
+      alternate: [["A3",{A3:[90,24],A2:[79,12],H11:[85,16],H9:[81,31]}],["A2",{A2:[69,9],H8:[68,20],H11:[81,15]}]],
+      why: "Yellow #11 can close as #3’s first touch breaks away from him. Yellow #9 stays on the pass into the pivot, leaving #3 little time or space to recover.",
+      adjustment: "Take the first touch away from pressure",
+      trade: "Red #3 moves away from the near forward and keeps his next passing angle. Red #2 can receive outside, though yellow can now push the play against the touchline.",
+      watch: "Watch the distance between the receiver and ball after the first touch. The jump is coordinated if the second yellow player closes a pass as the first player accelerates.",
+      ref: "coach", example: "Coaches’ Voice notes how Klopp’s Liverpool frequently sent a wide forward at the center back while the striker screened the holding midfielder."
+    },
+    {
+      title: "The first look", topic: "Pass forward immediately after the regain", phase: "Transition",
+      focus: "Track yellow #7 as red’s fullback runs forward and yellow #6 moves across to the loose ball.",
+      question: "Where can the first pass put yellow beyond the recovering midfield?", secondQuestion: "The fullback recovers early. Where can yellow connect the counter?",
+      setup: ["middle","A6",{H7:[69,59],H9:[77,34],H6:[53,36],A6:[58,35],A5:[75,57],A7:[60,54],A8:[67,43]}],
+      build: [["A7",{A7:[56,54],A5:[71,56],H7:[70,60],H2:[48,56]}],["A6",{A6:[57,35],A5:[68,54],H6:[54,37],A8:[65,44]}],["H6",{H6:[56,39],A6:[59,34],H7:[72,61],A5:[68,52]}]],
+      finish: [["H7",{H7:[81,61],A5:[75,54],H9:[80,34]}],["H9",{H9:[85,35],H7:[84,58],A4:[88,43]}]],
+      alternate: [["H6",{A5:[77,57],A8:[65,40],H10:[59,44],H8:[61,25]}],["H8",{H8:[66,24],A10:[71,28],H7:[76,61]}]],
+      why: "Yellow #7 starts his run while red #5 is still advanced. Yellow #6 looks up on the regain and sends him into the open channel before red can recover.",
+      adjustment: "Send the fullback back on the turnover",
+      trade: "Red #5 immediately drops toward the wide threat and protects the direct lane. Yellow #8 can receive on the far side of the recovering midfield, where the move can still go forward.",
+      watch: "On a turnover, watch the attacker moving before the ball winner finishes the tackle. A preemptive run can create the option for the first pass.",
+      ref: "dortmund", example: "UEFA’s 2012/13 report noted Dortmund’s quick switches to attack with three or four runners."
+    },
+    {
+      title: "Inside first", topic: "Curve the wide forward’s press", phase: "Out of possession",
+      focus: "Watch yellow #7’s run as #9 moves between the ball and red #6.",
+      question: "Where has yellow made the next pass easiest to intercept?", secondQuestion: "Red bounce the ball through their goalkeeper. Where is the far exit?",
+      setup: ["press","A3",{A5:[77,60],A4:[83,44],H7:[74,51],H2:[64,55],H9:[75,33],A6:[72,34],A7:[64,61]}],
+      build: [["A1",{A1:[93,34],H9:[77,34],H7:[76,47]}],["A4",{A4:[85,44],H7:[78,41],H9:[78,34],H2:[68,55]}],["A5",{A5:[80,60],H7:[81,48],H2:[73,52],A7:[69,61]}]],
+      finish: [["H2",{H2:[72,59],A7:[67,63],H7:[79,51]}],["H10",{H10:[76,42],H2:[75,58],A8:[61,47]}]],
+      alternate: [["A1",{A1:[93,37],H7:[84,52],H9:[85,33],A2:[78,10]}],["A2",{A2:[72,9],H11:[68,14],H8:[65,20]}]],
+      why: "Yellow #7 bends his run from the center and #9 covers red #6. The pass goes wide to red #5, where yellow #2 can anticipate the next ball down the line.",
+      adjustment: "Go back to the goalkeeper early",
+      trade: "Red #5 plays back before #7 blocks the angle. The keeper can find red #2 across the pitch, but the extra pass buys yellow time to slide.",
+      watch: "A curved press takes a lane away as it approaches. Watch the passing lanes behind the presser, rather than only the distance he closes to the ball.",
+      ref: "spurs", example: "In the 2019 final, UEFA recorded Liverpool applying pressure to Tottenham’s fullbacks even after Spurs played through the first line."
+    },
+    {
+      title: "Two on one", topic: "Inside winger releases an overlapping fullback", phase: "Final third",
+      focus: "Watch yellow #2 continue his run as #7 moves onto the fullback’s inside shoulder.",
+      question: "Where can yellow receive without the defender being able to challenge immediately?", secondQuestion: "Red’s fullback passes the winger on. Where can yellow combine inside?",
+      setup: ["middle","H6",{H2:[59,60],H7:[73,55],H10:[67,44],A5:[80,55],A7:[69,61],A8:[72,46],A4:[87,40]}],
+      build: [["H10",{H10:[67,44],H2:[63,61],H7:[74,54],A5:[80,55]}],["H7",{H7:[76,52],H2:[69,62],A5:[80,53],A7:[69,57]}],["H7",{H7:[77,48],H2:[74,62],A5:[80,50],A4:[88,39]}]],
+      finish: [["H2",{H2:[83,61],A5:[83,56],A7:[74,57]}],["H9",{H9:[87,34],H2:[88,60],A4:[90,40]}]],
+      alternate: [["H7",{A5:[81,60],A8:[75,52],H10:[70,43],H2:[75,63]}],["H10",{H10:[74,43],A8:[79,52],A4:[85,39]}]],
+      why: "The winger #7 goes inside and the defender turns toward him. Yellow #2 runs where the defender has stopped looking and can receive moving toward the byline.",
+      adjustment: "Keep the fullback on the outside runner",
+      trade: "Red #5 passes #7 to a midfielder and waits for the overlap. That draws another defender near the wing and leaves #10 accessible inside.",
+      watch: "Check whether the winger goes inside before the fullback accelerates. That handoff is the moment an overlap can become more than two runners in the same lane.",
+      ref: "dortmund", example: "UEFA’s 2012/13 Dortmund profile recorded wingers moving inside and fullbacks breaking forward as complementary roles."
+    },
+    {
+      title: "A gap opens", topic: "False nine frees an inside forward", phase: "Final third",
+      focus: "Watch yellow #9 leave the last line and yellow #11 stay just outside a defender’s line of sight.",
+      question: "Where can yellow run beyond the center back who follows?", secondQuestion: "The center back stays deep. Where can yellow turn instead?",
+      setup: ["middle","H6",{H9:[76,32],H11:[73,13],H8:[61,20],A3:[83,27],A2:[83,15],A6:[68,33],A10:[67,22]}],
+      build: [["H8",{H8:[61,18],H9:[73,34],A3:[81,28],H11:[74,14]}],["H6",{H6:[52,34],H9:[70,35],A3:[77,30],A6:[65,33]}],["H8",{H8:[64,19],H9:[68,35],A3:[74,29],H11:[76,16],A2:[82,13]}]],
+      finish: [["H11",{H11:[85,24],A2:[84,16],A3:[78,28],H9:[70,36]}],["H9",{H9:[79,37],H11:[89,24],A4:[87,41]}]],
+      alternate: [["H8",{A3:[82,28],A2:[82,14],H9:[69,35],A6:[65,36]}],["H9",{H9:[70,36],A6:[67,34],H11:[78,17]}]],
+      why: "Red #3 follows yellow #9 toward midfield and leaves his regular defensive line. Yellow #11 breaks inside behind him as #8 can see the new lane.",
+      adjustment: "Have the center back hold his line",
+      trade: "Red #3 prevents the run from opening a gap behind him. Yellow #9 can receive in front of him, beyond the reach of red #6.",
+      watch: "As the striker drops, keep a wide forward in the same view if the broadcast angle allows it. The paired timing makes this different from both players coming short.",
+      ref: "evolution", example: "Klopp’s Liverpool used Roberto Firmino’s deeper positions to connect play while Mohamed Salah and Sadio Mané attacked inside."
+    },
+    {
+      title: "The distant runner", topic: "Early diagonal from a deeper fullback", phase: "Final third",
+      focus: "Track yellow #11 making a diagonal run while the deep fullback turns to face the box.",
+      question: "Where can a delivery from deep find the runner before the defense turns?", secondQuestion: "The fullback protects the far-post run. Where does he leave space?",
+      setup: ["middle","H4",{H2:[55,55],H11:[78,11],H9:[80,34],H8:[64,21],A2:[86,13],A3:[88,28],A5:[83,55],A7:[65,55]}],
+      build: [["H6",{H6:[52,33],H2:[55,54],A7:[66,53],H11:[79,11]}],["H4",{H4:[40,43],H2:[56,53],H9:[82,35],A3:[89,28]}],["H2",{H2:[58,53],H11:[82,13],A2:[87,16],A7:[64,55],A3:[89,28]}]],
+      finish: [["H11",{H11:[91,23],A2:[91,17],A3:[91,29],H9:[84,35]}],["H9",{H9:[89,36],H11:[93,22],A1:[95,30]}]],
+      alternate: [["H2",{A2:[88,20],A3:[90,27],H8:[72,20],A10:[69,29]}],["H8",{H8:[75,17],A2:[89,22],H11:[84,8]}]],
+      why: "Yellow #2 stays deep enough to see beyond red’s near fullback. Yellow #11 arrives between two defenders from the far side while they are still watching the ball.",
+      adjustment: "Track the far-side run before the kick",
+      trade: "Red #2 drops to take away the landing area. Yellow #8 can receive in the wider pocket that defender has left open.",
+      watch: "A deep cross can start before the camera sees the intended run. Watch the far winger’s change of pace as the fullback opens his body.",
+      ref: "coach", example: "Coaches’ Voice noted Alexander-Arnold could deliver from deeper positions as Robertson overlapped higher on the other side."
+    },
+    {
+      title: "Look before landing", topic: "The goalkeeper’s first pass on a regain", phase: "Transition",
+      focus: "Watch yellow #7 check the defender’s shoulder before the ball reaches the goalkeeper.",
+      question: "Where can yellow receive the keeper’s release before red retreat?", secondQuestion: "Red leave a spare defender behind the outlet. Where is the shorter release?",
+      setup: ["retreat","A7",{H1:[9,35],H7:[44,55],H9:[48,32],H11:[42,10],A5:[49,53],A8:[43,49],A4:[52,43],A3:[53,23],A9:[24,36]}],
+      build: [["A8",{A8:[37,49],H2:[25,54],A7:[34,60],H7:[45,54]}],["A9",{A9:[20,37],A8:[34,47],H7:[45,54],A5:[47,51]}],["H1",{H1:[11,35],A9:[17,38],H7:[47,54],A5:[49,51],A4:[52,43]}]],
+      finish: [["H7",{H7:[58,54],A5:[54,50],A4:[55,44],H9:[54,33]}],["H7",{H7:[67,51],H9:[62,32],A4:[62,43]}]],
+      alternate: [["H1",{A4:[58,47],A5:[53,53],H5:[29,10],H11:[45,9]}],["H5",{H5:[31,9],A11:[38,11],H11:[45,6]}]],
+      why: "Yellow #7 reads the change of possession and starts level with his marker. Yellow #1 releases the ball while red’s defenders are still moving up and #7 is turning the other way.",
+      adjustment: "Keep a defender behind the direct outlet",
+      trade: "Red #4 moves across to protect the first ball beyond #7. Yellow #1 can still start the attack with #5 on the other side before the press arrives.",
+      watch: "After a catch, look at the nearest defender around the outlet. His momentum can tell you whether a long kick here is a pass or simply a clearance.",
+      ref: "city", example: "Alisson’s long release found Salah against Manchester City in 2022, and Salah’s first touch and turn set up the winning goal."
+    },
+    {
+      title: "Catch them looking", topic: "Recognition on a quick corner", phase: "Set pieces",
+      focus: "Watch yellow #9 turn back toward goal while two red defenders are looking away from the ball.",
+      question: "Where can a fast restart find an attacker before the defenders are set?", secondQuestion: "The nearest red defender checks the near post. Where can yellow retain the corner?",
+      setup: ["high","H11",{H11:[98,3],H8:[82,18],H9:[88,28],H7:[90,52],A2:[93,13],A3:[93,27],A11:[85,21],A4:[95,42]}],
+      build: [["H11",{H9:[89,28],A2:[93,14],H8:[82,16]}],["H11",{H9:[90,26],A3:[94,28],A2:[94,15],H7:[91,51]}],["H11",{H9:[91,23],A2:[95,15],A3:[95,29],H8:[81,17]}]],
+      finish: [["H9",{H9:[94,22],A2:[97,17],A3:[96,27]}],["H9",{H9:[96,22],A1:[97,30],H7:[93,49]}]],
+      alternate: [["H11",{A2:[95,19],A3:[95,27],A11:[87,15],H8:[76,18]}],["H8",{H8:[76,15],A11:[84,17],H5:[65,10]}]],
+      why: "Yellow #9 prepares to receive while red #2 and #3 are still organizing. The fast restart reaches the space in front of #9 before either can change position.",
+      adjustment: "Turn a defender toward the near post early",
+      trade: "Red #2 guards the quick runner and removes the immediate finish. Yellow #8 stays outside the box as a short outlet to restart the attack from another angle.",
+      watch: "While the broadcast shows the corner flag, look for attackers and defenders already facing the ball. The useful cue is who is ready when the ball can legally come into play.",
+      ref: "barcelona", example: "Alexander-Arnold’s quickly taken corner found Divock Origi for Liverpool’s fourth goal against Barcelona in 2019."
+    },
+    {
+      title: "Wait for the drop", topic: "Second-ball structure after a long pass", phase: "Build-up",
+      focus: "Watch yellow #8 trail the high target while #6 stays across the ball.",
+      question: "Where can yellow collect the loose header before red recover?", secondQuestion: "The red center back heads toward the touchline. Where will yellow meet the clearance?",
+      setup: ["deep","H4",{H9:[63,33],H8:[50,27],H6:[40,37],H10:[49,51],H2:[41,57],A3:[67,29],A4:[72,43],A6:[55,36],A10:[53,20]}],
+      build: [["H3",{H3:[22,22],H9:[63,34],H8:[52,28],A3:[67,28]}],["H1",{H1:[10,35],H8:[54,28],A6:[57,36],H6:[46,36]}],["A3",{A3:[65,29],H9:[63,34],H8:[56,26],A6:[59,37],H2:[44,57]}]],
+      finish: [["H8",{H8:[59,27],A3:[66,30],A10:[54,22],H9:[65,36]}],["H9",{H9:[69,35],H8:[63,27],A4:[70,43]}]],
+      alternate: [["A3",{A3:[66,32],A6:[58,32],H2:[47,57],H10:[53,46]}],["H10",{H10:[55,47],A7:[45,55],H2:[49,58]}]],
+      why: "Yellow #9 occupies red #3 in the first duel without winning it cleanly. Yellow #8 is already underneath the likely drop while #6 is deeper to protect a turnover.",
+      adjustment: "Head wide instead of back down the center",
+      trade: "Red #3 uses the header to avoid the yellow players waiting centrally. Yellow #10 has held a different lane and can get there, though he has a longer route back toward goal.",
+      watch: "When a keeper goes long, treat the first header and the next controlled touch as separate jobs. Check which midfielder arrives underneath the duel.",
+      ref: "coach", example: "Coaches’ Voice highlighted Liverpool’s ability to win second balls even when opponents made the first contact on direct passes."
+    },
+    {
+      title: "The inviting pocket", topic: "Dortmund’s complementary midfield screens", phase: "Out of possession",
+      focus: "Watch yellow #6 and #8 stay at different depths behind the first two pressers.",
+      question: "Where can yellow intercept the pass their block has invited?", secondQuestion: "Red use the outside instead of the pocket. Where can their wide player receive?",
+      setup: ["press","A3",{H6:[49,36],H8:[57,28],H10:[64,41],H9:[72,32],H11:[64,13],A3:[80,22],A6:[66,32],A10:[54,23],A2:[73,11],A11:[55,8]}],
+      build: [["A4",{H9:[70,34],A4:[79,44],H10:[65,42],H8:[57,27]}],["A3",{H9:[72,29],A3:[77,22],A6:[65,30],H6:[51,36]}],["A3",{H9:[73,25],H8:[58,27],A10:[54,25],H6:[52,34],A2:[71,10]}]],
+      finish: [["H8",{H8:[60,24],A10:[53,25],H9:[72,29]}],["H11",{H11:[66,12],H8:[64,25],A2:[73,13]}]],
+      alternate: [["A3",{A3:[77,19],A2:[69,10],A11:[55,8],H11:[61,14]}],["A11",{A11:[49,7],H5:[47,12],H11:[58,13]}]],
+      why: "As yellow #9 pushes the center back toward an apparent pass into midfield, yellow #8 steps onto it. Yellow #6 stays behind him in case red win the challenge.",
+      adjustment: "Take the pass outside the midfield screen",
+      trade: "Red avoid the invitation by channeling possession down the far line. The winger can receive, but #5 can close without opening a gap through the middle.",
+      watch: "A double pivot may look flat until pressure arrives. See which midfielder jumps and which remains across the vertical passing lane.",
+      ref: "dortmund", example: "UEFA highlighted the complementary screening roles of Sven Bender and İlkay Gündoğan in Dortmund’s 2012/13 4-2-3-1."
+    },
+    {
+      title: "More than a lane", topic: "An inverted right back creates a double pivot", phase: "Build-up",
+      focus: "Watch yellow #2 join #6 as yellow #7 stays wide and #4 balances behind them.",
+      question: "Where can yellow find an extra outlet beyond the first pressure?", secondQuestion: "Red’s wide midfielder follows the fullback inside. Where is the free reception?",
+      setup: ["deep","H4",{H2:[23,55],H7:[52,62],H10:[53,49],A7:[43,54],A8:[49,44],A9:[28,36],A10:[49,20]}],
+      build: [["H3",{H3:[21,21],H2:[27,51],A9:[26,28],A7:[42,52]}],["H6",{H6:[33,31],H2:[34,46],A9:[27,27],A8:[46,41],H7:[53,62]}],["H4",{H4:[22,46],H2:[39,43],A9:[29,36],A7:[44,55],H10:[52,47]}]],
+      finish: [["H2",{H2:[41,42],A8:[45,38],H10:[55,46]}],["H10",{H10:[57,46],H2:[43,42],A8:[45,40]}]],
+      alternate: [["H4",{A7:[42,45],A8:[47,41],H7:[52,63],H2:[39,42]}],["H7",{H7:[58,62],A5:[68,56],A7:[48,46]}]],
+      why: "Yellow #2 offers a second pivot while #4 stays behind the pass. Red #7 keeps the wide player in mind, so yellow can find #2 inside the first wave.",
+      adjustment: "Follow the fullback infield",
+      trade: "Red #7 moves across to disrupt the central pass. With yellow #7 keeping width, the pass from #4 can now go outside the presser.",
+      watch: "Check how the rest of the back line moves when the fullback comes inside. The shape needs someone to cover the lane he leaves if possession is lost.",
+      ref: "mature", example: "The Premier League’s analysis of Liverpool in 2023 describes Alexander-Arnold moving inside from right back to give Klopp another midfielder in possession."
+    },
+    {
+      title: "Near and far", topic: "Two box runs meet a deep cross", phase: "Final third",
+      focus: "Watch yellow #9 move early between the posts and #10 delay his run until the center backs turn.",
+      question: "Where can the cross find the runner who starts outside the defenders’ view?", secondQuestion: "A midfielder tracks the late runner. Where is the earlier target?",
+      setup: ["high","H6",{H2:[72,56],H10:[74,39],H9:[85,33],H8:[71,24],H7:[84,58],H11:[82,10],A5:[89,55],A4:[91,42],A6:[80,35],A8:[82,46]}],
+      build: [["H7",{H7:[85,59],H9:[86,36],A5:[90,56],H2:[73,54]}],["H2",{H2:[74,53],H10:[78,37],A8:[84,45],A6:[82,34]}],["H2",{H2:[77,53],H9:[89,38],H10:[82,35],A4:[92,43],A3:[92,27],A6:[84,30]}]],
+      finish: [["H10",{H10:[91,33],H9:[92,38],A3:[94,27],A6:[86,31]}],["H10",{H10:[94,34],A1:[97,33],A4:[94,43]}]],
+      alternate: [["H2",{A6:[87,35],A4:[93,42],H7:[86,56],H9:[89,39],H8:[79,18]}],["H8",{H8:[88,16],A3:[94,25],H11:[85,8]}]],
+      why: "Yellow #9’s early run keeps the back line turned toward its goal. Yellow #10 arrives from a deeper position and meets #2’s cross while the defenders’ attention is on #9.",
+      adjustment: "Have the pivot follow the late run",
+      trade: "Red #6 follows #10 into the middle, giving the center backs another defender in the landing area. Yellow #8 can arrive earlier toward the far side where that pivot no longer has access.",
+      watch: "Before a cross from deep, count the attackers arriving at different times. The late central run is more valuable if an earlier runner has already drawn the defenders backward.",
+      ref: "evolution", example: "Coaches’ Voice found that at least one Liverpool eight typically joined the forward runs when Klopp’s fullbacks became major crossing threats."
+    },
+    {
+      title: "Do not drift", topic: "Asymmetric fullbacks and the far-side switch", phase: "Build-up",
+      focus: "Watch yellow #5 stay high as #2 drops beside the center back on the opposite flank.",
+      question: "Where can yellow receive beyond the shifting midfield after a switch?", secondQuestion: "Red hold the wide midfielder on the far side. Where can yellow receive centrally?",
+      setup: ["middle","H2",{H2:[40,57],H5:[63,8],H11:[73,16],H8:[57,24],H6:[48,33],A11:[60,16],A2:[81,13],A9:[47,37],A7:[57,53]}],
+      build: [["H4",{H4:[36,45],A7:[55,50],H2:[41,56],H5:[65,8]}],["H2",{H2:[42,54],A8:[63,43],A11:[61,22],H11:[74,18]}],["H6",{H6:[49,35],A9:[45,38],A11:[61,26],H5:[65,8]}]],
+      finish: [["H5",{H5:[70,8],A11:[64,23],A2:[80,13]}],["H11",{H11:[78,20],H5:[77,8],A2:[83,15],A3:[85,25]}]],
+      alternate: [["H6",{A11:[63,13],A10:[65,23],H8:[60,24],H10:[59,42]}],["H10",{H10:[65,38],A8:[68,43],A6:[70,34]}]],
+      why: "Yellow #2 stays deeper and gives #6 a route back through the middle. When red’s far winger tucks in, #5 is already high and wide enough to receive the switch forward.",
+      adjustment: "Keep a wide midfielder on the high fullback",
+      trade: "Red #11 stays outside and can reach #5 as the switch travels. Yellow #10 can receive on the midfielder’s inside shoulder while #2 remains behind the play.",
+      watch: "On the wide camera, compare the two fullbacks rather than assuming both push at once. One deeper fullback can be how the team allows the other to stay high.",
+      ref: "coach", example: "Coaches’ Voice described Robertson advancing higher than Alexander-Arnold as Liverpool developed an asymmetric possession shape."
+    },
+    {
+      title: "Room behind them", topic: "Sweeper depth behind a high defensive line", phase: "Transition",
+      focus: "Watch yellow #1 advance as #3 and #4 stay close to the team in midfield.",
+      question: "Where can the keeper reach the straight ball before the runner?", secondQuestion: "Red play away from the keeper’s angle. Where can their winger receive?",
+      setup: ["middle","H6",{H1:[23,33],H3:[43,23],H4:[42,44],H2:[54,57],H5:[55,11],H6:[55,33],A9:[45,35],A6:[61,32],A11:[51,14]}],
+      build: [["H10",{H10:[64,42],H1:[24,33],A6:[62,36],A9:[43,35]}],["A6",{A6:[63,34],A9:[42,34],H3:[43,25],H4:[45,44]}],["A6",{H1:[27,33],A6:[61,33],A9:[40,35],H3:[42,25],A11:[47,13]}]],
+      finish: [["H1",{H1:[34,33],A9:[38,37],H3:[40,24]}],["H4",{H4:[41,46],H1:[31,34],A6:[57,37]}]],
+      alternate: [["A6",{A6:[61,31],A11:[43,11],H1:[28,32],H3:[41,24]}],["A11",{A11:[34,11],H3:[37,21],H5:[46,10],H1:[30,29]}]],
+      why: "Yellow #1 starts advanced enough to reach a pass the high back line cannot turn onto quickly. Yellow #3 can then protect space to the side rather than following the same runner.",
+      adjustment: "Play into the outside channel",
+      trade: "Red direct the next ball to #11 beyond the keeper’s easiest interception line. That gives red possession farther from goal while yellow #3 has time to recover.",
+      watch: "The keeper is often off-screen when the ball is lost. Once the camera pans, check his starting depth and whether he moves before the pass.",
+      ref: "coach", example: "Coaches’ Voice recognized Alisson’s ability to move beyond his goal as part of the balance behind Liverpool’s aggressive shape."
+    },
+    {
+      title: "Keep one back", topic: "The eight covers an advancing fullback", phase: "Transition",
+      focus: "Watch yellow #8 move toward the space #5 leaves instead of joining the attack.",
+      question: "Where can yellow intercept the first pass out of their trap?", secondQuestion: "Red use the striker’s feet instead. Where can he receive?",
+      setup: ["middle","H5",{H5:[66,9],H11:[74,15],H8:[57,23],H6:[48,39],H3:[40,22],A11:[62,12],A8:[68,38],A9:[51,35],A2:[82,13]}],
+      build: [["H11",{H11:[76,14],H5:[67,10],H8:[57,20],A2:[83,13]}],["A2",{A2:[80,15],H11:[73,15],H8:[54,18],A11:[61,12]}],["A2",{A2:[77,17],H8:[53,16],A11:[59,11],A9:[49,34],H6:[51,38]}]],
+      finish: [["H8",{H8:[55,12],A11:[58,8],H5:[66,11],H3:[43,20]}],["H6",{H6:[51,37],H8:[55,15],A8:[64,38]}]],
+      alternate: [["A2",{A2:[76,22],A9:[53,35],H8:[54,13],H4:[37,44]}],["A9",{A9:[46,37],H6:[51,42],H3:[42,24]}]],
+      why: "Yellow #8 follows the fullback’s advance by sliding back and across. That position lets him meet the pass toward red #11 without the center back having to abandon the middle.",
+      adjustment: "Play back inside instead of down the line",
+      trade: "Red #2 avoids #8’s interception lane by finding #9. The striker receives with yellow #6 arriving and the center backs still in position.",
+      watch: "Before the turnover, follow the central midfielder on the side of the high fullback. A sidestep out into cover can show the plan more clearly than the chase afterward.",
+      ref: "evolution", example: "Coaches’ Voice describes Klopp’s earlier Liverpool midfields supplying cover behind overlapping fullbacks and inward-moving wingers."
+    },
+    {
+      title: "The quiet defender", topic: "Carry past a screened midfield", phase: "Build-up",
+      focus: "Watch yellow #3 gain ground while red #9 and #10 stay between the ball and the two pivots.",
+      question: "Where can yellow receive after the free defender draws a midfielder?", secondQuestion: "Red’s striker presses the carrier instead. Where can yellow find the pivot?",
+      setup: ["deep","H1",{H3:[27,20],H6:[36,33],H8:[46,21],H10:[42,42],A9:[34,29],A10:[37,37],A6:[49,29],A11:[43,12],H5:[31,8]}],
+      build: [["H4",{H4:[22,43],A9:[34,30],A10:[34,39],H3:[28,20]}],["H3",{H3:[29,19],A9:[35,29],A10:[37,36],H8:[48,23]}],["H3",{H3:[37,17],A9:[38,29],A6:[49,25],H8:[51,21],H5:[32,7]}]],
+      finish: [["H8",{H8:[52,20],A6:[48,23],A11:[48,11],H3:[41,17]}],["H11",{H11:[63,8],H8:[56,20],A2:[72,13]}]],
+      alternate: [["H3",{A9:[41,22],A10:[43,36],H6:[35,35],A6:[50,28]}],["H6",{H6:[37,37],A10:[42,36],H4:[24,43]}]],
+      why: "Red’s front two keep screening the midfield and let #3 advance. When red #6 has to leave his line to meet the defender, yellow #8 moves into the lane behind him.",
+      adjustment: "Send the striker out before the carry gains ground",
+      trade: "Red #9 stops #3 before the midfield has to jump. In doing so he opens the backward diagonal to yellow #6, who can change the point of attack.",
+      watch: "If both central pass lanes are shut, see whether anyone is actually closing the ball carrier. A defender who takes the space can force an opponent to reveal a different answer.",
+      ref: "intensity", example: "UEFA’s 2015/16 review treated the ability to actually get pressure on the ball as crucial to whether Klopp’s high press could protect midfield."
+    },
+    {
+      title: "Change the picture", topic: "Wide dribbler breaks a man-oriented press", phase: "Game management",
+      focus: "At halftime yellow have brought on #11. Watch him hold the flank as #9 moves inside and red #2 waits for a marking cue.",
+      question: "Where can yellow put a player in position to carry past his marker?", secondQuestion: "Red double the winger before the pass. Where does his movement free the next player?",
+      setup: ["middle","H4",{H11:[62,7],H9:[72,31],H5:[47,13],H3:[36,20],H8:[49,25],A2:[69,14],A11:[56,13],A10:[54,25],A3:[80,27]}],
+      build: [["H3",{H3:[38,20],H11:[62,6],H9:[73,34],A10:[51,27]}],["H8",{H8:[47,25],H5:[49,12],H11:[64,7],A10:[51,25],A11:[55,17]}],["H5",{H5:[52,13],H11:[65,6],A2:[70,15],A11:[58,18],H9:[72,34]}]],
+      finish: [["H11",{H11:[68,7],A2:[71,12],A11:[62,16]}],["H11",{H11:[76,11],A2:[74,16],H9:[78,34]}]],
+      alternate: [["H5",{A2:[68,9],A11:[64,13],H11:[65,5],H9:[71,34],H10:[64,43]}],["H9",{H9:[74,34],A3:[78,28],A6:[65,35]}]],
+      why: "Yellow #11 keeps his distance from the center so his marker has to defend a wide one-on-one. With #9 inside, a clean reception lets #11 drive forward and carry the team beyond the press.",
+      adjustment: "Double the substitute on the touchline",
+      trade: "Red #11 leaves the inside channel to keep #2 from defending the winger alone. Yellow can play into #9 before red’s remaining central players shift across.",
+      watch: "After a halftime change, check where the substitute receives and where the original winger has gone. Width that changes marking assignments can help the build-up before the dribbler beats anyone.",
+      ref: "villarreal", example: "Luis Díaz came on wide and Sadio Mané moved inside in Liverpool’s 2022 semifinal comeback at Villarreal."
+    },
+    {
+      title: "A player falls away", topic: "Drop an eight next to build-up under man marking", phase: "Build-up",
+      focus: "Watch yellow #8 retreat beside the first defenders and see if his marker follows or leaves the spare player.",
+      question: "Where can yellow receive behind the first striker once the marker comes short?", secondQuestion: "The marker holds the passing lane. Where can yellow release without playing into it?",
+      setup: ["deep","H4",{H3:[22,21],H8:[40,24],H6:[39,34],H10:[52,46],H7:[58,61],A9:[31,30],A10:[44,23],A6:[45,33]}],
+      build: [["H3",{H3:[24,20],H8:[36,23],A9:[30,26],A10:[40,25]}],["H8",{H8:[31,20],H6:[39,35],A10:[36,25],A9:[32,27]}],["H3",{H3:[25,17],H8:[31,19],A10:[35,22],A9:[31,25],H6:[41,36]}]],
+      finish: [["H6",{H6:[43,35],A6:[48,36],A10:[36,24]}],["H10",{H10:[55,44],H6:[47,34],A6:[50,38],A8:[49,49]}]],
+      alternate: [["H1",{H1:[11,34],A10:[41,26],A6:[46,35],H7:[59,62],H3:[24,18]}],["H7",{H7:[64,62],A5:[69,56],A7:[47,53]}]],
+      why: "Yellow #8 pulls red #10 close to the first line by becoming a short option. After the bounce to #3, yellow #6 is beyond that presser and can face forward.",
+      adjustment: "Have the midfielder stay between the lines",
+      trade: "Red #10 holds the inside lane instead of following #8. Yellow can reset through the goalkeeper and clip over the midfield to the flank they have left.",
+      watch: "Look for the same midfielder receiving beside the defenders and immediately moving into a different lane. That can force a man marker to choose between following and screening.",
+      ref: "villarreal", example: "UEFA noted that Thiago played deeper after the break against Villarreal in 2022 and became more involved in Liverpool’s build-up."
+    },
+    {
+      title: "Front of the four", topic: "The 3-1-4-2 high press", phase: "Out of possession",
+      focus: "Track yellow #2 pushing into the midfield line while #6 stays behind the four.",
+      question: "Where can yellow meet the red fullback’s short pass?", secondQuestion: "Red reject the short build. Where can their longer pass challenge the cover three?",
+      setup: ["press","A1",{H2:[65,55],H5:[49,13],H6:[57,34],H7:[76,50],H9:[78,34],H11:[68,13],H10:[65,43],H8:[65,22],A5:[78,60],A8:[63,47],A7:[54,59],A9:[48,33]}],
+      build: [["A4",{A4:[85,44],H7:[78,47],H9:[80,34],H2:[68,55]}],["A5",{A5:[78,62],H7:[79,51],H2:[70,56],A8:[66,47]}],["A5",{A5:[77,62],H2:[72,56],H10:[68,44],H6:[60,34],H5:[47,13]}]],
+      finish: [["H2",{H2:[72,60],A7:[62,60],A5:[79,63]}],["H10",{H10:[73,44],H2:[75,57],A8:[69,47]}]],
+      alternate: [["A1",{A1:[92,37],A9:[45,33],A11:[48,10],H3:[43,23],H5:[45,12]}],["A11",{A11:[39,7],H5:[42,13],H3:[41,25]}]],
+      why: "Yellow #2 can step into the fourth midfield lane because #6 remains behind the press. With the front two closing inside, #2 can take away the short pass along the flank.",
+      adjustment: "Use an early kick beyond the pressing line",
+      trade: "Red bypass the midfield four to find their far winger before yellow slide across. They still have to beat the fullback recovering from the covering back three.",
+      watch: "Count the players behind the first two pressers when the fullback jumps. It becomes a midfield four only if the other players rotate to preserve cover.",
+      ref: "madrid", example: "UEFA tracked Liverpool pressing in a 3-1-4-2 against Real Madrid in 2022 with Alexander-Arnold pushing into midfield."
+    },
+    {
+      title: "The second striker", topic: "A narrow 4-4-2 hides a central outlet", phase: "Transition",
+      focus: "Watch yellow #7 start centrally beside #9 while the red center backs split and move toward the ball.",
+      question: "Where can yellow find the second striker before the last line recovers?", secondQuestion: "A defender stays behind the striker. Where can yellow reach a free teammate after the regain?",
+      setup: ["press","A4",{H7:[72,40],H9:[73,28],H10:[63,42],H2:[48,55],H6:[57,34],A3:[79,23],A4:[80,46],A6:[69,36],A5:[78,60],A7:[48,64]}],
+      build: [["A6",{A6:[69,34],H9:[73,29],H7:[73,41],H6:[60,34]}],["A4",{A4:[77,47],A6:[67,33],H10:[66,43],A3:[81,20]}],["H10",{H10:[69,43],A4:[76,48],H7:[75,39],H9:[74,28],A3:[83,20]}]],
+      finish: [["H7",{H7:[82,38],A4:[81,45],A3:[86,22],H9:[81,29]}],["H9",{H9:[87,30],H7:[87,38],A3:[90,24]}]],
+      alternate: [["H10",{A4:[83,41],A3:[83,24],H7:[77,40],H2:[53,59]}],["H2",{H2:[59,61],A5:[74,58],A7:[49,58]}]],
+      why: "Yellow #9 occupies one center back while #7 starts already in the middle. Yellow #10 wins the loose pass with an immediate central outlet beyond red #4’s reach.",
+      adjustment: "Leave the second center back goal-side",
+      trade: "Red #4 guards the direct run even as the pass is lost. Yellow #2 is now free toward the line and gives the team a way to advance without forcing the central pass.",
+      watch: "Before the turnover, find where the nominal winger has started. A player already beside the striker can attack a gap before a wide player would reach it.",
+      ref: "city", example: "Liverpool started Salah centrally alongside Firmino in a 4-4-2 against City in October 2022."
+    },
+    {
+      title: "Behind the target", topic: "A striker’s wall pass releases a supporting runner", phase: "Final third",
+      focus: "Watch yellow #10 accelerate as #9 shows for a firm first pass and red #4 steps with him.",
+      question: "Where can a supporting runner receive the striker’s set beyond the midfield?", secondQuestion: "The center back refuses to follow. Where can yellow receive without forcing the same run?",
+      setup: ["middle","H3",{H9:[76,34],H10:[61,43],H8:[58,22],H6:[51,34],A4:[82,42],A3:[83,27],A8:[68,46],A6:[66,34]}],
+      build: [["H6",{H6:[53,32],H9:[73,35],A4:[80,42],H10:[63,43]}],["H8",{H8:[61,24],H9:[70,34],A4:[76,41],A6:[65,31]}],["H9",{H9:[69,35],H10:[68,43],A4:[73,39],A6:[65,30],A8:[67,47]}]],
+      finish: [["H10",{H10:[75,42],A4:[74,38],H9:[70,34],A8:[70,46]}],["H7",{H7:[81,59],H10:[80,41],A5:[86,55]}]],
+      alternate: [["H9",{A4:[81,42],A8:[70,46],A6:[64,32],H11:[73,8]}],["H11",{H11:[78,8],A2:[81,15],A3:[83,26]}]],
+      why: "The pass into #9 makes red #4 step in front of the defensive line. Yellow #10 cuts beyond the midfield while the striker can redirect the ball into #10’s run.",
+      adjustment: "Have the center back hold his depth",
+      trade: "Red #4 leaves #9 in front of him and covers the supporting run. Yellow #9 can play to #11 while the defense is still compact in the middle.",
+      watch: "Watch the supporting runner’s first movement as the striker offers his feet. A wall pass is most dangerous when the runner moves before the center back can reverse.",
+      ref: "dortmundMadrid", example: "After Dortmund beat Madrid in 2013, José Mourinho singled out Robert Lewandowski’s movement when assessing how his side had defended."
+    },
+    {
+      title: "Do not follow", topic: "Protect a central exit when the counterpress cannot arrive", phase: "Transition",
+      focus: "Watch yellow #6 choose a line back toward goal while #10 chases the red player who won the ball.",
+      question: "Where can yellow deny the direct route after red’s first pass beats the pressure?", secondQuestion: "Red turn down the central pass. Where can they carry through the softer pressure?",
+      setup: ["middle","H10",{H6:[53,38],H3:[42,23],H4:[43,44],H10:[67,44],H7:[76,60],A8:[69,40],A6:[61,35],A9:[47,34],A11:[55,12]}],
+      build: [["H7",{H7:[79,58],H10:[68,47],A8:[70,42],H6:[56,37]}],["A8",{A8:[70,42],H10:[70,47],A6:[60,34],H6:[54,36]}],["A6",{A6:[60,33],H6:[51,36],A9:[46,34],H3:[44,23],H4:[43,45]}]],
+      finish: [["H6",{H6:[50,34],A9:[45,32],A6:[59,34],H3:[43,24]}],["H4",{H4:[43,46],H6:[49,34],A8:[64,42]}]],
+      alternate: [["A6",{A6:[59,30],H6:[51,34],A11:[51,12],H5:[46,10],A9:[47,34]}],["A11",{A11:[44,8],H5:[44,13],H8:[52,21]}]],
+      why: "Yellow #6 cannot reach red #6 before he passes, so he recovers across the lane into red #9. The choice gives up a little territory while taking away the fastest route to goal.",
+      adjustment: "Use the flank once the middle is screened",
+      trade: "Red #6 finds #11 away from the central screen. Yellow must let the receiver advance briefly, but #5 can engage from goal-side once the rest of the team is back.",
+      watch: "When an opponent completes an uncontested first pass after the loss, check whether the next yellow midfielder continues forward or turns back to protect a lane.",
+      ref: "rebuild", example: "Coaches’ Voice identified Szoboszlai’s ability to stop or delay opposing transitions as one role in Klopp’s rebuilt midfield."
+    },
+    {
+      title: "Out of the crowd", topic: "Counterattack after defending a free kick", phase: "Set pieces",
+      focus: "Watch yellow #11 stay available on the far side as the first line waits for the aerial delivery.",
+      question: "Where can yellow release a runner beyond the players committed to the free kick?", secondQuestion: "Red leave a defender with the winger. Where can the next yellow runner get the ball?",
+      setup: ["retreat","A2",{A2:[37,11],A3:[30,24],A4:[28,41],A9:[25,35],H3:[22,24],H6:[31,34],H11:[52,8],H7:[49,59],H9:[48,37],A11:[45,13],A7:[40,55],A8:[43,48],A5:[56,53],A6:[48,33]}],
+      build: [["A2",{H3:[21,24],A3:[28,26],A4:[27,43],H11:[53,9]}],["H3",{H3:[24,26],A3:[28,28],H6:[30,34],H11:[54,9],A11:[47,13]}],["H6",{H6:[31,34],A6:[45,34],H9:[47,39],H11:[54,8],A11:[48,12]}]],
+      finish: [["H11",{H11:[66,8],A11:[53,13],H9:[54,38],A6:[51,33]}],["H9",{H9:[65,36],H11:[73,11],A6:[58,33]}]],
+      alternate: [["H6",{A11:[56,11],A6:[46,34],H9:[47,40],H7:[49,59],A7:[41,56]}],["H7",{H7:[62,60],A7:[49,54],H9:[54,39]}]],
+      why: "Yellow #11 begins the move outside a crowd of players who had gone forward for the free kick. Yellow #6 can launch the counter as soon as #3’s defensive header reaches him.",
+      adjustment: "Keep a defender level with the high winger",
+      trade: "Red #11 delays yellow’s usual high outlet instead of joining the set play. Yellow #7 can still break on the opposite side, with the extra distance giving red time to recover centrally.",
+      watch: "At an attacking free kick, count the opponent’s players left in open space. The quickest counter often goes to someone who had no role in defending the first header.",
+      ref: "marseille", example: "UEFA’s 2013/14 technical report highlighted Dortmund scoring on a rapid counter after defending a Marseille free kick."
+    },
+    {
+      title: "The late leap", topic: "Separate the aerial target from the first crowd", phase: "Set pieces",
+      focus: "Watch yellow #4 begin behind #9 and #10 before the corner swings in.",
+      question: "Where can yellow’s aerial target meet the ball without starting in the first group?", secondQuestion: "Red add a marker to follow the target. Where is the first crossing lane now?",
+      setup: ["high","H7",{H7:[98,65],H4:[81,44],H9:[90,32],H10:[91,45],H8:[78,38],A4:[94,44],A5:[92,55],A3:[94,29],A2:[94,13],A8:[86,39],A6:[91,36]}],
+      build: [["H7",{H4:[83,45],H9:[91,32],A4:[95,43],H10:[92,48]}],["H7",{H4:[85,43],H10:[93,50],A8:[88,44],A4:[95,47],H9:[92,33]}],["H7",{H4:[86,40],H10:[92,51],A8:[89,46],A4:[95,48],A6:[89,35]}]],
+      finish: [["H4",{H4:[95,39],H9:[93,33],H10:[96,52],A4:[96,47],A8:[91,46]}],["H4",{H4:[97,39],A1:[98,34],A6:[94,43]}]],
+      alternate: [["H7",{A8:[89,39],A6:[93,40],A3:[96,27],H8:[78,32],H11:[86,8]}],["H11",{H11:[92,19],A2:[94,14],A3:[96,23],H9:[93,33]}]],
+      why: "Yellow #9 and #10 take the first markers deeper. Yellow #4 can accelerate from behind them and reach the delivery where the defenders are standing rather than moving.",
+      adjustment: "Assign a spare marker to the late runner",
+      trade: "Red #8 tracks yellow #4 and makes the central header harder. The extra central defender leaves the far-side approach for yellow #11 to meet a deeper corner.",
+      watch: "Before the taker starts, identify the aerial target who is standing outside the crowd. See whether he is arriving at speed when the defenders jump from a stationary position.",
+      ref: "coach", example: "Coaches’ Voice highlighted Virgil van Dijk’s aerial threat on attacking set pieces as another dimension in Klopp’s Liverpool."
+    },
+    {
+      title: "Another box runner", topic: "Substitution changes the timing of a cross", phase: "Game management",
+      focus: "Yellow need a goal and the substitute #8 is higher than his predecessor. Watch him wait while #9 and #7 occupy separate defenders.",
+      question: "Where can the substitute meet the cross before the line can assign him?", secondQuestion: "Their pivot follows #8 into the area. Where can yellow reach a free player around that change?",
+      setup: ["high","H6",{H8:[76,35],H9:[87,29],H10:[77,49],H2:[72,55],H7:[88,56],A3:[93,23],A4:[92,40],A7:[82,49],A5:[91,56],A6:[80,37],A10:[81,21]}],
+      build: [["H7",{H7:[89,57],H2:[73,54],H8:[77,35],A5:[92,56]}],["H2",{H2:[76,53],H8:[79,34],A6:[82,38],H9:[89,28]}],["H2",{H2:[81,54],H8:[84,35],H7:[90,56],H9:[90,27],A4:[93,42],A5:[94,55]}]],
+      finish: [["H8",{H8:[91,35],H9:[92,28],A6:[87,39],A4:[95,42]}],["H8",{H8:[94,36],A1:[97,34],A6:[90,41]}]],
+      alternate: [["H2",{A6:[89,35],A4:[94,39],H8:[84,32],H10:[80,47],H11:[85,9]}],["H11",{H11:[90,15],A2:[93,13],A3:[95,27]}]],
+      why: "Yellow #8 does not start beside the striker. When #9 holds the center back and #7 keeps the fullback deep, #8 can enter from behind them to meet #2’s delivery.",
+      adjustment: "Follow the substitute into the box",
+      trade: "Red #6 drops with #8 and congests the intended header. That pulls another player away from the far side, where #11 can attack a deeper cross.",
+      watch: "After a midfielder comes on with a goal needed, watch where he begins when the ball goes wide. Starting outside the box can be what makes his arrival difficult to mark.",
+      ref: "barcelona", example: "Georginio Wijnaldum came on at halftime against Barcelona in 2019 and scored twice, including a front-post header."
+    },
+    {
+      title: "The press slows", topic: "Protect midfield when a tired press cannot arrive", phase: "Game management",
+      focus: "Yellow lead by one after an intense first hour. Watch yellow #8 check his covering teammate before jumping.",
+      question: "Where can yellow defend the next pass by staying in a compact block?", secondQuestion: "Red wait for yellow to set the block. Where can they spread the next attack?",
+      setup: ["press","A3",{H9:[65,32],H10:[61,43],H8:[55,23],H6:[49,34],H11:[56,12],H7:[57,54],A3:[79,22],A4:[78,45],A6:[65,38],A10:[55,27]}],
+      build: [["A4",{A4:[76,44],H9:[64,34],H10:[60,43],H6:[50,33]}],["A3",{A3:[75,22],H9:[65,30],H8:[56,22],H11:[55,15]}],["A3",{A3:[72,23],A10:[55,27],H8:[56,23],H6:[52,34],H9:[64,31]}]],
+      finish: [["H8",{H8:[59,26],A10:[54,27],H6:[53,34],H11:[55,14]}],["H6",{H6:[54,35],H8:[58,26],A6:[61,36]}]],
+      alternate: [["A4",{A4:[76,45],A5:[68,60],H7:[57,52],H10:[61,42]}],["A5",{A5:[64,61],H7:[59,55],H2:[46,58]}]],
+      why: "Yellow #8 can arrive on red #10 only because he has kept a short distance to #6. Holding those distances gives yellow a realistic chance to intercept rather than leaving #6 stranded behind a late press.",
+      adjustment: "Recycle and switch instead of forcing the interior pass",
+      trade: "Red go back across the center backs until the far fullback is free. Yellow concede a wide reception while keeping two lines between the ball and goal.",
+      watch: "When a team looks tired, watch the distance between the first and second lines. Repeated pressing runs can be misleading if the midfield cannot advance with them.",
+      ref: "intensity", example: "UEFA’s 2015/16 report contrasted Liverpool’s energetic first-half press against Sevilla with the difficulty of sustaining it after the break."
+    },
+    {
+      title: "Two banks left", topic: "Defend a late lead and preserve an outlet", phase: "Game management",
+      focus: "In the 87th minute yellow protect a one-goal lead. Watch #7 tuck in while #9 stays available for a clearance.",
+      question: "Where can yellow win the next ball while the two banks stay connected?", secondQuestion: "Red decline the cross and look around the block. Where can their far player receive?",
+      setup: ["retreat","A4",{H2:[25,54],H4:[22,44],H3:[21,23],H5:[25,13],H7:[34,54],H10:[35,44],H6:[34,33],H8:[35,23],H11:[34,12],H9:[53,33],A7:[35,61],A9:[23,33],A11:[36,8],A4:[47,47]}],
+      build: [["A5",{A5:[47,59],H7:[33,53],H9:[52,33],A7:[33,61]}],["A7",{A7:[30,61],H7:[30,53],H10:[33,44],H2:[24,53]}],["A7",{A7:[27,61],H7:[28,52],H4:[20,43],A9:[22,33],H6:[32,33]}]],
+      finish: [["H4",{H4:[19,40],A9:[20,33],H2:[23,52],H6:[31,33]}],["H9",{H9:[56,32],H4:[21,41],A6:[49,36]}]],
+      alternate: [["A4",{A4:[49,44],A11:[35,9],H11:[34,14],H5:[26,13]}],["A11",{A11:[31,7],H11:[33,13],H5:[25,14]}]],
+      why: "Yellow #7 supports the fullback without peeling the central line away from goal. Yellow #4 can meet the delivery and choose a clearance toward #9 rather than accepting another immediate attack.",
+      adjustment: "Switch around the compact block",
+      trade: "Red avoid feeding the two center backs by going around the block. Yellow’s close distances make the new receiver wait for a runner, and #9 remains high for a possible escape.",
+      watch: "When the broadcast shows ten players behind the ball, look for the one teammate holding useful distance ahead. The next defensive action may double as a first pass out.",
+      ref: "spurs", example: "UEFA’s review of the 2019 final tracked Liverpool’s pressing patterns against Tottenham as Klopp’s side protected a lead established early."
+    },
+    {
+      title: "Leave the cross", topic: "Compact five and three block the inside channels", phase: "Game management",
+      focus: "Yellow are level late and have dropped both wide players. Watch the far center back and the far wingback narrow together.",
+      question: "Where can yellow stop the pass the winger is trying to slip inside?", secondQuestion: "Red switch as the block narrows. Where do they gain a wide reception?",
+      setup: ["retreat","A6",{H2:[20,52],H3:[19,23],H4:[19,42],H5:[20,13],H8:[20,33],H6:[31,33],H10:[31,44],H11:[31,20],H7:[40,52],H9:[47,33],A2:[46,9],A5:[42,56],A8:[42,44],A9:[26,36],A7:[33,60],A11:[34,9]}],
+      build: [["A5",{A5:[41,57],A7:[32,60],H2:[20,52],H4:[19,44]}],["A7",{A7:[29,60],H2:[22,52],H4:[19,45],H8:[18,35],H5:[20,16]}],["A7",{A7:[27,59],H2:[23,52],H4:[20,44],H10:[28,43],A9:[23,36]}]],
+      finish: [["H4",{H4:[23,43],A9:[22,34],H10:[28,45],H8:[18,35]}],["H10",{H10:[32,46],H4:[21,43],A8:[40,47]}]],
+      alternate: [["A8",{A8:[43,45],A2:[43,8],A11:[34,8],H11:[30,19],H5:[20,16]}],["A11",{A11:[32,7],H11:[31,16],H5:[22,13]}]],
+      why: "Yellow #2 delays the winger and #4 holds the inside lane. The far defenders narrow behind them, so #4 can step to the ball without taking the only cover out of the middle.",
+      adjustment: "Transfer the ball across the narrow block",
+      trade: "Red #7 avoids the crowded seam by going through #8 to the far flank. Yellow give up that reception and can slide together while the ball travels.",
+      watch: "From a wide view, see whether the far wingback narrows before the pass. Protecting the seam means accepting some space outside, especially if the team is trying to see out a result.",
+      ref: "rebuild", example: "After going down to nine away at Tottenham in 2023, Klopp used a compact 5-3 that focused on blocking and covering inside channels."
+    },
+    {
+      title: "Can we go again", topic: "Counterpress the clearance after an attacking corner", phase: "Set pieces",
+      focus: "Yellow are chasing a winner. Watch #6 stay outside the group of runners and #3 stay goal-side of the red outlet.",
+      question: "Where can yellow make sure the first clearance leads to a second attack?", secondQuestion: "Red’s keeper punches wider. Where can yellow meet that landing without losing central cover?",
+      setup: ["high","H11",{H11:[98,3],H3:[49,23],H4:[88,38],H6:[77,34],H8:[76,23],H9:[91,32],H5:[68,11],A1:[96,34],A3:[92,26],A4:[94,43],A6:[81,35],A9:[57,35],A11:[69,18]}],
+      build: [["H11",{H4:[89,38],H9:[93,32],H8:[78,24],H6:[77,37]}],["A1",{A1:[95,33],H4:[91,38],H9:[90,30],H6:[78,36],A6:[82,36]}],["A1",{A1:[95,35],H6:[78,36],A6:[82,34],H5:[72,13],A11:[70,18]}]],
+      finish: [["H6",{H6:[80,35],A6:[82,38],A1:[97,34],H8:[80,26]}],["H8",{H8:[84,25],H6:[82,35],A10:[83,20]}]],
+      alternate: [["A1",{A1:[95,30],H5:[74,12],A11:[73,18],H3:[53,22]}],["H5",{H5:[77,13],A11:[74,18],H6:[77,36]}]],
+      why: "Yellow #6 stays outside the first six players attacking the corner and can reopen the attack when the keeper punches. Yellow #3 stays deep enough to keep red #9 from running into a free counter.",
+      adjustment: "Punch to the side instead of straight out",
+      trade: "The keeper’s movement changes the likely landing away from #6. Yellow #5 can gather it while #6 stays in the middle to stop a direct counter pass.",
+      watch: "During a corner, follow one attacker outside the box. If he moves toward the clearance before the pack turns, the team has a planned second attack.",
+      ref: "spurs", example: "UEFA logged Origi scoring after a corner in Liverpool’s 2019 final as well as in the semifinal, a reminder that corners can pay off beyond the initial delivery."
+    },
+    {
+      title: "Cover the change", topic: "Protect an inverted fullback after a turnover", phase: "Game management",
+      focus: "Yellow have just changed the right-back role. Watch #4 and #6 react as #2 is still in midfield when possession is lost.",
+      question: "Where can yellow intercept the pass into the vacated fullback channel?", secondQuestion: "Red cut back from the channel before the center back can intercept. Where does the ball go?",
+      setup: ["middle","H2",{H2:[56,38],H4:[44,46],H6:[53,32],H7:[72,62],H10:[65,44],A7:[58,60],A8:[62,42],A6:[61,34],A9:[51,28]}],
+      build: [["H10",{H10:[68,43],H2:[58,38],A8:[64,42],H4:[46,47]}],["A8",{A8:[66,40],H2:[59,41],H6:[54,33],A7:[55,59]}],["A8",{A8:[64,44],H4:[49,51],H6:[49,34],A7:[53,59],H2:[57,42]}]],
+      finish: [["H4",{H4:[51,56],A7:[48,60],H6:[48,35],H2:[56,45]}],["H2",{H2:[55,43],H4:[50,54],A8:[62,42]}]],
+      alternate: [["A6",{A6:[61,34],A9:[50,28],H4:[51,54],H6:[49,35],H2:[56,41]}],["A9",{A9:[54,29],H6:[51,34],H3:[37,22],A6:[60,33]}]],
+      why: "Yellow #4 steps across because #2 has inverted and cannot reach the outside pass. Yellow #6 drops into the space that #4 leaves so the first defender can deal with the wide threat.",
+      adjustment: "Recycle from the flank to test the central cover",
+      trade: "Red use #6 to turn away from the outside defender and reach #9 ahead of the recovering midfield. The central pass reaches a player under pressure because #6 has already dropped.",
+      watch: "After a fullback comes inside, look for two responses to the next loss of possession. Someone has to fill the outside channel, and somebody else needs to cover the vacated center-back space.",
+      ref: "mature", example: "The Premier League identified Alexander-Arnold’s move into midfield as a way of giving Liverpool an extra central player ready for a turnover."
+    },
+    {
+      title: "No second sprint", topic: "Break from a mid-block when extra-time fatigue sets in", phase: "Game management",
+      focus: "With a draw acceptable away from home, watch #9 stay central and #7 delay his first sprint until red commit a fullback.",
+      question: "Where can yellow attack on the next pass without dragging everyone into the counter?", secondQuestion: "Red’s fullback holds his depth. Where can yellow keep the regain?",
+      setup: ["press","A6",{H9:[58,29],H7:[58,54],H6:[45,34],H10:[49,43],H2:[42,58],H11:[56,13],A6:[58,35],A5:[60,59],A8:[54,46],A9:[42,35]}],
+      build: [["A5",{A5:[57,59],H7:[59,54],H6:[47,34],H10:[50,42]}],["A6",{A6:[56,36],A5:[55,57],H9:[56,30],H7:[61,53]}],["H10",{H10:[52,43],A6:[56,37],A5:[54,57],H7:[62,53],H6:[47,36]}]],
+      finish: [["H7",{H7:[72,54],A5:[62,57],A4:[81,43],H9:[62,35]}],["H7",{H7:[78,51],H9:[68,35],H10:[57,43],A5:[68,57]}]],
+      alternate: [["H10",{A5:[64,57],A8:[56,46],H6:[48,33],H7:[61,53]}],["H6",{H6:[49,32],H10:[51,43],A6:[55,36]}]],
+      why: "Yellow #7 holds a useful starting position without chasing the fullback. Once red #5 has advanced, #10 can send #7 into space while #6 and the fullbacks stay behind the ball.",
+      adjustment: "Keep the fullback behind the ball",
+      trade: "Red #5 waits where he can defend the first pass toward #7. Yellow can set the ball for #6 and retain possession without having to send tired players into a contest.",
+      watch: "When the match state rewards patience, check how many players the counter actually needs. One field-stretching sprint can be enough when cover remains in place.",
+      ref: "dortmund", example: "UEFA described Klopp’s 2012/13 Dortmund combining a compact midfield block with rapid counters involving a few runners."
+    },
+    {
+      title: "The next opening", topic: "Turn a late regain into an attack before the line resets", phase: "Game management",
+      focus: "Yellow need one more goal late in the tie. Watch #9 pin a center back as #6 backs the higher counterpress.",
+      question: "Where can yellow receive behind the first pressure immediately after the regain?", secondQuestion: "Their fullback immediately drops inside. Where is the fastest clean outlet now?",
+      setup: ["high","H8",{H8:[77,23],H6:[69,34],H9:[88,33],H7:[84,58],H11:[85,8],H10:[77,43],A6:[79,35],A8:[83,48],A10:[84,24],A4:[93,42],A2:[91,16],A5:[89,54]}],
+      build: [["H11",{H11:[88,9],H8:[79,24],A10:[82,26],H6:[71,34]}],["A10",{A10:[82,26],A6:[77,32],H11:[87,12],H8:[78,24],H6:[73,34]}],["H6",{H6:[75,32],A6:[79,33],A10:[81,25],H9:[89,31],H10:[80,43]}]],
+      finish: [["H10",{H10:[87,42],A8:[85,47],A4:[93,44],H9:[92,31]}],["H9",{H9:[94,31],H10:[92,40],A3:[95,26],A1:[97,34]}]],
+      alternate: [["H6",{A5:[88,44],A8:[85,38],H10:[81,43],H7:[84,60],H2:[68,56]}],["H7",{H7:[91,60],A5:[91,49],H10:[88,41]}]],
+      why: "Yellow #6 is already behind the press when #8 and #11 close the loose touch. His first pass reaches #10 while #9 ties up the center back and red #8 is still getting goal-side.",
+      adjustment: "Drop the fullback into the first vertical lane",
+      trade: "Red #5 closes the early inside pass instead of waiting at the touchline. Yellow #7 can be found quickly beyond that fullback and still attack before red rebuild their shape.",
+      watch: "After a late regain, look for the pass played before defenders can face their own goal. A good counterpress only becomes an attacking chance when someone has planned that next reception.",
+      ref: "villarreal", example: "UEFA timed twelve seconds from Fabinho recovering the loose ball to his goal after combining with Salah against Villarreal in 2022."
+    },
+  ];
+  window.klopp = entries.map(clip);
+})();

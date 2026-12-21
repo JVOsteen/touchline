@@ -58,41 +58,16 @@ a { color: inherit; }
   font: 800 1.75rem/1 var(--heading);
   letter-spacing: .085em;
 }
-.brand-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 8px;
-  background: var(--accent);
-}
-.brand-mark i {
-  position: relative;
-  width: 20px;
-  height: 14px;
-  border: 1.65px solid var(--accent-ink);
-  border-radius: 1px;
-  transform: rotate(-28deg);
-}
-.brand-mark i::before, .brand-mark i::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-.brand-mark i::before { height: 100%; border-left: 1.4px solid var(--accent-ink); }
-.brand-mark i::after { width: 6px; height: 6px; border: 1.3px solid var(--accent-ink); border-radius: 50%; }
+.brand-mark { width: 33px; height: 33px; border-radius: 8px; }
 .topbar-actions { display: flex; align-items: center; gap: 20px; }
-.matchday-link, .library-link {
+.film-link, .library-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   text-decoration: none;
   font-size: .88rem;
 }
-.matchday-link { color: var(--accent); font-weight: 750; }
+.film-link { color: var(--accent); font-weight: 750; }
 .library-link { display: none; }
 .help-button {
   color: var(--white);
@@ -468,7 +443,7 @@ dialog form { margin-top: 16px; }
   .workspace, .topbar-inner { width: calc(100% - 28px); }
   .topbar-inner { min-height: 60px; gap: 8px; }
   .topbar-actions { gap: 9px; }
-  .matchday-link, .library-link { font-size: .81rem; }
+  .film-link, .library-link { font-size: .81rem; }
   .brand { font-size: 1.4rem; gap: 7px; letter-spacing: .06em; }
   .brand-mark { width: 29px; height: 29px; }
   .help-button { min-height: 44px; padding: 0 8px; font-size: .81rem; }
