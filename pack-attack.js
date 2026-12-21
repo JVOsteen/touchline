@@ -45,7 +45,6 @@
       id: "attack-" + id,
       title, topic, difficulty, brief, objective, hint, options, answer,
       category: "Attacking",
-      minutes: difficulty === "Advanced" ? 2 : 1,
       lesson: coaching,
       ...field
     };
