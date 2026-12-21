@@ -1,58 +1,118 @@
-# Touchline
+<h1 align="center">
+  <img src="touchline-180.png" width="68" alt=""><br>
+  Touchline
+</h1>
 
-[Play Touchline](https://jvosteen.github.io/touchline/) · [Open the Film Room library](https://jvosteen.github.io/touchline/#library)
+<p align="center">
+  <strong>Read the game before the pass is played.</strong><br>
+  A soccer tactics game about the runs, decisions and adjustments that create space.
+</p>
 
-Touchline trains you to read a match from the touchline. Predict where the next pass will go, see what opened the space and test what happens when one team changes its plan.
+<p align="center">
+  <strong><a href="https://jvosteen.github.io/touchline/">Play Touchline</a></strong> &nbsp; · &nbsp;
+  <a href="https://jvosteen.github.io/touchline/#foundations-1">Start Foundations</a> &nbsp; · &nbsp;
+  <a href="https://jvosteen.github.io/touchline/#library">Browse Film Room</a> &nbsp; · &nbsp;
+  <a href="https://jvosteen.github.io/touchline/academy.html">Open Academy</a>
+</p>
 
-## Film Room
+[![Film Room paused on a Guardiola exercise. Yellow 11 holds the touchline, red 2 faces a decision and a blue prediction pin sits just inside yellow 8.](docs/screenshots/film-room.webp)](https://jvosteen.github.io/touchline/#guardiola-1)
 
-There are **224 illustrated 11v11 scenarios and 448 predictions**. The full course starts with 32 tactical foundations, then alternates between six managers at each difficulty. Pick a single coach to go through their four levels in order.
+**Can a winger create a chance without touching the ball?** Watch yellow #11 at the top of the pitch. If red #2 follows the winger, where can yellow play next? What changes if the defender stays inside?
 
-### [Foundations](https://jvosteen.github.io/touchline/#foundations)
+[Try this position in Film Room](https://jvosteen.github.io/touchline/#guardiola-1)
 
-| Chapter | Clips | Question for a live match |
-| --- | ---: | --- |
-| [Read space](https://jvosteen.github.io/touchline/#foundations-1) | 8 | Whose position frees a teammate who might receive the next pass? |
-| [Beat pressure](https://jvosteen.github.io/touchline/#foundations-9) | 8 | Which passing angle removes the first presser? |
-| [Defend together](https://jvosteen.github.io/touchline/#foundations-17) | 8 | Who covers the gap behind a teammate who steps out? |
-| [Read turnovers](https://jvosteen.github.io/touchline/#foundations-25) | 8 | Who can attack immediately and who protects the counter? |
+## How to play
 
-### Coach paths
+In Film Room, you predict a move, see one team adjust and predict again. That’s **224 scenarios and 448 predictions** across the full course.
 
-| Coach | Clips | What to look for |
-| --- | ---: | --- |
-| [Pep Guardiola](https://jvosteen.github.io/touchline/#guardiola) | 32 | Track the spare player when the press commits. |
-| [José Mourinho](https://jvosteen.github.io/touchline/#mourinho) | 32 | Identify the passing route a block leaves open and the outlet for a counter. |
-| [Sir Alex Ferguson](https://jvosteen.github.io/touchline/#ferguson) | 32 | Watch for a run that begins when a passer gets time to look up. |
-| [Jürgen Klopp](https://jvosteen.github.io/touchline/#klopp) | 32 | Watch the second and third players supporting a press and the space left behind them. |
-| [Carlo Ancelotti](https://jvosteen.github.io/touchline/#ancelotti) | 32 | Follow which teammate takes over a role when the shape changes. |
-| [Diego Simeone](https://jvosteen.github.io/touchline/#simeone) | 32 | See who closes the wing and how the rest of the block protects the center. |
+1. **Watch the move.** Follow one player away from the ball as the 11v11 sequence unfolds. Use **Track** to follow up to three players. Choose **Lens** and **Five lanes** to shade the spaces just inside the wings.
+2. **Pin your prediction.** When play freezes, read the question and tap or click the spot on the pitch. Choose **Play out my prediction** to see the move unfold.
+3. **Check your read.** Select **Freeze play** to compare your blue pin with the green outcome. Read the explanation to see which movement opened or closed the space.
+4. **Test the adjustment.** One team changes its plan. Make a second prediction, then choose **Compare both plans** to see what that change gained and what it gave up.
 
-Each path starts with eight clips on individual cues, then progresses through combinations, opponent adjustments and game management. The illustrations are original teaching examples. Each explanation links to a real match, coach interview or tactical analysis. The same idea can occur under different managers.
+Your score measures how close your pin came to the outcome shown. A different pass can still be a good tactical choice.
 
-### Study a clip
+<details>
+<summary><strong>Reveal both outcomes from the Guardiola example</strong></summary>
 
-1. Use **Lens** (the pitch icon) to shade the two inside channels, mark the thirds or count both teams within 15 meters of the ball on the model pitch. Use **Track** to follow up to three shirts.
-2. At the freeze, tap the spot you expect the ball to reach. Watch the outcome and use **Freeze play** to compare your prediction with the decisive moment.
-3. Test the adjustment from the same position. Compare both plans and use the source link to explore the pattern.
-4. Use the **Field guide** in Foundations or a manager’s **Coach guide** to choose a question for your next live match. Record what you saw in **Match notes**.
+| Original plan | Adjusted plan |
+| :--- | :--- |
+| ![The first pass finds yellow 8 inside the fullback.](docs/screenshots/original-plan.webp) | ![The adjusted pass reaches yellow 11 on the wing.](docs/screenshots/adjusted-plan.webp) |
+| Red #2 stays wide with #11. Yellow #8 receives just inside the defender. | Red #2 steps inside to close down #8. Now #11 can receive wide and face upfield. |
 
-Your score measures proximity to the scripted outcome. Other options can be tactically sound. In **Library**, filter by phase, level, coach or completion. **Review misses** finds clips where your last attempt missed at least one prediction. **Blind read** mirrors a clip and hides the opening cue.
+In both moves the winger holds the same position. The fullback’s choice changes the pass. Look for that defender first the next time you see a winger waiting on the touchline.
+
+</details>
+
+## What you’ll learn
+
+### Foundations
+
+Start with **32 scenarios** in four chapters. Each link opens the first of eight exercises.
+
+| Chapter | What to watch in a match |
+| --- | --- |
+| [Read space](https://jvosteen.github.io/touchline/#foundations-1) | Which run draws a defender away from a teammate? |
+| [Beat pressure](https://jvosteen.github.io/touchline/#foundations-9) | Who can receive beyond the first line of pressure and turn forward? |
+| [Defend together](https://jvosteen.github.io/touchline/#foundations-17) | When one defender steps out, who covers the gap? |
+| [Read turnovers](https://jvosteen.github.io/touchline/#foundations-25) | At the instant possession changes, who can break forward and who can delay the counter? |
+
+### Six coaching paths
+
+Each coach has **32 scenarios** across four levels. You’ll learn to spot one cue, connect several runs, anticipate a response and manage risk as the clock runs down. Choose **Full course** to compare coaches at each level.
+
+| Coach | Tactical focus | A question to take into your next match |
+| --- | --- | --- |
+| [Pep Guardiola](https://jvosteen.github.io/touchline/#guardiola) | Positional play | When a forward jumps to press, who becomes free behind them? |
+| [José Mourinho](https://jvosteen.github.io/touchline/#mourinho) | Defensive shape and counters | Before the ball is won, which forward is already available for the first pass out? |
+| [Sir Alex Ferguson](https://jvosteen.github.io/touchline/#ferguson) | Width and changes of pace | As the passer looks up, who starts a run on the far side? |
+| [Jürgen Klopp](https://jvosteen.github.io/touchline/#klopp) | Coordinated pressing | When one player attacks a loose touch, which teammates cut off the escape passes? |
+| [Carlo Ancelotti](https://jvosteen.github.io/touchline/#ancelotti) | Rotations and balance | When a midfielder drifts wide, who takes over in the center? |
+| [Diego Simeone](https://jvosteen.github.io/touchline/#simeone) | Compact defending | As the nearest players close down the wing, how far does the opposite winger tuck in? |
+
+The clips are original tactical illustrations. Each debrief links to a match analysis, coaching interview or other source so you can explore the idea in context.
+
+### Try it during a live match
+
+Pick one team and watch its next three goal kicks. Count how many opponents press the first pass. Before the keeper plays, name the teammate you expect to be free. If the press changes on the next restart, does the same pass still work?
+
+Use **Match notes** to record what repeated and how the opponent responded. Back in the [Library](https://jvosteen.github.io/touchline/#library), choose **Review misses** to revisit difficult reads or **Blind read** to try a mirrored clip without the opening hints.
 
 ## Academy
 
-The [Academy](https://jvosteen.github.io/touchline/academy.html) contains 110 exercises covering attack, defense, transitions, set pieces and the Laws of the Game. There are 43 interactive board puzzles and 67 text exercises.
+[Play around the press](https://jvosteen.github.io/touchline/academy.html#switch-play) puts you in possession as yellow #4. The opposition has crowded one side. Which teammate has time to receive and look forward?
 
-Progress stays in your browser on this device. Add the game to your phone’s home screen for quick access. Once the first visit has finished loading and caching, both modes work offline.
+[![Academy tactics board with a proposed pass from yellow 4 to 5, a Check move button and a searchable puzzle list.](docs/screenshots/academy.webp)](https://jvosteen.github.io/touchline/academy.html#switch-play)
+
+Choose a ringed teammate and select **Check move**. If the pass is risky, the feedback explains why and you can try again. Solve the puzzle to read the lesson.
+
+The [Academy](https://jvosteen.github.io/touchline/academy.html) has **110 exercises** (43 board puzzles and 67 text challenges) covering attack, defense, transitions, set pieces and the Laws of the Game. Filter by topic or difficulty to practice one skill at a time.
+
+## Play on your phone
+
+Open [Touchline](https://jvosteen.github.io/touchline/) in your browser and add it to your home screen. Once the first visit finishes downloading the game, Film Room and Academy work offline. Progress and notes stay in that browser on that device. No account is required.
 
 ## Run locally
 
-Start a static server from this directory with Python 3.
+Touchline uses plain HTML, CSS and JavaScript. From the repository root, start a local server with Python 3.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000). The game uses plain HTML, CSS, and JavaScript, with no build step. The course in `course.js` keeps saved clip IDs independent of lesson order. The original exercises in `build-up.js`, `without-ball.js` and `final-third.js` are interleaved with `foundations.js`. Each coach has a file named after them. When changing the app, bump the cache version in `sw.js` so returning browsers receive fresh files.
+Open [localhost:8000](http://localhost:8000). No build step is required.
 
-Run `node test-film.cjs` to check all 224 sequences, the prediction targets, the four Foundations chapters and the six coaching paths.
+<details>
+<summary><strong>Course files and testing</strong></summary>
+
+[course.js](course.js) keeps saved clip IDs independent of lesson order. Foundations combines [build-up.js](build-up.js), [without-ball.js](without-ball.js), [final-third.js](final-third.js) and [foundations.js](foundations.js). Each coach has a separate file, such as [klopp.js](klopp.js).
+
+Run the course checks with Node.js to validate all 224 sequences, prediction targets, four Foundations chapters and six coaching paths.
+
+```sh
+node test-film.cjs
+```
+
+When changing cached game files, increment the cache version in [sw.js](sw.js) so returning players receive the update.
+
+</details>
