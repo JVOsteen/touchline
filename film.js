@@ -178,7 +178,8 @@
     }else newRound(0);
   }
   function returnToField(){
-    if($('field').getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
+    const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
+    if($('field').getBoundingClientRect().top<Math.max(0,headerBottom))window.scrollTo({top:0,behavior:'instant'});
   }
   function record(hit) {
     results[round]=Number(hit);
