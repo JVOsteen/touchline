@@ -1,9 +1,9 @@
 const CACHE_PREFIX = 'touchline-app-';
-const CACHE_NAME = CACHE_PREFIX + '9';
+const CACHE_NAME = CACHE_PREFIX + '10';
 const shellFiles = [
   './', './film.css', './film.js', './film-pitch.js', './brand.js',
   './course.js', './foundations.js', './klopp.js', './ancelotti.js', './simeone.js', './guardiola.js', './mourinho.js', './ferguson.js',
-  './build-up.js', './final-third.js', './without-ball.js', './match.css', './academy.html', './styles.css', './puzzles.js', './app.js',
+  './build-up.js', './final-third.js', './without-ball.js', './academy.html', './styles.css', './puzzles.js', './app.js',
   './pack-attack.js', './pack-defense.js', './pack-set-pieces.js', './pack-rules.js',
   './app.webmanifest', './touchline.svg', './touchline-192.png', './touchline-512.png', './touchline-mask.png', './touchline-180.png',
   './fonts/barlow-condensed.woff2', './fonts/dm-sans.woff2', './fonts/ibm-plex-mono.woff2'
