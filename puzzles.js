@@ -5,7 +5,6 @@ window.TOUCHLINE_PUZZLES = [
     topic: "Build-up play",
     category: "Attacking",
     difficulty: "Beginner",
-    minutes: 1,
     brief: "Your #4 has the ball. The opposition has shifted toward the top touchline, crowding the nearby options.",
     objective: "Which pass takes you away from pressure and opens a route forward?",
     players: [
@@ -66,7 +65,6 @@ window.TOUCHLINE_PUZZLES = [
     topic: "Combination play",
     category: "Attacking",
     difficulty: "Beginner",
-    minutes: 1,
     brief: "#6 has just passed into #9, whose back is to goal. A defender steps up behind the striker as #8 moves into space.",
     objective: "Who should #9 find with the next pass?",
     players: [
@@ -125,7 +123,6 @@ window.TOUCHLINE_PUZZLES = [
     topic: "Chance creation",
     category: "Attacking",
     difficulty: "Intermediate",
-    minutes: 1,
     brief: "Your winger #7 gets near the goal line. The defenders have retreated toward their goal, and #8 is arriving behind the crowd.",
     objective: "Which delivery creates the clearest first-time shot?",
     players: [
@@ -187,7 +184,6 @@ window.TOUCHLINE_PUZZLES = [
     defending: true,
     direction: "left",
     difficulty: "Intermediate",
-    minutes: 1,
     brief: "The opponent's #3 takes a heavy touch near the top touchline. Your striker #9 is close, and your #8 is already covering the pass into midfield.",
     objective: "Where should #9 move to disrupt the opponent's next touch?",
     players: [
@@ -247,7 +243,6 @@ window.TOUCHLINE_PUZZLES = [
     topic: "Attacking transition",
     category: "Transitions",
     difficulty: "Intermediate",
-    minutes: 1,
     brief: "#6 intercepts the ball in midfield. The opponents' #2 is still upfield, and their recovering midfielders are closing the center.",
     objective: "Which first pass makes the most of the space before the defense resets?",
     players: [
