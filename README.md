@@ -5,7 +5,7 @@
 
 <p align="center">
   <strong>Read the game before the pass is played.</strong><br>
-  A soccer tactics game about the runs, decisions and adjustments that create space.
+  A soccer tactics game for phones and computers. Predict the next move, then see how one defender can change the entire play.
 </p>
 
 <p align="center">
@@ -15,22 +15,31 @@
   <a href="https://jvosteen.github.io/touchline/academy.html">Open Academy</a>
 </p>
 
-[![Film Room paused on a Guardiola exercise. Yellow 11 holds the touchline, red 2 faces a decision and a blue prediction pin sits just inside yellow 8.](docs/screenshots/film-room.svg)](https://jvosteen.github.io/touchline/#guardiola-1)
+[![Guardiola lesson in Film Room. Yellow 11 holds the touchline while red 2 guards the space between yellow 11 and yellow 8.](docs/screenshots/film-room.svg)](https://jvosteen.github.io/touchline/#guardiola-1)
 
-**Can a winger create a chance without touching the ball?** Watch yellow #11 at the top of the pitch. If red #2 follows the winger, where can yellow play next? What changes if the defender stays inside?
+**Can a winger create a chance without touching the ball?** Watch yellow #11 at the top of the pitch. If red #2 follows the winger, where can yellow play next? What changes if the defender steps inside?
 
 [Try this position in Film Room](https://jvosteen.github.io/touchline/#guardiola-1)
 
 ## How to play
 
-In Film Room, you predict a move, see one team adjust and predict again. That’s **224 scenarios and 448 predictions** across the full course.
+Choose **Start guided lesson** on your first visit or **Tutorial** anytime from [Home](https://jvosteen.github.io/touchline/). Film Room has **224 scenarios**, each with two predictions.
 
-1. **Watch the move.** Follow one player away from the ball as the 11v11 sequence unfolds. Use **Track** to follow up to three players. Choose **Lens** and **Five lanes** to shade the spaces just inside the wings.
-2. **Pin your prediction.** When play freezes, read the question and tap or click the spot on the pitch. Choose **Play out my prediction** to see the move unfold.
-3. **Check your read.** Select **Freeze play** to compare your blue pin with the green outcome. Read the explanation to see which movement opened or closed the space.
-4. **Test the adjustment.** One team changes its plan. Make a second prediction, then choose **Compare both plans** to see what that change gained and what it gave up.
+1. **Watch one player.** Yellow attacks right and red attacks left. A white ring marks the ball carrier. Follow a teammate and see which defender moves with them.
+2. **Predict the next move.** When play freezes, read the question. Tap or click the pitch to place your blue pin. Move it as often as you like, then select **Check prediction**.
+3. **Check the result.** You’ll see **Correct!**, **Almost!** or **Missed the play**. After a miss, choose **Try again** or **Show answer**. The replay shows the target in green and explains why the move worked.
+4. **Read the change.** An *adjustment* is a change of plan, like a fullback stepping inside to block a pass. Predict again, then select **Compare both plays** to see what opened up.
 
-Your score measures how close your pin came to the outcome shown. A different pass can still be a good tactical choice.
+The target represents one possible outcome. A different pass can still be a good tactical choice.
+
+<details>
+<summary><strong>Analysis tools and keyboard controls</strong></summary>
+
+Open **Tools** to track up to three players or show movement trails. Choose **Lens** to divide the pitch into lanes or thirds, or count players near the ball. Tap an underlined term in Film Room or Academy for an illustrated definition.
+
+With the pitch focused, use the arrow keys to move your pin, **Shift** for smaller steps, **Enter** to check and **Space** to pause or resume.
+
+</details>
 
 <details>
 <summary><strong>Reveal both outcomes from the Guardiola example</strong></summary>
@@ -43,6 +52,12 @@ Your score measures how close your pin came to the outcome shown. A different pa
 In both moves the winger holds the same position. The fullback’s choice changes the pass. Look for that defender first the next time you see a winger waiting on the touchline.
 
 </details>
+
+## Practice and progress
+
+For a short session, choose **Daily challenge** or **Quick play**. **Personal practice** brings back lessons due for review and suggests new situations for skills you’ve struggled with.
+
+Finish both predictions for one star and earn another for each correct first try. **Progress** shows your XP, daily streak, rank and performance across seven tactical skills. Get both predictions right on your first attempt or a scheduled review to solve a scenario. Repeat that result on a later review to confirm it.
 
 ## What you’ll learn
 
@@ -59,7 +74,7 @@ Start with **32 scenarios** in four chapters. Each link opens the first of eight
 
 ### Six coaching paths
 
-Each coach has **32 scenarios** across four levels. You’ll learn to spot one cue, connect several runs, anticipate a response and manage risk as the clock runs down. Choose **Full course** to compare coaches at each level.
+Choose **Study a coach** to explore **32 scenarios per coach** across four levels. You’ll learn to spot one cue, connect several runs, anticipate a response and manage risk as the clock runs down.
 
 | Coach | Tactical focus | A question to take into your next match |
 | --- | --- | --- |
@@ -70,27 +85,31 @@ Each coach has **32 scenarios** across four levels. You’ll learn to spot one c
 | [Carlo Ancelotti](https://jvosteen.github.io/touchline/#ancelotti) | Rotations and balance | When a midfielder drifts wide, who takes over in the center? |
 | [Diego Simeone](https://jvosteen.github.io/touchline/#simeone) | Compact defending | As the nearest players close down the wing, how far does the opposite winger tuck in? |
 
-The clips are original tactical illustrations. Each debrief links to a match analysis, coaching interview or other source so you can explore the idea in context.
+### Sources and match examples
+
+The 11v11 animations are original tactical illustrations. Each debrief connects the idea to a real example. Choose **Read the analysis** to open the source, such as a UEFA match analysis, a FIFA Training Centre article or a coaching interview.
 
 ### Try it during a live match
 
 Pick one team and watch its next three goal kicks. Count how many opponents press the first pass. Before the keeper plays, name the teammate you expect to be free. If the press changes on the next restart, does the same pass still work?
 
-Use **Match notes** to record what repeated and how the opponent responded. Back in the [Library](https://jvosteen.github.io/touchline/#library), choose **Review misses** to revisit difficult reads or **Blind read** to try a mirrored clip without the opening hints.
+Use **Match notes** to record what repeated and how the opponent responded. In the [Film Room library](https://jvosteen.github.io/touchline/#library), filter by **Review misses** to revisit difficult reads or choose **Play without hints** to try a mirrored clip.
 
 ## Academy
 
 [Play around the press](https://jvosteen.github.io/touchline/academy.html#switch-play) puts you in possession as yellow #4. The opposition has crowded one side. Which teammate has time to receive and look forward?
 
-[![Academy tactics board with a proposed pass from yellow 4 to 5, a Check move button and a searchable puzzle list.](docs/screenshots/academy.svg)](https://jvosteen.github.io/touchline/academy.html#switch-play)
+[![Academy board showing a proposed pass from yellow 4 to 5 away from the press.](docs/screenshots/academy.svg)](https://jvosteen.github.io/touchline/academy.html#switch-play)
 
-Choose a ringed teammate and select **Check move**. If the pass is risky, the feedback explains why and you can try again. Solve the puzzle to read the lesson.
+Tap a ringed teammate to preview the pass, then select **Check move**. Use **Hint** if you’re stuck. After a miss, read why the pass is risky, try again or view the solution. Only a correct answer counts toward your solved total. Open **See the full breakdown** to compare the options.
 
 The [Academy](https://jvosteen.github.io/touchline/academy.html) has **110 exercises** (43 board puzzles and 67 text challenges) covering attack, defense, transitions, set pieces and the Laws of the Game. Filter by topic or difficulty to practice one skill at a time.
 
 ## Play on your phone
 
-Open [Touchline](https://jvosteen.github.io/touchline/) in your browser and add it to your home screen. Once the first visit finishes downloading the game, Film Room and Academy work offline. Progress and notes stay in that browser on that device. No account is required.
+On iPhone, open [Touchline](https://jvosteen.github.io/touchline/) in Safari and choose **Share** → **Add to Home Screen**. Launch the app while online so it can download Film Room and Academy for offline play. External sources require a connection.
+
+No account is required. Progress and match notes stay in the browser or installed app on that device.
 
 ## Run locally
 
@@ -106,6 +125,8 @@ Open [localhost:8000](http://localhost:8000). No build step is required.
 <summary><strong>Course files and testing</strong></summary>
 
 [course.js](course.js) keeps saved clip IDs independent of lesson order. Foundations combines [build-up.js](build-up.js), [without-ball.js](without-ball.js), [final-third.js](final-third.js) and [foundations.js](foundations.js). Each coach has a separate file, such as [klopp.js](klopp.js).
+
+[film.js](film.js) manages lessons and [film-pitch.js](film-pitch.js) draws the pitch. [progress.js](progress.js) tracks Film Room progress and schedules reviews. [app.js](app.js) runs Academy. Both modes use the illustrated glossary in [tactics.js](tactics.js).
 
 Run the course checks with Node.js to validate all 224 sequences, prediction targets, four Foundations chapters and six coaching paths.
 

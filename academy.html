@@ -20,6 +20,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="touchline-180.png">
   <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tactics.css">
+  <script defer src="brand.js"></script>
+  <script defer src="tactics.js"></script>
   <script defer src="puzzles.js"></script>
   <script defer src="pack-attack.js"></script>
   <script defer src="pack-defense.js"></script>
@@ -32,13 +35,13 @@
     <div class="topbar-inner">
       <a class="brand" href="./" aria-label="Touchline home">
         <img class="brand-mark" width="33" height="33" src="touchline.svg" alt="">
-        <span>TOUCHLINE</span>
+        <span>TOUCH<span>LINE</span></span>
       </a>
-      <div class="topbar-actions">
-        <a class="film-link" href="./">Film Room</a>
+      <nav class="topbar-actions" aria-label="Academy">
+        <a class="film-link" href="./"><i data-icon="home" aria-hidden="true"></i>Home</a>
         <a class="library-link" href="#library">Puzzles</a>
-        <button id="open-help" class="help-button" type="button"><b aria-hidden="true">?</b> Help</button>
-      </div>
+        <button id="open-help" class="help-button" type="button" aria-haspopup="dialog"><i data-icon="help" aria-hidden="true"></i> Help</button>
+      </nav>
     </div>
   </header>
 
@@ -52,12 +55,21 @@
         </div>
         <h1 id="puzzle-title" tabindex="-1"></h1>
         <p id="puzzle-brief" class="puzzle-brief"></p>
+        <div class="objective">
+          <p id="puzzle-objective"></p>
+          <button class="text-button" id="show-hint" type="button" aria-expanded="false" aria-controls="hint">Hint</button>
+        </div>
+        <p class="notice hint" id="hint" hidden></p>
       </div>
 
       <section class="board-card" id="board-card" aria-label="Interactive tactics board">
         <div class="board-toolbar">
-          <span class="board-label"><span class="mini-pitch" aria-hidden="true"></span> Tactics board</span>
-          <span id="board-direction" class="attack-label">Attack <span aria-hidden="true">→</span><span class="sr-only"> left to right</span></span>
+          <div class="board-legend">
+            <span><i class="legend-home"></i>You</span>
+            <span><i class="legend-away"></i>Them</span>
+            <span><i class="legend-ball"></i>Ball</span>
+          </div>
+          <span id="board-direction" class="attack-label">You attack <span aria-hidden="true">→</span><span class="sr-only"> left to right</span></span>
         </div>
         <div class="pitch" id="pitch">
           <div class="touch-zone" aria-hidden="true">
@@ -76,27 +88,24 @@
           <canvas id="trajectory" aria-hidden="true"></canvas>
           <div id="players" class="players"></div>
         </div>
-        <div class="board-legend">
-          <span><i class="legend-home"></i> Your team</span>
-          <span><i class="legend-away"></i> Opposition</span>
-          <span><i class="legend-ball"></i> Ball</span>
-        </div>
       </section>
 
       <section class="move-panel" id="move-panel" aria-labelledby="move-title">
-        <div class="move-heading">
-          <div>
-            <h2 id="move-title">What’s your move?</h2>
-            <p id="puzzle-objective"></p>
-          </div>
-          <button class="text-button" id="show-hint" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
-        </div>
-        <p class="notice hint" id="hint" hidden></p>
+        <h2 id="move-title" class="sr-only">What’s your move?</h2>
         <fieldset id="move-options" class="move-options" aria-labelledby="move-title" aria-describedby="puzzle-objective">
           <legend class="sr-only">Choose a move</legend>
         </fieldset>
-        <p id="move-feedback" class="notice feedback" role="status" hidden></p>
-        <div class="move-footer">
+        <div id="move-feedback" class="notice feedback" hidden>
+          <div role="status" aria-atomic="true">
+            <strong id="miss-label" tabindex="-1"><span aria-hidden="true">×</span> Not quite</strong>
+            <p id="miss-reason"></p>
+          </div>
+          <div class="feedback-actions">
+            <button id="retry-move" class="primary-button" type="button">Try again</button>
+            <button id="show-solution" class="secondary-button" type="button">Show solution</button>
+          </div>
+        </div>
+        <div class="move-footer" id="move-footer">
           <p class="board-selection" id="board-selection" aria-live="polite" hidden></p>
           <button id="check-move" class="primary-button" type="button" disabled>Check move</button>
         </div>
@@ -104,17 +113,24 @@
 
       <section class="lesson" id="lesson" aria-labelledby="lesson-title" hidden>
         <header class="lesson-header">
-          <span class="solved-label"><span aria-hidden="true">✓</span> Puzzle solved</span>
+          <div class="lesson-result">
+            <strong class="solved-label" id="solved-label" tabindex="-1"></strong>
+            <span id="solved-count"></span>
+          </div>
+          <p id="lesson-answer"></p>
           <h2 id="lesson-title" tabindex="-1"></h2>
           <p id="lesson-summary"></p>
         </header>
-        <div id="lesson-reads" class="lesson-reads"></div>
-        <div class="takeaway"><h3>Watch for this in a match</h3><p id="lesson-takeaway"></p></div>
-        <a id="lesson-source" class="lesson-source" target="_blank" rel="noopener noreferrer"></a>
         <div class="lesson-actions">
           <button id="next-puzzle" class="primary-button" type="button">Next puzzle</button>
           <button id="replay-puzzle" class="secondary-button" type="button">Replay puzzle</button>
         </div>
+        <details id="breakdown">
+          <summary>See the full breakdown</summary>
+          <div id="lesson-reads" class="lesson-reads"></div>
+          <div class="takeaway"><h3>Watch for this in a match</h3><p id="lesson-takeaway"></p></div>
+          <a id="lesson-source" class="lesson-source" target="_blank" rel="noopener noreferrer"></a>
+        </details>
       </section>
     </section>
 
@@ -146,13 +162,17 @@
   </main>
 
   <dialog id="help-dialog" aria-labelledby="help-title">
-    <h2 id="help-title">How to play</h2>
+    <h2 id="help-title">Academy</h2>
     <ol>
-      <li>Read the match situation and objective. Each board shows the players who matter to the decision.</li>
-      <li>On the pitch, tap a ringed player. On text puzzles, choose an answer from the list. Check your choice when you’re ready.</li>
-      <li>Read the feedback, try again if you need to, and unlock the tactical breakdown.</li>
+      <li>Read the question. Tap an underlined soccer term for its meaning.</li>
+      <li>Tap a ringed player to preview your move, or choose an answer on a text puzzle. Check your choice when you’re ready.</li>
+      <li>After a miss, try another option or see the solution. Only a correct answer adds to your solved total.</li>
     </ol>
-    <p>Every puzzle is untimed. The best move depends on the objective and the options shown.</p>
+    <p>Every puzzle is untimed. Use a hint whenever you like.</p>
+    <div class="help-tools">
+      <button class="secondary-button" id="open-glossary" type="button">Glossary</button>
+      <button class="secondary-button" id="academy-sound" type="button" aria-label="Sound effects" aria-pressed="false">Sound off</button>
+    </div>
     <form method="dialog"><button class="primary-button" autofocus>Got it</button></form>
   </dialog>
 </body>

@@ -158,7 +158,7 @@ window.tacticalCamera = canvas => {
     }
     c.stroke();c.restore();
   }
-  function draw(frames,time,showTrails,pin,answer,tracked,lens){
+  function draw(frames,time,showTrails,pin,answer,tracked,lens,lesson){
     dirty=false;
     const index=Math.min(frames.length-2,Math.floor(time)),a=frames[index],b=frames[index+1],t=time-index;
     const ease=t*t*(3-2*t);
@@ -170,7 +170,7 @@ window.tacticalCamera = canvas => {
     const holder=a.ball===b.ball?a.ball:t<=.18?a.ball:t>=.91?b.ball:null;
     const p=holder?current[holder]:mix(current[a.ball],current[b.ball],(t-.18)/.73);
     const counts=overlay(lens,current,p);
-    if(showTrails){
+    if(showTrails&&!lesson){
       for(let k=Math.max(0,index-1);k<=index;k++){
         const origin=frames[k],next=frames[k+1],starts=layout(origin),ends=layout(next);
         const to=k===index?current:ends;
@@ -190,6 +190,7 @@ window.tacticalCamera = canvas => {
         }
       }
     }
+    if(lesson)Tactics.paint({c,X,Y,r,w,h,frames,time,layout,current,lesson});
     for(const id of tracked){
       const [x,y]=current[id];
       circle(c,X(x),Y(y),r+5,'#6bffff35','#7af6ff',2);
