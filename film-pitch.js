@@ -208,6 +208,7 @@ window.tacticalCamera = canvas => {
     if(pin)marker(pin,'#48eaff',true);
     return counts;
   }
-  resize();new ResizeObserver(resize).observe(canvas);
-  return {point,draw,nearest,dirty:()=>dirty};
+  const observer=new ResizeObserver(resize);
+  resize();observer.observe(canvas);
+  return {point,draw,nearest,dirty:()=>dirty,dispose:()=>observer.disconnect()};
 };
