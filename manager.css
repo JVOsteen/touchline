@@ -1,0 +1,92 @@
+/* Manager's board */
+#studio .mg{display:grid;gap:clamp(14px,1.7vw,24px);grid-template-columns:minmax(0,1fr) clamp(338px,31vw,409px);align-items:start}
+.mg .mg-board,.mg #mgPanel{background:var(--panel);border:1px solid var(--stroke);box-shadow:0 8px 18px #04061836;border-radius:14px;min-width:0}
+.mg .mg-board{overflow:hidden;position:sticky;top:calc(80px + env(safe-area-inset-top))}
+.mg #mgPanel{padding:clamp(16px,1.7vw,24px)}
+.mg .mg-score,.mg .mg-controls,.mg .mg-playing,.mg .mg-line,.mg .mg-kicker,.mg #mgScore{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mg .mg-score{position:relative;min-height:52px;padding:4px 13px;gap:5px;display:grid;grid-template-columns:1fr auto 1fr;background:#17223a}
+.mg .mg-clock{font:var(--mono);font-size:15px;color:#79f3cb;letter-spacing:.5px}
+.mg #mgScore{font-weight:700;font-size:16px}
+.mg #mgScore span{position:relative;display:flex;gap:6px;align-items:center}
+.mg #mgScore span:first-child:before,.mg #mgScore span:last-child:after{content:'';width:10px;height:10px;border-radius:50%;background:#ffda3d;border:1px solid #fff6}
+.mg #mgScore span:last-child:after{background:#eb4f53}
+.mg #mgScore b{background:#0c1426;padding:5px 10px;border-radius:6px;color:white;font:var(--mono);font-weight:700;font-size:17px;white-space:nowrap}
+.mg #mgMatches{min-height:42px;color:#bccfe9;gap:7px;font-weight:700;font-size:14px;justify-self:end}
+.mg #mgPitch{width:100%;height:auto;aspect-ratio:100/66;max-height:65svh;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.mg #mgPitch:focus-visible{outline-offset:-3px}
+.mg .mg-controls,.mg .mg-playing{min-height:58px;padding:7px 12px;font-size:14px}
+.mg .mg-controls button,.mg #mgChoose,.mg .mg-line button,.mg #mgBench,.mg .mg-sublist button{border:1px solid #435679;background:#1f2c49;font-weight:700;color:#e2ebff;font-size:14px;gap:6px;padding:6px 12px;min-height:42px;border-radius:8px}
+.mg #mgChoose{font:inherit;color:#79f3ef;font-weight:700;background:#193246;border-color:#3e7785;cursor:pointer}
+.mg .mg-controls button[aria-pressed=true],.mg .mg-line button[aria-pressed=true]{background:#343953;color:var(--gold);border-color:#aa8c3e}
+.mg #mgCount,.mg .mg-tag{margin-right:auto;font-weight:700;color:var(--pale)}
+.mg .mg-playing span{color:#e1ebfa;font-weight:700}
+.mg button.primary{width:100%;margin:15px 0;color:#101523;padding:8px 12px;min-height:46px}
+.mg button.primary svg{fill:currentColor;width:17px}
+.mg #mgNext svg{fill:none}
+.mg .mg-kicker{margin-bottom:9px;color:var(--gold);font:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.mg .mg-kicker span+span{color:#bbcae5;white-space:nowrap;letter-spacing:.3px}
+.mg #mgPanel h2{font-size:clamp(30px,2.65vw,40px);margin-bottom:10px}
+.mg #mgPanel p{font-size:16px;color:#d3ddef;line-height:1.45}
+.mg #mgPanel strong{color:#f5f8ff}
+.mg #mgPanel #mgInstruction{border-top:1px solid var(--stroke);margin-top:13px;padding-top:12px;color:#82f4f4;font-weight:700}
+.mg #mgPanel .mg-clue{font-size:14px;margin-top:9px;color:#d5ffba}
+.mg .mg-prior{font-size:14px;margin:2px 0 9px;color:var(--pale)}
+.mg .mg-choices{margin-top:4px}
+.mg .mg-line{margin:8px 0 10px}
+.mg .mg-line button{flex:1;padding-inline:6px}
+.mg #mgBench{width:100%;justify-content:flex-start;margin-bottom:8px}
+.mg #mgBench small{margin-left:auto;font-size:12px;color:var(--pale)}
+.mg #mgBench:disabled{opacity:.85}
+.mg #mgBench[aria-expanded=true]{border-color:#82f4f4}
+.mg .mg-sublist{display:grid;gap:5px}
+.mg .mg-sublist button{text-align:left}
+.mg .mg-sublist b{width:86px;flex-shrink:0;color:var(--gold)}
+.mg .mg-sublist span{flex:1;font-weight:500;color:#d7e2f7;font-size:13px}
+.mg summary{cursor:pointer;color:#bfd0eb;font-size:14px;font-weight:bold;padding:8px 0}
+.mg #mgPanel details p{font-size:14px;margin-bottom:8px}
+.mg .mg-breakdown{display:grid;gap:7px;margin:14px 0 20px}
+.mg .mg-breakdown .mg-kicker{font-size:11px;letter-spacing:.3px;margin:0}
+.mg .mg-breakdown>div:not(.mg-kicker){padding:9px 12px;border-radius:9px;background:#111c33;display:grid;grid-template-columns:auto auto;gap:3px;font-size:14px}
+.mg .mg-breakdown b{text-align:right}
+.mg #mgPanel .mg-breakdown p{grid-column:1/-1;font-size:14px;line-height:1.35}
+.mg .good,.mg .mg-tag.good{color:#83efc6}
+.mg .risk,.mg .mg-tag.risk{color:var(--gold)}
+.mg .bad,.mg .mg-tag.bad{color:#ffb3af}
+.mg #mgCards{display:grid;gap:10px}
+.mg #mgCards button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#202f4d;border:1px solid #435775;border-radius:10px;padding:12px}
+.mg #mgCards small{display:block;margin-top:6px;font-size:14px;color:#c5d5ed}
+.mg #mgCards b{white-space:nowrap;font-size:14px;color:var(--gold)}
+@media(hover:hover){.mg button:not(:disabled):hover{filter:brightness(1.22)}}
+@media(max-width:900px){
+  #studio .mg{grid-template-columns:minmax(0,1fr);gap:12px;max-width:680px;margin-inline:auto}
+  .mg .mg-board{position:static}
+  .mg #mgPanel h2{font-size:28px;margin-bottom:7px}
+  .mg .mg-score{min-height:42px;padding:0 10px}
+  .mg #mgScore,.mg #mgScore b,.mg .mg-clock{font-size:14px}
+  .mg #mgMatches{font-size:13px}
+  .mg .mg-controls,.mg .mg-playing{min-height:48px;padding:5px 8px}
+  .mg #mgChoose,.mg .mg-controls button{font-size:13px;padding:4px 7px;gap:4px;min-height:39px}
+  .mg .mg-controls,.mg .mg-playing{font-size:13px;gap:5px}
+  .mg #mgPanel p{font-size:15px;line-height:1.35}
+  .mg #mgPanel #mgInstruction{margin-top:9px;padding-top:8px}
+  .mg button.primary{margin:10px 0 13px}
+  .mg .mg-kicker{font-size:11px;margin-bottom:6px}
+}
+@media(max-width:680px){
+  .mg .mg-board{border-radius:0;border-inline:none}
+  .mg #mgPanel{margin-inline:8px;padding:13px}
+  .mg #mgScore{gap:6px}
+  .mg #mgScore b{padding:4px 7px}
+  .mg .mg-score{grid-template-columns:auto auto auto}
+  .mg #mgMatches{gap:4px}
+  #studio .mg{gap:8px}
+}
+@media(max-width:380px),(max-width:680px) and (max-height:730px){
+  .mg .mg-controls svg,.mg #mgMatches svg{display:none}
+  .mg .mg-controls{font-size:12px;gap:4px}
+  .mg #mgChoose,.mg .mg-controls button{font-size:12px;padding-inline:6px}
+  .mg #mgPanel h2{font-size:23px}
+  .mg #mgPanel p{font-size:14px}
+  .mg #mgPitch{aspect-ratio:1.64}
+  .mg #mgPanel{padding:11px}
+}

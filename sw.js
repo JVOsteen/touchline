@@ -1,6 +1,8 @@
 const CACHE_PREFIX = 'touchline-app-';
-const CACHE_NAME = CACHE_PREFIX + '13';
+const CACHE_NAME = CACHE_PREFIX + '15';
 const shellFiles = [
+  './studio.css', './studio.js', './analysis.js', './analysis.css', './manager.js', './manager.css',
+  './study.js', './build.js', './reads.js',
   './progress.css', './progress.js', './tactics.css', './tactics.js',
   './', './film.css', './film.js', './film-pitch.js', './brand.js',
   './course.js', './foundations.js', './klopp.js', './ancelotti.js', './simeone.js', './guardiola.js', './mourinho.js', './ferguson.js',
@@ -33,8 +35,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(appURL)) return;
-  if (request.mode === 'navigate' && pages.has(request.url)) {
-    event.respondWith(caches.match(pages.get(request.url), { cacheName: CACHE_NAME }).then(cached => {
+  // Mode links share the cached document, even when a browser forwards the fragment.
+  const page = request.mode === 'navigate' && pages.get(request.url.split('#')[0]);
+  if (page) {
+    event.respondWith(caches.match(page, { cacheName: CACHE_NAME }).then(cached => {
       if (!cached) return fetch(request);
       // Static hosts may redirect .html to a clean URL. Navigation in manual
       // redirect mode needs the final document without the redirect history.
