@@ -47,7 +47,7 @@ window.StudyMode=(()=>{
     if(!cases[choice])choice=0;
     root.innerHTML=`<section class="studyPage">
       <div class="studyList"><span class="eyebrow">Film study</span><h2>Watch the real thing</h2>
-      <p>Study a pattern, test it in a different situation, then look for it in a UEFA clip. Start at any step.</p>
+      <p>Compare your read with a real match. You can continue without watching the video.</p>
       <label>Choose a pattern<select aria-label="Choose a pattern"></select></label><div class="studyCases"></div></div>
       <div class="studyCase"></div></section>`;
     const pane=root.querySelector('.studyCase'),menu=root.querySelector('select');
@@ -65,26 +65,28 @@ window.StudyMode=(()=>{
     menu.onchange=()=>select(+menu.value);
     function select(i){
       data.index=choice=i;menu.value=String(i);
+      api.track({index:i});
       const item=cases[i],clip=Course.path(item.lesson[0])[item.lesson[1]-1],id='analysis-'+item.segment;
       const response=api.previous(id);
       Array.from(list.children).forEach((button,n)=>button.setAttribute('aria-pressed',i===n));
       pane.innerHTML=`<div class="studySteps">
-        <button><small>1 · Film Room</small><b>Play the diagram</b><span>${clip.topic}</span></button>
-        <button><small>2 · Match Analysis</small><b>Test your read</b><span>${response?'Last score '+response.score+' / '+response.max:'Find the pattern without prompts'}</span></button>
+        <button><small>Film Room</small><b>Play the diagram</b><span>${clip.topic}</span></button>
+        <button><small>Match Analysis</small><b>Test your read</b><span>${response?'Last score '+response.score+' / '+response.max:'Find the pattern without prompts'}</span></button>
         </div>
         <div class="watchCard">
-         <div class="eyebrow">3 · Champions League · ${item.year}</div>
+         <div class="eyebrow">Champions League · ${item.year}</div>
          <h2>${item.match}</h2>
          <strong>${item.locate}</strong>
          <p>${item.cue}</p>
-         <a class="primary" href="${sources[item.source]}" rel="noopener noreferrer" target="_blank">${TouchUI.icon('play')} Open UEFA film & analysis</a>
-         <small>Opens online in a new tab. If the video is unavailable, use UEFA’s written breakdown.</small>
+         <a class="alt" href="${sources[item.source]}" rel="noopener noreferrer" target="_blank">${TouchUI.icon('play')} Open UEFA film & analysis</a>
+         <small>Opens online in a new tab. The comparison below works offline.</small>
          <details><summary>Compare your read</summary><p>${item.read}</p></details>
+         <button class="primary studyContinue">Continue playing</button>
         </div>
         <div class="studyJournal"><h3>Try it in your next match</h3>
         <p>${item.task}</p><label for="studyEntry">Your observations</label>
         <textarea id="studyEntry" rows="3" maxlength="1600" placeholder="Match, minute, what I expected and what happened…"></textarea>
-        <small role="status"></small><button class="alt">Next pattern</button></div>`;
+        <small role="status"></small></div>`;
       const input=pane.querySelector('textarea'),status=pane.querySelector('[role=status]');
       input.value=data.notes[i]||'';
       function describe(){status.textContent=save()?(input.value?'Saved on this device for this pattern.':'Notes save automatically on this device.'):'Storage unavailable. Copy your notes before leaving.'}
@@ -92,7 +94,7 @@ window.StudyMode=(()=>{
       const [diagram,analyse,next]=pane.querySelectorAll('button');
       diagram.onclick=()=>api.lesson(...item.lesson);
       analyse.onclick=()=>api.open('analysis',id);
-      next.onclick=()=>{select((choice+1)%cases.length);window.scrollTo(0,0)};
+      next.onclick=()=>{Journey.finish('study',i);Journey.play()};
     }
     select(choice);
   }

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Touchline",
   "short_name": "Touchline",
-  "description": "Read 224 tactical scenarios, study six coaches and compare two plans on the pitch.",
+  "description": "Learn in Film Room, read matches without hints and take charge in Manager.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,24 +1,87 @@
-/* Compact launchers and the shared match navigation */
-#hub{padding-top:clamp(14px,2.2vw,26px)}
-#hub .intro{padding-block:clamp(24px,2.1vw,32px)}
-#hub #welcome{font-size:clamp(38px,4.2vw,59px)}
-#hub #resume{margin-top:16px}
-.spotlights,.extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.spotlights button{--tint:#88f7e9;position:relative;isolation:isolate;overflow:hidden;min-height:149px;align-items:center;justify-content:flex-start;text-align:left;border:1px solid #326872;background:radial-gradient(ellipse at 93% 86%,#14777775,transparent 65%),linear-gradient(106deg,#133240,#114452);border-radius:15px;padding:22px 24px}
-.spotlights button+button{--tint:#ffda65;background:radial-gradient(ellipse at 93% 86%,#6550ad73,transparent 65%),linear-gradient(106deg,#242b53,#343469);border-color:#505e92}
+/* The home screen has one recommendation and three ways to play. */
+#hub{padding-top:clamp(14px,2.2vw,30px)}
+#hub .intro{padding-block:clamp(30px,3.3vw,44px)}
+#hub #welcome{font-size:clamp(39px,4.3vw,63px)}
+#resume{min-width:210px}
+#daily{display:flex;justify-content:flex-start;width:100%;gap:15px;border:1px solid #344764;background:#192640;margin-top:15px;padding:14px 21px;border-radius:14px;color:#f6f9ff}
+#daily span{display:flex;align-items:center;gap:16px;min-width:0;text-align:left}
+#daily b{font-size:17px}
+#daily small{color:#c1d0e8;font-size:15px}
+#daily i:first-child{color:var(--gold);font-size:20px}
+#daily i:last-child{margin-left:auto;color:var(--gold);font-size:14px}
+#daily[data-done=true] i{color:#7bf1c3}
+.spotlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.spotlights button{position:relative;isolation:isolate;overflow:hidden;min-height:196px;align-items:start;justify-content:start;text-align:left;border:1px solid #326872;background:radial-gradient(ellipse at 93% 86%,#14777775,transparent 65%),linear-gradient(106deg,#133240,#114452);border-radius:16px;padding:22px}
+.spotlights [data-mode=film]{background:radial-gradient(ellipse at 93% 86%,#b37d2b4a,transparent 70%),linear-gradient(106deg,#322d30,#433938);border-color:#766346}
+.spotlights [data-mode=manager]{background:radial-gradient(ellipse at 93% 86%,#6550ad73,transparent 65%),linear-gradient(106deg,#242b53,#343469);border-color:#505e92}
 .spotlights button:before{content:'';background:repeating-linear-gradient(-60deg,#fff1 0 1px,transparent 1px 18px);position:absolute;inset:0;mask-image:linear-gradient(to left,black,transparent 68%);z-index:-1}
-.spotlights svg{position:absolute;z-index:-1;right:-3%;bottom:0;width:41%;height:auto;pointer-events:none}
-.spotlights .call{display:grid;gap:5px;width:69%;text-wrap:pretty}
-.spotlights .call small{color:var(--tint);text-transform:uppercase;font:var(--mono);letter-spacing:1px}
-.spotlights .call b{font:800 clamp(27px,3vw,39px)/1 var(--display);text-transform:uppercase;transform:skew(-5deg)}
-.spotlights .call span{color:#e1e7fb;font-size:15px;line-height:1.35}
-.extras{margin-top:10px}
-.extras button{font-weight:700;font-size:16px;gap:10px;background:#18233c;border:1px solid var(--stroke);min-height:50px;border-radius:10px}
-.extras button i{color:#96e9d6}
-.extras button+button i{color:#bfadff}
-#hub .shortcuts{margin-top:16px}
-#hub .shortcuts button{padding-block:13px}
-@media(hover:hover){.spotlights button:hover,.extras button:hover,#modeList button:hover{filter:brightness(1.18);border-color:#93beda}}
+.spotlights svg{position:absolute;z-index:-1;right:-3%;bottom:-8px;width:46%;height:auto;pointer-events:none}
+.spotlights .call{display:grid;gap:8px;text-wrap:pretty}
+.spotlights .call b{font:800 clamp(28px,2.7vw,40px)/1 var(--display);text-transform:uppercase;transform:skew(-5deg)}
+.spotlights .call span{color:#e1e7fb;font-size:16px;line-height:1.35;max-width:70%}
+@media(hover:hover){.spotlights button:hover,#daily:hover,#modeList button:hover,.menuRows>*:hover{filter:brightness(1.15);border-color:#99b4dc}}
+.menuRows{display:grid;gap:8px}
+.menuRows>*{padding:14px;gap:13px;justify-content:start;text-align:left;font-weight:700;background:#22304c;border:1px solid #354865;border-radius:10px}
+.menuRows span{display:grid;gap:3px}
+.menuRows small{font-weight:400;font-size:14px;color:#c4d3ec}
+.menuRows strong{margin-left:auto;font:var(--mono);color:var(--pale)}
+.menuRows i{color:#95eadf}
+.roomSetting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;color:#dce9ff;font-weight:700}
+.roomSetting select{height:44px;min-width:122px;background:#0f1b32;color:var(--gold);border:1px solid #526685;border-radius:8px;padding:0 9px;font:inherit}
+.roomExtras{grid-template-columns:1fr 1fr;margin:14px 0}
+.roomExtras>*{background:#172138;font-size:15px;padding:12px;gap:9px;min-height:52px}
+.roomExtras i{color:#ffdd72}
+#difficultyTip,#nextLabel{color:#b9cbe8;font-size:14px;margin-bottom:0;line-height:1.4}
+#nextLabel{margin-top:17px}
+#finish #next{margin-top:7px;width:100%}
+#finish #stayCourse,#matchLink{min-height:44px;font-weight:bold;font-size:15px;width:100%;color:#a9ddec;margin-top:8px}
+#finish .finishOptions{align-items:flex-start}
+#lessonOptions{margin:0}
+#lessonOptions summary{margin:0;font-size:14px;padding:11px 0;color:#c4d4ef}
+#lessonOptions button{width:100%}
+#matchLink{background:#263958;border-radius:10px}
+@media(max-width:1050px){
+ .spotlights button{padding:18px;min-height:187px}
+ .spotlights .call span{max-width:85%}
+}
+@media(max-width:900px){
+ .spotlights{gap:10px}
+ .spotlights button{padding:15px}
+ .spotlights .call span{font-size:15px;max-width:100%}
+ .spotlights svg{width:55%}
+}
+@media(max-width:680px){
+ #hub .intro{padding-block:20px}
+ #hub #welcome{font-size:clamp(29px,8.75vw,42px);width:64%}
+ #hub .intro p{width:56%;font-size:15px}
+ #hub #resume{min-width:0;font-size:16px;margin-top:16px}
+ #hub .intro .eyebrow{font-size:12px;letter-spacing:.5px}
+ .spotlights{grid-template-columns:1fr}
+ .spotlights button{min-height:98px;align-items:center;padding:15px 17px;border-radius:13px}
+ .spotlights .call{gap:5px;width:69%}
+ .spotlights .call b{font-size:27px}
+ .spotlights .call span{font-size:15px;line-height:1.25}
+ .spotlights svg{width:36%;max-width:170px;bottom:50%;transform:translateY(50%);right:-1%}
+ #daily{gap:12px;padding:12px 16px;margin-top:12px}
+ #daily span{display:grid;gap:2px}
+ #daily small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+ #daily b{font-size:16px}
+ .hubHead{margin:12px 0 6px}
+ .hubHead h2{font-size:22px}
+ #profileLink{font-size:13px}
+ #room{padding:15px}
+ .roomExtras>*{font-size:14px;padding:10px}
+}
+@media(max-width:370px){
+ #hub .intro{padding:16px 13px}
+ #hub .intro p{font-size:14px}
+ #profileLink{font-size:12px}
+ .hubHead h2{font-size:19px}
+ .spotlights button{padding:12px;min-height:90px}
+ .spotlights .call b{font-size:24px}
+ .spotlights .call span{font-size:14px}
+ .roomExtras i{display:none}
+}
 #studio,#studioBar{width:min(94%,1260px);margin:auto}
 #studio{display:block;padding:0 0 max(24px,env(safe-area-inset-bottom))}
 #studioBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 0}
@@ -36,11 +99,6 @@
 #game[data-result=option]{--result:#77e8ff}
 #rounds .option{background:#77e8ff;color:#071a2c}
 @media(max-width:900px){
- .spotlights,.extras{gap:10px}
- .spotlights button{min-height:132px;padding:16px}
- .spotlights .call{width:75%}
- .spotlights .call span{font-size:14px}
- .spotlights svg{width:39%;right:-6%}
  #studioBar h1{font-size:21px}
  #studioBar button{font-size:14px}
  #studioBar{padding:0}
@@ -48,33 +106,14 @@
  #game .broadcast{min-height:30px;padding-block:3px}
 }
 @media(max-width:680px){
- #hub .intro{padding-block:16px}
- #hub #welcome{font-size:clamp(29px,8vw,39px)}
- #hub #resume{margin-top:12px}
- #hub .shortcuts{margin-top:12px}
- #hub .shortcuts button{padding-block:9px}
- .spotlights{margin-top:12px}
- .spotlights button{padding:12px;align-items:start;border-radius:12px;min-height:142px}
- .spotlights .call{width:100%;gap:4px}
- .spotlights .call b{font-size:clamp(20px,5.7vw,30px)}
- .spotlights .call small{display:none}
- .spotlights .call span{font-size:14px;line-height:1.22}
- .spotlights svg{width:114px;right:-2px;bottom:-10px}
- .extras button{font-size:14px;min-height:46px;gap:6px}
  #studio{width:100%}
  #studioBar h1{font-size:19px}
 }
 @media(max-width:370px){
- .spotlights button{padding:9px;min-height:145px}
- .spotlights svg{width:99px}
- .extras button{gap:4px;font-size:13px}
  #matchState{font-size:12px;gap:5px}
  #studioBar button svg{display:none}
 }
 
-#trainingProgress .tp-matches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.tp-matches button{display:grid;gap:4px;text-align:left;justify-content:start;background:#1f304c;border:1px solid #395071;border-radius:9px;padding:10px;font-size:14px;font-weight:bold}
-.tp-matches b{font-size:12px;color:#accee7;font-weight:500}
 #footageBack{margin:0 auto;min-height:38px;color:#9de8d7;font-size:14px;gap:8px;font-weight:bold}
 .studyPage{max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr 1.65fr;gap:22px;align-items:start}
 .studyPage h2{font-size:clamp(28px,3vw,36px);margin:7px 0}
@@ -97,7 +136,6 @@
 .watchCard details p,.studyJournal p{margin-top:8px}
 .studyJournal label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
 .studyJournal textarea{display:block;width:100%;font:inherit;background:#0e182d;border:1px solid #526d96;color:white;border-radius:8px;padding:10px;resize:vertical;margin:6px 0}
-.studyJournal button{margin-top:14px;width:100%}
 @media(max-width:800px){
  .studyPage{grid-template-columns:1fr;gap:12px;padding:0 10px}
  .studyCases,.studyList .eyebrow,.studyList h2{display:none}
@@ -138,3 +176,14 @@
  .buildHint{margin:9px 0}
  .buildNumbers:not(:empty){margin-top:9px}
 }
+.drillStatus{font-weight:700;text-align:center;padding:10px 8px;color:#9ef5de}
+.checkDrill{width:100%;margin-bottom:14px}
+.drills .buildTurn h2{margin-top:12px}
+.drills canvas{touch-action:manipulation}
+.buildTools .primary{flex-basis:100%}
+.watchCard .studyContinue{width:100%;margin-top:16px}
+.watchCard .alt{gap:8px}
+.nextActivity{text-align:center;font-size:14px;color:#cbdbef;margin:8px 0}
+body:not(.inGame) #total.empty{display:none}
+.inGame #total.empty{color:#a4b7d6}
+@media(max-width:370px){.hubHead{gap:8px}.hubHead button{max-width:46%}.hubHead i{display:none}.inGame #total{padding-inline:3px}}

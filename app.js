@@ -70,6 +70,8 @@ function updateCaption() {
 }
 
 function persist() {
+  if(showingLesson&&!previewing)Journey.finish('academy',puzzle.id);
+  else Journey.track('academy',{index:puzzle.id,title:puzzle.title});
   try {
     localStorage.setItem(storeKey, JSON.stringify({
       active: puzzle.id, solved: [...solved], selected, wrong, showingLesson: showingLesson && !previewing,

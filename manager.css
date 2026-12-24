@@ -90,3 +90,21 @@
   .mg #mgPitch{aspect-ratio:1.64}
   .mg #mgPanel{padding:11px}
 }
+.mg .mg-campaign{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;padding:11px;border-radius:10px;background:#101b30;color:#f7faff}
+.mg .mg-campaign small{display:block;font-size:13px;color:#bed0e9;margin-top:2px}
+.mg .mg-campaign div+div{display:flex;gap:5px}
+.mg .mg-mark{display:grid;place-items:center;width:27px;height:29px;background:#253650;color:#c7d3ea;border:1px solid #3f5476;border-radius:7px;font:var(--mono);font-size:13px;font-weight:700}
+.mg .mg-W{color:#a2fdd8;background:#13433a;border-color:#368876}
+.mg .mg-D{color:#ffdf77;background:#423823;border-color:#8c7132}
+.mg .mg-L{color:#ffaca3;background:#47242d;border-color:#8a4548}
+.mg .mg-campaign+#mgContinue{margin-top:0}
+.mg .mg-controls button,.mg #mgChoose,.mg .mg-line button,.mg #mgBench,.mg .mg-sublist button,.mg #mgMatches{min-height:44px}
+@media(max-width:360px){
+  .mg .mg-mark{width:22px;height:25px;font-size:12px}
+  .mg .mg-campaign{padding:8px;font-size:14px}
+  .mg .mg-campaign small{font-size:12px}
+  .mg .mg-kicker{letter-spacing:.2px}
+  .mg #mgCards button{gap:6px;padding:9px}
+}
+.mg .mg-campaign b{display:flex;align-items:center;gap:4px}
+.mg .mg-campaign b svg{width:16px;color:var(--gold)}

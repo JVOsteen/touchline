@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101627">
   <meta name="description" content="Read anonymous 11v11 sequences, manage a match, build passing moves and study six coaches through 224 tactical scenarios.">
-  <title>Touchline | Film Room</title>
+  <title>Touchline | Soccer tactics</title>
   <link rel="icon" href="touchline.svg" type="image/svg+xml">
   <link rel="icon" sizes="192x192" href="touchline-192.png" type="image/png">
   <meta property="og:title" content="Touchline | Read the game like a coach">
@@ -45,6 +45,8 @@
   <script defer src="manager.js"></script>
   <script defer src="study.js"></script>
   <script defer src="build.js"></script>
+  <script defer src="drills.js"></script>
+  <script defer src="journey.js"></script>
   <script defer src="studio.js"></script>
   <script defer src="film.js"></script>
 </head>
@@ -54,12 +56,11 @@
     <a class="wordmark" href="./" aria-label="Touchline home"><img width="40" height="40" id="logo" src="touchline.svg" alt=""><b>TOUCH<span>LINE</span></b></a>
     <nav aria-label="Game">
       <button id="homeNav" aria-current="page"><i data-icon="home"></i>Home</button>
-      <button id="scenes"><i data-icon="film"></i>Film Room</button>
-      <a href="academy.html"><i data-icon="cap"></i>Academy</a>
       <button id="progressNav"><i data-icon="graph"></i>Progress</button>
+      <button id="moreNav" aria-haspopup="dialog"><i data-icon="layers"></i>More</button>
     </nav>
     <div class="options">
-      <button id="total" aria-label="My progress"><i data-icon="bolt"></i><span id="count"></span></button>
+      <button id="total" aria-label="My progress"><i data-icon="streak"></i><span id="count"></span></button>
       <button id="audio" aria-label="Sound" title="Sound"></button>
       <button id="help" aria-label="How to play" title="How to play"><i data-icon="help"></i></button>
     </div>
@@ -101,36 +102,58 @@
       <div class="eyebrow" id="resumeLabel">Film Room · Guided lesson</div>
       <h1 id="welcome">Read the <em>game</em></h1>
       <p id="subtitle">Predict the next move. See how a single run can change the game.</p>
-      <button id="resume" class="primary"><i data-icon="play"></i><span>Start first lesson</span></button>
+      <button id="resume" class="primary"><i data-icon="play"></i><span>Continue playing</span></button>
     </div>
   </section>
-  <section class="spotlights" aria-label="Match modes">
+  <button id="daily"><i data-icon="sun"></i><span><b>Daily challenge</b><small id="today"></small></span><i data-icon="play"></i></button>
+  <div class="hubHead"><h2>Choose how to play</h2><button id="profileLink"><i data-icon="star"></i><span id="rank"></span></button></div>
+  <section class="spotlights" aria-label="Game modes">
+    <button id="scenes" data-mode="film" aria-haspopup="dialog">
+      <svg viewBox="0 0 180 113" aria-hidden="true">
+        <g transform="rotate(-9 90 64)" stroke-linejoin="round">
+          <rect x="29" y="34" width="115" height="75" rx="6" fill="#493d31" stroke="#ffe197" stroke-width="2"/>
+          <path d="M29 34v16h115V34Z" fill="#ffe197"/>
+          <path d="M43 34l10 16m14-16 10 16m14-16 10 16m14-16 10 16" stroke="#65523c" stroke-width="9"/>
+          <g transform="rotate(-12 29 33)"><rect x="29" y="17" width="115" height="15" rx="2" fill="#ffdb71"/><path d="M43 32l10-15m14 15 10-15m14 15 10-15m14 15 10-15" stroke="#65523c" stroke-width="9"/></g>
+          <path d="M77 63l27 16-27 16Z" fill="#ffe07e" stroke="#ffe07e" stroke-width="3"/>
+        </g>
+      </svg>
+      <span class="call"><b>Film Room</b><span>Learn a tactic. Try it on the pitch.</span></span>
+    </button>
     <button data-mode="analysis">
       <svg viewBox="0 0 180 113" aria-hidden="true"><g fill="none" stroke="#8bf6ec" stroke-width="2"><path d="M14 18h140v81H14zM84 18v81M14 36h22v45H14m140 0h-22V36h22" opacity=".5"/><circle cx="84" cy="58" r="14" opacity=".5"/><path d="M63 36L104 52L70 80Z" stroke-dasharray="4 3"/><circle cx="81" cy="55" r="40" stroke-width="4"/><path d="M110 83l30 30" stroke-width="10"/></g><g fill="#ffe068" stroke="#163a4a" stroke-width="2"><circle cx="63" cy="36" r="7"/><circle cx="104" cy="52" r="7"/><circle cx="70" cy="80" r="7"/></g><g fill="#ff837d"><circle cx="76" cy="53" r="5"/><circle cx="95" cy="72" r="5"/><circle cx="120" cy="32" r="5"/></g></svg>
-      <span class="call"><small>Read the match</small><b>Match Analysis</b><span>Spot the pattern on your own.</span></span>
+      <span class="call"><b>Match Analysis</b><span>Spot patterns without hints.</span></span>
     </button>
     <button data-mode="manager">
       <svg viewBox="0 0 180 113" aria-hidden="true"><g transform="rotate(-12 90 60)" stroke-linejoin="round"><rect x="34" y="10" width="108" height="125" rx="8" fill="#21335d" stroke="#aebce9" stroke-width="3"/><path d="M43 90V24h90v66zM73 24v20h30V24M44 90h89" fill="#204659" stroke="#8bbfd1" stroke-width="1.6"/><rect x="68" y="3" width="40" height="16" rx="4" fill="#ffe393"/><g fill="none" stroke-width="2.5" stroke="#7bf7dd"><path d="M55 82Q57 52 89 60L109 36M98 37l12-2 1 12"/><path d="M84 83l36-19" stroke-dasharray="4 4"/></g><g fill="#ffdc48" stroke="#11274e" stroke-width="2"><circle cx="55" cy="82" r="7"/><circle cx="89" cy="60" r="7"/><circle cx="121" cy="64" r="7"/></g><path d="M61 35l11 11m0-11L61 46m36 26 10 10m0-10-10 10" stroke-width="4" stroke="#ff9187" stroke-linecap="round"/></g></svg>
-      <span class="call"><small>Take charge</small><b>Manager</b><span>Make changes. Play out the result.</span></span>
+      <span class="call"><b>Manager</b><span>Call the shots across four matches.</span></span>
     </button>
   </section>
-  <div class="extras">
-    <button data-mode="build"><i data-icon="tactic"></i>Build an attack</button>
-    <button data-mode="study"><i data-icon="film"></i>Match footage</button>
-  </div>
-  <div class="shortcuts">
-    <button id="daily"><i data-icon="sun"></i><span><b>Daily challenge</b><small id="today"></small></span><i data-icon="chevron"></i></button>
-    <button id="quick"><i data-icon="shuffle"></i><span><b>Quick play</b><small>One random scenario</small></span><i data-icon="chevron"></i></button>
-    <button id="practice"><i data-icon="shoot"></i><span><b>Personal practice</b><small id="practiceText"></small></span><i data-icon="chevron"></i></button>
-  </div>
-  <div class="hubHead"><h2>Training ground</h2><button id="profileLink"><i data-icon="star"></i><span id="rank"></span><i data-icon="chevron"></i></button></div>
-  <div id="paths" aria-label="Training paths">
-    <button data-path="foundations"><i data-icon="pitch"></i><span><b>Learn tactics</b><small>Four Foundations chapters</small></span><strong></strong><i data-icon="chevron"></i></button>
-    <button id="managers"><i data-icon="coach"></i><span><b>Study a coach</b><small>Six tactical approaches</small></span><strong></strong><i data-icon="chevron"></i></button>
-    <a href="academy.html"><i data-icon="cap"></i><span><b>Academy</b><small>110 short soccer puzzles</small></span><i data-icon="chevron"></i></a>
-  </div>
-  <div class="links"><button id="dictionary"><i data-icon="book"></i>Glossary</button><button id="notebook"><i data-icon="notes"></i>Match notes</button><button id="walk"><i data-icon="help"></i>Tutorial</button></div>
 </main>
+<dialog id="moreMenu" aria-labelledby="moreTitle">
+  <div class="bar"><h2 id="moreTitle">More</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="menuRows">
+    <button id="dictionary"><i data-icon="book"></i>Glossary</button>
+    <button id="notebook"><i data-icon="notes"></i>Match notes</button>
+    <button id="walk"><i data-icon="help"></i>Replay the tutorial</button>
+  </div>
+</dialog>
+<dialog id="room" aria-labelledby="roomTitle">
+  <div class="bar"><h2 id="roomTitle">Film Room</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="roomSetting"><label for="guidance">Lesson hints</label><select id="guidance"><option value="on">Guided</option><option value="off">No hints</option></select></div>
+  <div id="paths" class="menuRows">
+    <button data-path="foundations"><i data-icon="pitch"></i><span><b>Foundations</b><small>Learn the tactical basics</small></span><strong></strong></button>
+    <button id="managers"><i data-icon="coach"></i><span><b>Study a coach</b><small>Six coaching styles</small></span><strong></strong></button>
+    <button id="allClips"><i data-icon="film"></i><span><b>Browse lessons</b><small>Search all 224 situations</small></span></button>
+  </div>
+  <div class="roomExtras menuRows">
+    <button data-mode="build"><i data-icon="tactic"></i>Build an attack</button>
+    <button data-mode="drill"><i data-icon="shoot"></i>Pitch drills</button>
+    <button data-mode="study"><i data-icon="film"></i>Match footage</button>
+    <a href="academy.html"><i data-icon="cap"></i>Academy puzzles</a>
+  </div>
+  <p id="difficultyTip"></p>
+</dialog>
 <button id="footageBack" hidden><i data-icon="film"></i>Return to match footage</button>
 <div id="studioBar" hidden><button id="studioBack"><i data-icon="back"></i>Home</button><h1 id="studioName" tabindex="-1"></h1><button id="studioMenu" aria-haspopup="dialog">Modes<i data-icon="layers"></i></button></div>
 <main id="studio" hidden></main>
@@ -206,7 +229,7 @@
   </aside>
 </main>
 <dialog id="menu" aria-labelledby="menuTitle">
-  <div class="bar"><h2 id="menuTitle">Film library</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="bar"><h2 id="menuTitle">Film Room lessons</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
   <p id="summary"></p>
   <div class="filters">
     <input type="search" id="query" placeholder="Search tactics or teams" aria-label="Search tactics or teams">
@@ -230,6 +253,7 @@
 </dialog>
 <dialog id="instructions" aria-labelledby="helpTitle">
   <div class="bar"><h2 id="helpTitle">How to play</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Continue playing resumes your last activity or suggests the next one. Use Film Room to choose a lesson, practice on the pitch or find a UEFA clip.</p>
   <button class="primary" id="tryGuide">Play the guided lesson</button>
   <h3>1. Watch one player</h3>
   <p>Yellow attacks right. Red attacks left. Look for the white ring around the player with the ball. Watch how the other players make space.</p>
@@ -249,8 +273,14 @@
   <p id="finishStats"></p>
   <div class="lessonPoint"><div class="eyebrow">Tactic studied</div><h3 id="takeaway"></h3><p id="lessonSummary"></p></div>
   <div class="lessonPoint"><div class="eyebrow">Watch for it in a match</div><p id="matchCue"></p></div>
-  <button class="primary" id="next"></button>
-  <div class="links"><button id="again">Play again</button><button id="seePlans">Compare plays</button><button id="finishHome">Home</button></div>
+  <button id="matchLink" hidden></button>
+  <div class="upNext" id="nextLabel"></div><button class="primary" id="next"></button>
+  <div class="links finishOptions">
+    <details id="lessonOptions"><summary>Lesson options</summary>
+      <button id="stayCourse" hidden></button><button id="again">Play again</button><button id="seePlans">Compare plays</button>
+    </details>
+    <button id="finishHome">Home</button>
+  </div>
 </dialog>
 <dialog id="pathsMenu" aria-labelledby="pathsTitle">
   <div class="bar"><h2 id="pathsTitle">Study a coach</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
