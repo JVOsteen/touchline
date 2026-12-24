@@ -112,9 +112,24 @@ window.BuildMode=(()=>{
       }
       raf=requestAnimationFrame(frame);
     }
-    function reset(i){
+    const storage='touchline-passing-v1';
+    function remember(){
+      try{
+        if(ended&&seq.length===4&&reached(n,seq))localStorage.removeItem(storage);
+        else localStorage.setItem(storage,JSON.stringify({index:n,passes:seq.slice(1).filter(f=>f.ball[0]==='H').map(f=>f.ball).slice(0,2)}));
+      }catch{}
+      if(!ended||seq.at(-1).ball[0]==='A'||!reached(n,seq))api.track({index:n,phase:Math.min(3,seq.length-Number(ended))});
+    }
+    function reset(i,resume=[]){
       cancelAnimationFrame(raf);n=i;menu.value=String(i);tip=null;reported=false;
-      seq=[start(n)];steps=[];animating=false;render();draw();
+      seq=[start(n)];steps=[];animating=false;
+      for(const id of resume.slice(0,2)){
+        if(!ids.includes(id)||id===seq.at(-1).ball)break;
+        const step=assess(seq.at(-1),id);
+        if(step.frame.ball!==id)break;
+        steps.push(step);seq.push(step.frame);
+      }
+      render();draw();
     }
     function choose(id){
       if(ended||!ids.includes(id)||id===seq.at(-1).ball)return;
@@ -126,6 +141,7 @@ window.BuildMode=(()=>{
     function render(){
       const current=seq.at(-1),lost=current.ball[0]==='A',success=!lost&&seq.length===4&&reached(n,seq);
       ended=lost||seq.length===4;
+      remember();
       const title=lost?(current.ball==='A1'?'Offside':'Intercepted'):success?'Attack complete':ended?'Outside the target':'Pass '+seq.length+' of 3';
       const points=success?Math.max(1,6-steps.reduce((s,t)=>s+t.cost,0)):0;
       $('.buildScore b').textContent=cases[n][1]+'   Yellow '+cases[n][2]+' Red';
@@ -145,7 +161,12 @@ window.BuildMode=(()=>{
           reported=true;
         }
         TouchUI.chime(success?'complete':'miss');
-        tools.append(button(success?'Next attack':'Try again',()=>reset(success?(n+1)%cases.length:n),'primary'),
+        const advance=button('Try again',()=>reset(n),'primary');
+        if(success){
+          hint.textContent+=' Up next · '+Journey.current().label;
+          api.next(advance);
+        }
+        tools.append(advance,
           button('Replay',()=>{cancelAnimationFrame(raf);animate(0)}));
       }else{
         for(const id of ids){
@@ -162,7 +183,11 @@ window.BuildMode=(()=>{
     }
     canvas.onclick=e=>{const id=camera.nearest(camera.point(e));if(id?.startsWith('H'))choose(id)};
     menu.onchange=()=>reset(+menu.value);
-    reset(Math.max(0,cases.findIndex((_,i)=>!api.previous(code(i))?.best)));
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(storage))}catch{}
+    const preferred=Number(api.segment??saved?.index);
+    const initial=cases[preferred]?preferred:Math.max(0,cases.findIndex((_,i)=>!api.previous(code(i))?.best));
+    reset(initial,saved?.index===initial&&Array.isArray(saved.passes)?saved.passes:[]);
     const observer=new ResizeObserver(()=>{if(!animating)draw()});observer.observe(canvas);
     return ()=>{observer.disconnect();camera.dispose();cancelAnimationFrame(raf)};
   }

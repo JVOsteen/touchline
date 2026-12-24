@@ -201,6 +201,201 @@ window.AnalysisMode = (() => {
         predict(14,'Where can yellow play forward into the space that defender left?',[53,22],'H9 A3 A4','Yellow #9 starts onside, then moves beyond halfway into the open channel. A forward outlet lets yellow escape the next wave of pressure.',[44,41],'Playing into #10 is a viable outlet too. He can hold the ball up or release #9 as the center back approaches.')
       ],
       live:'When a team protects a lead, count how many forwards stay high. Do they help clear pressure and keep defenders away from the attack?'
+    },
+    {
+      title:'A fullback comes inside',start:'12:23',score:[0,0],home:yellows,away:reds,
+      beats:[
+        'H1 H2:24,6 H6:31,34 A9:36,43 A10:34,24',
+        'H3 A10:26,22','H2 H2:28,7 A11:40,13 H7:54,6',
+        'H3 H3:17,19 A11:36,10','H1 H2:26,13 H5:24,57 H6:33,42',
+        'H4 H4:18,45 A9:29,44 H2:30,22',
+        'H5 H5:26,57 A7:40,52 A6:46,41',
+        'H6 H6:32,41 H3:20,16 H4:18,36 H5:24,54 H2:32,25',
+        'H4 H4:21,34 A9:32,38 A10:30,26',
+        'H3 H3:21,14 H4:21,34 H5:22,54 H2:36,26 H6:37,42 A11:47,15 A10:30,22',
+        'H7 H7:50,5 A11:45,10 A2:61,10 H10:54,22',
+        'H3 H3:27,12 A11:38,8 A10:33,18 H2:41,27 H6:41,41',
+        'H4 H4:28,34 A9:35,39 A10:33,22 A8:52,24',
+        'H2 H2:43,27 H10:55,21 A8:48,27 A11:43,11 A2:63,9',
+        'H2 H2:44,26 A8:49,26 A10:37,22 H7:58,6 H10:56,19 H9:64,31',
+        'H10 H10:60,19 A8:53,24 A3:67,26',
+        'H7 H7:64,6 A2:66,12','H10 H10:68,20 A3:72,24'
+      ],
+      tasks:[
+        group(9,'Yellow began with four defenders. Which shirts now form the deepest outfield line?','H3 H4 H5',[3,2,5],'The center backs fan out and #5 narrows. These three can move the ball around the two red forwards. Check where the missing defender went.'),
+        shirt(12,'Who left the touchline to share the center with yellow #6?','H2','Fullback #2 has moved inside, creating a second passing target behind the press. Winger #7 keeps the sideline occupied so the red winger cannot just follow.'),
+        predict(14,'Red #8 steps out. Where can yellow pass just beyond that midfielder and inside the fullback?',[60,19],'H10 A8 A2','Yellow #10 receives in the inside channel. The fullback coming in forced a midfielder forward, and the winger outside holds the defender wide.',[58,6],'Going wide keeps possession, but the winger still has the fullback to beat.')
+      ],
+      live:'Compare the fullback’s location at a restart and three passes later. Does the winger stay wide as the fullback forms a midfield pair?'
+    },
+    {
+      title:'Reaching the third player',start:'36:14',score:[0,1],
+      home:'8,34 41,6 27,22 27,47 42,60 38,35 59,9 48,48 65,32 51,21 63,58',
+      away:'95,34 72,13 74,27 75,41 72,55 56,42 54,55 55,26 43,42 42,27 54,13',
+      beats:[
+        'H3 A10:37,25','H2 H2:38,7 A11:48,12','H3 H3:29,20',
+        'H4 H4:29,47 A9:39,43','H5 H5:41,61 A7:50,56',
+        'H8 H8:45,49 A6:52,46 H9:60,37 A4:68,41',
+        'H4 H4:32,46','H6 H6:40,34 A9:41,42 A10:42,26',
+        'H3 H3:34,19 H10:50,24 A8:52,29',
+        'H2 H2:46,6 A11:51,11 H7:65,6 A2:71,11',
+        'H3 H3:37,18 H10:55,19 A8:52,24 A10:45,22 H9:67,32',
+        'H6 H6:44,35 H10:60,20 A8:52,28 A10:44,25 H9:65,35',
+        'H6 H6:45,34 H10:61,21 A8:53,28 H9:62,36 A3:72,26 A4:71,39',
+        'H9 H9:59,36 A4:65,37 A8:54,31 H10:61,20',
+        'H10 H10:64,23 A8:58,28 A3:72,26 H7:68,7',
+        'H7 H7:71,6 A2:73,13','H10 H10:73,20'
+      ],
+      tasks:[
+        shirt(12,'Which red is screening the direct pass from yellow #6 to #10?','A8','Draw a line from #6 to #10. Red #8 is on it. Yellow can still reach #10 by changing the angle with another teammate.'),
+        shirt(13,'Which yellow checks toward the ball to provide the new passing angle?','H9','The striker comes short. Red #4 follows, so turning is difficult. But #9 has a clear diagonal past the side of red #8.'),
+        predict(13,'Where should the striker lay the ball off to complete the combination beyond red #8?',[64,23],'H10 H9 A8','This is a third-player combination. Yellow #6 finds #9, whose layoff reaches #10 facing forward. The first passer never needed a direct route.',[45,34],'A return to #6 is safer if #10 is tracked. Here it would let the screen recover.')
+      ],
+      live:'Start with a midfielder blocked by a marker. Can a forward receive first and set the pass back to that midfielder from a new angle?'
+    },
+    {
+      title:'An underlap from deep',start:'56:29',score:[1,1],home:homeHigh,away:awayDeep,
+      beats:[
+        'H5 H5:57,60 H11:74,60','H11 A5:79,55','H8 H8:64,43',
+        'H4 H4:49,44','H3 H3:48,25 H6:56,32',
+        'H2 H2:60,5 H7:74,12 A2:81,15','H10 H10:65,21',
+        'H6 H6:57,30 H2:59,13 H7:72,5 A11:66,12',
+        'H4 H4:51,42','H8 H8:65,47 A6:73,43 A8:71,34',
+        'H6 H6:58,35 H2:60,21 H10:73,27 H9:79,38 A3:83,31',
+        'H3 H3:53,14 A11:63,16 A2:80,13 H7:74,5',
+        'H7 H7:75,5 A2:80,9 A11:68,10 H2:67,19 H10:76,27 A3:82,29',
+        'H7 H7:77,6 A2:82,9 A11:70,9 H2:74,19 A8:72,31 A3:83,28',
+        'H7 H7:78,7 A2:83,9 H2:81,18 H10:78,28 A3:84,30',
+        'H2 H2:88,17 A2:85,11 A3:87,26',
+        'H2 H2:92,21 A3:89,27 H9:86,36 H10:83,30','H10 H10:85,31'
+      ],
+      tasks:[
+        shirt(12,'Who holds the top touchline and draws the red fullback away from the center back?','H7','Yellow #7 waits outside. When red #2 goes out, the distance to red #3 grows. Yellow #10 is already occupying that center back.'),
+        shirt(13,'Which yellow starts a run up the inside of the winger?','H2','Fullback #2 starts deeper than the winger and accelerates through the inside channel. This is an underlap. Red #11 has gone toward the ball and lost the runner.'),
+        predict(14,'Where can the winger release the run behind the two defenders?',[88,17],'H2 A2 A3','The pass travels between fullback and center back. #2 starts onside and crosses the defensive line after the ball is released.',[78,28],'Finding #10 keeps possession but gives red #3 a chance to challenge.')
+      ],
+      live:'On a wide reception, look behind the winger. Does a defender run outside for a cross, or inside toward the gap in the back line?'
+    },
+    {
+      title:'Arriving at the far post',start:'68:08',score:[2,2],
+      home:'4,34 18,14 15,28 15,40 18,54 28,41 33,13 28,27 43,30 42,43 31,56',
+      away:'87,34 40,6 57,24 57,44 39,60 48,35 24,60 35,24 22,35 35,42 28,9',
+      beats:[
+        'A4 H10:45,44','A5 A5:39,62 H11:32,57','A7 A7:24,61 H5:18,56',
+        'A10 A10:34,47 H6:28,43','A6 A6:43,33','A3 A3:49,22',
+        'A8 A8:35,21 A2:27,5 A11:25,17 H7:30,14',
+        'A2 A2:21,6 H2:17,12 H3:16,24 H4:16,35 H5:18,47 A7:23,58',
+        'A11 A11:25,20 H8:24,27','A8 A8:34,17 H7:29,11',
+        'A3 A3:45,22 A2:24,5','A8 A8:30,17 H2:18,12 H5:17,45 A7:21,57',
+        'A2 A2:17,6 H2:15,12 H3:13,24 H4:14,34 H5:16,42 A9:18,30 A7:19,55',
+        'A2 A2:13,8 H2:12,14 H3:10,23 H4:12,32 H5:13,38 A9:14,27 A7:16,49',
+        'A2 A2:10,10 H3:8,23 H4:9,30 H5:12,36 A7:12,46 A9:10,25 A10:20,34',
+        'A7 A7:7,40 H5:8,34 H4:7,29 A9:7,24',
+        'H1 H1:3,36 H5:6,35','H6 H6:18,39'
+      ],
+      tasks:[
+        shirt(12,'With red crossing from the top flank, which yellow fullback has to track the far winger?','H5','Yellow #5 narrows with the back line. The central cover is useful, but red #7 is still outside and can run behind the fullback.'),
+        fix(13,'Move yellow #5 to stay between red #7 and the far post while the center backs cover #9.','H5',null,[10,43],'The far fullback can drop a few steps and open out toward the runner. Cover the goal side of #7 without stepping all the way out to the wing.'),
+        predict(14,'In the original attack, where can red deliver over the two center backs?',[7,40],'A7 H5 A9','Red #9 attacks the near post. The far winger moves in behind #5 to meet the cross just beyond the far post. Track the winger before the ball is kicked.',[20,34],'Cutting back to #10 would avoid the crowd, though it asks for a finish from farther out.')
+      ],
+      live:'Watch the opposite winger as a fullback prepares to cross. When does the far defender last turn to check the runner?'
+    },
+    {
+      title:'Drop when pressure disappears',start:'77:42',score:[1,0],
+      home:'15,34 44,11 43,27 43,40 44,55 53,28 55,12 54,42 67,27 67,42 55,56',
+      away:'95,34 67,7 80,23 79,45 68,61 71,34 49,57 61,22 47,33 62,46 51,9',
+      beats:[
+        'A3 H9:73,25 H10:69,39 H2:44,11 A11:49,9',
+        'A2 A2:68,6 H7:62,11 H9:71,21','A3 A3:81,20 H9:75,22',
+        'A1 H9:82,30 H10:76,43','A4 A4:83,48 H10:78,44',
+        'A5 A5:69,62 H11:64,55 H5:50,52 A7:53,61',
+        'A4 H10:76,49','A6 A6:71,34 H9:76,28 H8:62,39',
+        'A4 A4:82,46 H9:71,30 H10:74,45',
+        'A3 A3:79,21 H9:69,28 H7:57,13 H2:48,12 H3:47,27 H4:47,41 H5:48,55 A11:54,9',
+        'A8 A8:62,22 H6:57,25 H9:68,28',
+        'A3 A3:76,18 H9:63,24 H7:56,13 A11:52,12',
+        'A3 A3:71,20 H9:58,27 H2:44,10 H3:44,25 H4:45,39 H5:45,53 A11:48,15',
+        'A3 A3:68,21 H2:43,9 H3:37,27 H4:37,40 H5:38,53 A11:45,16 A9:43,32',
+        'A11 A11:31,17 H2:34,11 H3:29,26 H4:31,38 A9:34,32',
+        'A11 A11:22,15 H3:21,24 H1:10,33','A9 A9:24,31 H4:21,37'
+      ],
+      tasks:[
+        group(9,'Which yellows are holding the high defensive line while red circulate?','H2 H3 H4 H5',[4,4,2],'The back four are close to halfway. This keeps the team compact while pressure on red forces short passes. The space behind is a risk if that pressure disappears.'),
+        fix(13,'Red #3 now has time to pass long. Move yellow #2 to drop with the others and protect the gap beside #3.','H2',null,[36,16],'The three teammates have started dropping. Yellow #2 needs to turn and come inside with them. Staying high alone cannot catch a runner offside.'),
+        predict(13,'Back in the original play, where can red send the winger behind the fullback?',[31,17],'A11 H2 H3','Red #11 starts onside, then accelerates inside the fullback. The passer has enough time to lift a ball beyond the line.',[43,32],'Finding the striker in front of the line is also possible. The wide runner has more open grass ahead.')
+      ],
+      live:'When a forward stops pressing a center back, look immediately at the opposite defensive line. Do all four defenders turn together?'
+    },
+    {
+      title:'Winning the second ball',start:'49:25',score:[0,0],
+      home:'7,34 22,8 16,22 16,46 22,60 29,34 47,8 37,45 58,37 40,25 51,60',
+      away:'92,34 59,13 62,26 62,40 59,54 45,42 32,57 46,27 27,41 28,25 32,12',
+      beats:[
+        'H4 A9:24,44','H5 H5:21,62 A7:27,57','H4 H4:14,49 A9:22,46',
+        'H1 H1:6,34 A10:26,27','H3 H3:16,20 A10:24,24',
+        'H2 H2:24,5 A11:30,10','H3 H3:12,19 A10:19,21',
+        'H1 H1:7,32 A9:21,40 H9:57,36 A4:60,40',
+        'H4 H4:17,49 A9:22,45','H1 H1:8,34 H6:32,34 H8:39,44 H10:40,27 A6:47,36 A8:49,23',
+        'H1 H1:11,34 A9:21,38 A10:24,21 H9:56,35 A4:60,38 H8:44,45 H10:46,24',
+        'A4 A4:58,36 H9:55,34 H8:46,45 H10:50,24 A6:50,34 A8:51,18',
+        'H8 H8:49,42 H10:49,27 H9:56,34 A4:59,37 A6:51,35 A7:38,54',
+        'H8 H8:51,45 A5:60,48 A6:52,38 H11:57,62 H9:56,36',
+        'H11 H11:66,60 A5:63,54 A4:63,40 H9:61,36',
+        'H11 H11:74,57 A5:70,53 A4:68,39 H9:67,35','H9 H9:74,37'
+      ],
+      tasks:[
+        shirt(11,'The keeper kicks long. Which red defender reaches the ball first?','A4','Red #4 wins the aerial duel, but pressure from yellow #9 sends the clearance back into midfield. Who has moved up in anticipation?'),
+        zone(11,'Where are three yellows surrounding one red midfielder near the aerial duel?',[50,34],'H8 H9 H10 A6','Yellow #8 and #10 move within range of the knockdown on either side of #9. Red #6 has no second midfielder nearby. Yellow #8 collects the loose ball.'),
+        predict(13,'Red #5 has squeezed inside for the duel. Where can yellow send the first wide runner?',[66,60],'H11 A5 H8','Yellow #11 stays out of the contest and starts level with the back line. A pass outside #5 turns a lost header into a chance to attack an exposed flank.',[56,36],'Bouncing the ball off #9 is possible, but red #4 is still close after the duel.')
+      ],
+      live:'At the next long kick, watch the two midfielders closest to the target. Do they move toward the landing area before the header?'
+    },
+    {
+      title:'Defending the cutback',start:'82:14',score:[1,1],
+      home:'4,34 17,12 15,26 15,42 17,56 29,41 31,13 29,27 46,34 35,34 31,55',
+      away:'89,34 40,6 56,22 56,45 42,62 46,34 24,59 35,23 21,36 36,44 25,9',
+      beats:[
+        'A3 H9:46,29','A2 A2:38,6 H7:30,12','A11 A11:23,7 H2:18,12',
+        'A8 A8:34,21 H8:28,25','A6 A6:44,34 H10:36,32',
+        'A4 A4:51,45 H9:43,39','A5 A5:40,62 H11:31,56 A7:23,55',
+        'A10 A10:35,45 H6:27,42','A6 A6:41,36','A4 A4:44,46 A5:32,62',
+        'A7 A7:23,51 A5:24,62 H5:17,53 H11:30,57 H6:22,43',
+        'A5 A5:16,60 H5:14,52 H4:12,40 H3:13,30 A9:15,38 A10:31,44',
+        'A5 A5:9,55 H5:10,49 H4:9,40 H3:10,31 H6:15,42 A9:12,38 A10:23,39 H8:22,27',
+        'A5 A5:5,49 H5:8,45 H4:6,39 H3:7,30 A9:8,35 H6:7,42 A10:18,36 H8:20,26',
+        'A10 A10:15,34 H6:10,37 H4:8,37 H8:18,29',
+        'H3 H3:9,32 H1:4,35','H8 H8:17,26'
+      ],
+      tasks:[
+        shirt(12,'Which red midfielder is arriving late behind the striker as the defenders retreat?','A10','Red #10 waits outside until #5 reaches the byline. The center backs are running toward their own goal with #9. Look behind that first group.'),
+        fix(13,'Move yellow #6 out of the crowd to cut the pass back from #5 to #10.','H6',null,[14,39],'A position a few steps farther from goal puts #6 between the passer and the arriving midfielder. The back line can defend the near post.'),
+        predict(13,'In the original play, where can #5 roll the ball back for a first-time shot?',[15,34],'A10 H6 A5','The ball travels away from goal to meet the late run. Yellow #6 followed the center backs too far and has to turn to block the shot.',[8,35],'A low cross to #9 is on, but the striker has a defender on either side.')
+      ],
+      live:'As a winger hits the byline, count how many defenders are level with the striker. Who is left to cover a pass back toward the penalty spot?'
+    },
+    {
+      title:'The spare center back carries',start:'64:18',score:[2,1],
+      home:'8,34 34,13 33,28 33,41 34,55 48,40 49,11 48,26 62,28 62,40 49,56',
+      away:'95,34 52,5 79,17 81,34 79,51 66,27 48,61 66,41 40,35 51,24 52,46',
+      beats:[
+        'A4 H9:68,27 H10:68,41','A3 A3:77,16 H9:71,22','A2 A2:54,6 H7:50,12',
+        'A3 H9:69,19','A4 A4:80,33 H9:68,29 H10:69,39',
+        'A5 A5:77,52 H10:71,47','A8 A8:66,39 H6:56,43','A4 A4:78,34 H9:69,29',
+        'A3 A3:73,17 H9:67,21 H10:69,36 H7:52,10 A2:46,5',
+        'A4 A4:75,33 H9:67,26 H10:67,37 A5:74,54',
+        'A4 A3:74,14 A4:75,34 A5:74,54 H9:68,24 H10:69,35 H11:48,54',
+        'A5 A5:68,53 H10:66,39 A7:42,62 H11:49,55 H5:35,53',
+        'A5 A5:60,53 H10:64,42 H11:52,55 H6:49,42 A11:46,48',
+        'A5 A5:55,51 H11:51,54 H5:35,53 H6:46,39 A7:40,62 A11:43,47',
+        'A7 A7:35,62 H5:32,56 H11:45,55 A11:38,45',
+        'A11 A11:32,45 H4:27,42 A9:31,31','A9 A9:28,33'
+      ],
+      tasks:[
+        group(10,'Which red outfield players form the first line in possession against two yellow forwards?','A3 A4 A5',[3,2,5],'Red have three center backs against two forwards. Passing across the three forces a choice. One forward can chase wide or protect the center.'),
+        shirt(12,'Which red defender carries past both yellow forwards without a pass?','A5','Red #5 advances until the wide midfielder has to leave the wing. Carrying the ball commits the next opponent before red release it.'),
+        predict(13,'The yellow winger has stepped inside. Where can red now release a teammate down the line?',[35,62],'A7 H11 A5','Red #7 receives outside the yellow fullback. With the winger bypassed, the defender must move wide and leave the inside run for a teammate.',[43,47],'Red #11 can also receive inside, but a pass out to #7 pulls the fullback farther from the center back.')
+      ],
+      live:'Count the first line of buildup against the press. When the extra defender receives, do they pass immediately or carry until the next line breaks?'
     }
   ];
 
@@ -298,15 +493,67 @@ window.AnalysisMode = (() => {
     const question=()=>phase==='question';
     const onMoment=()=>Math.abs(pos-reading.at)<.02&&!playing;
     const jump=()=>window.scrollTo({top:0,behavior:'instant'});
+    // Store only the choices. Recompute grades and feedback from the local
+    // match on restore, without submitting anything to the progress log.
+    const storage='touchline-analysis-v1';
+    let saved={};
+    try{
+      const data=JSON.parse(localStorage.getItem(storage));
+      if(data&&typeof data==='object'&&!Array.isArray(data))saved=data;
+    }catch{}
+    function checkpoint(){
+      if(results.length===game.tasks.length)return;
+      saved[code(index)]={
+        phase,pos,pick:[...pick],point,
+        answers:results.map(item=>({point:item.point,pick:[...item.pick]}))
+      };
+      saved.last=index;
+      persist();
+    }
+    function persist(){
+      try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+    }
+    function track(){
+      api.track?.({index,phase:taskIndex+1});
+      checkpoint();
+    }
+    function restore(data){
+      if(!data||!Number.isFinite(data.pos)||!Array.isArray(data.answers)||data.answers.length>=game.tasks.length)return false;
+      const choice=item=>{
+        const shirts=new Set(Array.isArray(item?.pick)?item.pick.filter(id=>typeof id==='string'&&Object.hasOwn(frames[0].players,id)):[]);
+        const pin=item?.point;
+        return {pick:shirts,point:Array.isArray(pin)&&pin.length===2&&pin.every(Number.isFinite)?pin:null};
+      };
+      const answers=[];
+      for(const item of data.answers){
+        const task=game.tasks[answers.length],answer=choice(item);
+        if(['line','shirt'].includes(task.type)?!answer.pick.size:!answer.point)return false;
+        answers.push(judge(task,answer.pick,answer.point));
+      }
+      results=answers;
+      total=results.reduce((sum,r)=>sum+r.score,0);
+      if(data.phase==='review'&&results.length){
+        taskIndex=results.length-1;
+        reveal(taskIndex);
+        seek(data.pos);
+        track();
+      }else if(data.phase==='question'||results.length)ask(results.length,choice(data),data.pos);
+      else {seek(data.pos);track()}
+      return true;
+    }
+    const pauseWhenHidden=()=>{if(document.hidden)checkpoint()};
+    document.addEventListener('visibilitychange',pauseWhenHidden);
+    window.addEventListener('pagehide',checkpoint);
     function options(){
       chooser.replaceChildren();
       games.forEach((g,n)=>{
         const done=api.previous(code(n));
-        chooser.add(new Option('Match '+pad(n+1)+(done?' ✓':''),n));
+        chooser.add(new Option('Match '+pad(n+1)+(saved[code(n)]?' •':done?' ✓':''),n));
       });
       chooser.value=index;
     }
     function begin(n){
+      if(game)checkpoint();
       index=n;game=games[n];frames=build(game);
       const [mins,secs]=game.start.split(':').map(Number);
       offset=mins*60+secs;
@@ -315,7 +562,10 @@ window.AnalysisMode = (() => {
       ceiling=game.tasks.at(-1).at;
       $('.ma-score strong').textContent=game.score.join(' : ');
       field.classList.remove('ma-active');
-      options();seek(0);jump();
+      options();resetOverlay();
+      field.setAttribute('aria-label','Match analysis pitch');
+      if(!restore(saved[code(n)])){seek(0);track()}
+      jump();
     }
     function watchPanel(){
       const started=playing||pos>0;
@@ -323,9 +573,11 @@ window.AnalysisMode = (() => {
         <div class="ma-label">Watch · ${Math.round(ceiling*STEP)} seconds <span>${index+1} / ${games.length}</span></div>
         <h2>Read the game</h2>
         <p>Yellow attack right. Red attack left. Follow one team away from the ball. What keeps happening?</p>
-        <button class="primary ma-watch">${started?'Skip to the first read':icon('play')+' Watch the match'}</button>
+        <button class="primary ma-watch">${playing?'Skip to the first read':icon('play')+(started&&pos<ceiling?' Resume the match':' Watch the match')}</button>
+        ${started&&!playing?'<button class="ma-clue">Skip to the first read</button>':''}
         <div class="ma-note" id="ma-instructions">${started?'The first question opens when the clock stops. Watch for repeated movements before the final pass.':'Three decisions follow the clip. You can pause, replay or speed up at any time.'}</div>`;
-      $('.ma-watch').onclick=()=>started?ask(0):run(true);
+      $('.ma-watch').onclick=()=>playing?ask(0):toggle();
+      if(started&&!playing)$('.ma-clue').onclick=()=>ask(0);
     }
     function seek(t,advance=false){
       pos=clamp(t,ceiling);run(advance);
@@ -430,9 +682,9 @@ window.AnalysisMode = (() => {
       return `<svg viewBox="0 0 100 68" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width=".55" stroke-dasharray="1.25 1"/></svg>`;
     }
     function resetOverlay(){$('.ma-telestrate').replaceChildren()}
-    function ask(n){
+    function ask(n,choice={},at){
       taskIndex=n;reading=game.tasks[n];phase='question';
-      pick=new Set();cursor=point=dragging=null;keyboardIndex=-1;
+      pick=choice.pick||new Set();point=choice.point||null;cursor=dragging=null;keyboardIndex=-1;
       ceiling=reading.at;
       field.classList.add('ma-active');
       const {type,prompt}=reading;
@@ -448,7 +700,7 @@ window.AnalysisMode = (() => {
       $('.ma-check').onclick=()=>onMoment()?submit():seek(reading.at);
       if(type==='shirt'||type==='line')field.setAttribute('aria-label','Select shirts. Use arrow keys to cycle players and Space to choose.');
       else field.setAttribute('aria-label','Select position. Use arrow keys to adjust.');
-      pickLabel();seek(ceiling);jump();
+      pickLabel();seek(at??ceiling);jump();track();
     }
     function pickLabel(){
       $('.ma-entry').textContent=pick.size?[...pick].map(name).join(' · '):point?(reading.type==='fix'?'Shirt moved. ':'Position marked. ')+'Tap to adjust.':hint[reading.type];
@@ -457,7 +709,7 @@ window.AnalysisMode = (() => {
       if(!id)return;
       if(pick.has(id))pick.delete(id);
       else {if(reading.type==='shirt')pick.clear();pick.add(id)}
-      cursor=null;pickLabel();render();
+      cursor=null;pickLabel();render();checkpoint();
     }
     function place(p){
       point=[Math.max(2,clamp(p[0],98)),Math.max(2,clamp(p[1],66))];
@@ -472,7 +724,10 @@ window.AnalysisMode = (() => {
       else {dragging=e.pointerId;field.setPointerCapture(e.pointerId);place(p)}
     };
     field.onpointermove=e=>{if(question()&&e.pointerId===dragging)place(camera.point(e))};
-    field.onpointerup=field.onpointercancel=field.onlostpointercapture=()=>{dragging=null};
+    field.onpointerup=field.onpointercancel=field.onlostpointercapture=()=>{
+      if(dragging!==null)checkpoint();
+      dragging=null;
+    };
     field.onkeydown=e=>{
       if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))return;
       e.preventDefault();
@@ -492,18 +747,28 @@ window.AnalysisMode = (() => {
         place([p[0]+x*(e.shiftKey?1:3),p[1]+y*(e.shiftKey?1:3)]);
       }
     };
-    function submit(){
-      const score=grade(reading,pick,point);
-      total+=score;
-      const alt=point&&reading.other&&distance(reading.other,point)<Math.min(distance(reading.to,point),7.5);
+    function judge(task,pick,point){
+      const score=grade(task,pick,point);
+      const alt=point&&task.other&&distance(task.other,point)<Math.min(distance(task.to,point),7.5);
       const result=score===2?'Good read':alt?'Viable alternative':score?'Close':'Missed this one';
-      results.push({point,pick,score,result,alt});
+      return {point,pick,score,result,alt};
+    }
+    function submit(){
+      if(!question()||results.length!==taskIndex)return;
+      const answer=judge(reading,pick,point);
+      const score=answer.score;
+      total+=score;
+      results.push(answer);
       TouchUI.chime(score===2?'correct':score?'close':'miss');
       if(taskIndex===2){
+        delete saved[code(index)];
+        delete saved.last;
+        persist();
         report=api.complete({id:code(index),score:total,max:6,title:game.title});
         options();
       }
       reveal(taskIndex);
+      checkpoint();
     }
     function reveal(i){
       phase='review';reading=game.tasks[i];
@@ -533,24 +798,36 @@ window.AnalysisMode = (() => {
       panel.innerHTML=`
         <div class="ma-label">Match report <span>${total} / 6 points${report?.earned?' · +'+report.earned+' XP':''}</span></div>
         <h2>${game.title}</h2>
-        <div class="ma-recaps">${game.tasks.map((t,i)=>`<button><span>${action[t.type]}</span><b class="ma-earned-${results[i].score}">${results[i].score}/2</b>${icon('chevron')}</button>`).join('')}</div>
         <div class="ma-label">Watch it live</div>
         <p id="ma-instructions">${game.live}</p>
         <button class="ma-next primary">Next match ${icon('arrow')}</button>
-        <div class="ma-mini"><button class="ma-retry">${icon('replay')} Retry</button><button class="ma-manage">Manager mode ${icon('arrow')}</button></div>
+        <div class="ma-mini"><button class="ma-retry">${icon('replay')} Retry</button><button class="ma-another">Next match ${icon('arrow')}</button></div>
+        <div class="ma-recaps">
+          <div class="ma-label">Review your decisions</div>
+          ${game.tasks.map((t,i)=>`<button><span>${action[t.type]}</span><b class="ma-earned-${results[i].score}">${results[i].score}/2</b>${icon('chevron')}</button>`).join('')}
+        </div>
         <small>${report?.rankUp?'Promoted to '+report.rankUp+' · ':''}${finished} of ${games.length} matches reviewed</small>`;
-      $('.ma-next').onclick=()=>begin(next);
+      const another=()=>begin(next);
+      if(!api.next?.($('.ma-next'))){
+        $('.ma-next').onclick=another;
+        $('.ma-another').remove();
+      }else $('.ma-another').onclick=another;
       $('.ma-retry').onclick=()=>begin(index);
-      $('.ma-manage').onclick=()=>api.open('manager');
       panel.querySelectorAll('.ma-recaps button').forEach((b,i)=>b.onclick=()=>reveal(i));
       jump();
     }
     chooser.onchange=()=>begin(+chooser.value);
     const chosen=games.findIndex((_,i)=>code(i)===api.segment);
     const fresh=games.findIndex((_,i)=>!api.previous(code(i)));
-    begin(chosen>=0?chosen:Math.max(0,fresh));
+    const recent=Number.isInteger(saved.last)&&games[saved.last]?saved.last:Math.max(0,fresh);
+    begin(chosen>=0?chosen:recent);
     raf=slot(tick);
-    return ()=>{cancelAnimationFrame(raf);camera.dispose()};
+    return ()=>{
+      checkpoint();
+      document.removeEventListener('visibilitychange',pauseWhenHidden);
+      window.removeEventListener('pagehide',checkpoint);
+      cancelAnimationFrame(raf);camera.dispose();
+    };
   }
   return {open,games,build,grade};
 })();

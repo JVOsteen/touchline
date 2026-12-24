@@ -125,7 +125,8 @@ window.Training = (() => {
     const solved = studied.filter(c => history(c.index).level >= 1);
     const sessions = Object.entries(progress.sessions);
     const attempts = prefix => sessions.filter(([id])=>id.startsWith(prefix+'-')).map(([,r])=>r);
-    const analysis = attempts('analysis'), manager = attempts('manager'), build = attempts('build');
+    const analysis = attempts('analysis'), manager = attempts('manager');
+    const build = attempts('build'), drills = attempts('drill');
     const independent = analysis.filter(item=>item.first >= 2/3).length +
       solved.filter(c=>history(c.index).independent).length;
     const counts = [
@@ -137,7 +138,7 @@ window.Training = (() => {
     ];
     const tier = Math.max(progress.earnedTier || 0, ranks.filter(([, targets]) => targets.every((n,i)=>counts[i]>=n)).length-1);
     return {
-      analysis, manager, build, completed: studied.length,
+      analysis, manager, build, drills, completed: studied.length,
       xp: studied.reduce((total, c) => total + earnedFor(history(c.index)), 0) + sessions.reduce((n,[,r])=>n+r.xp,0),
       stars: studied.reduce((total, c) => total + stars(c.index), 0),
       due: studied.filter(c => isDue(c.index, today)).length,
@@ -161,7 +162,7 @@ window.Training = (() => {
     progress.lastDay = today;
   }
   function complete({id,score,max,title}) {
-    if (!/^(analysis|manager|build)-[a-z0-9-]+$/i.test(id) || !(max>0) || !Number.isFinite(score)) return;
+    if (!/^(analysis|manager|build|drill)-[a-z0-9-]+$/i.test(id) || !(max>0) || !Number.isFinite(score)) return;
     const before=stats(), old=previous(id), fraction=Math.min(1,Math.max(0,score/max));
     const best=Math.max(old?.best||0,fraction), xp=5+Math.round(best*20);
     progress.sessions[id]={title,score,max,best,xp,first:old?.first??fraction,plays:(old?.plays||0)+1};
@@ -221,13 +222,49 @@ window.Training = (() => {
     if (!fresh.length) return pool.slice().sort(priority)[0];
     // Prefer another example of a weak skill, at a similar difficulty.
     // Do not skip into advanced work just because an early attempt missed.
-    const weak = areas.map(profile).filter(a => a.hits < 2 * a.completed)
-      .sort((a, b) => a.hits / a.completed - b.hits / b.completed);
-    for (const area of weak) {
+    for (const area of weakTopics(areas.map(profile))) {
       const next = fresh.find(c => skill(c.index) === area.name && c.level <= fresh[0].level + 1);
       if (next) return next;
     }
     return fresh[0];
+  }
+
+  // Reuse the normal priority within a weak topic. A fresh clip is never a review.
+  function review() {
+    const today = day();
+    const due = course.filter(c => isDue(c.index, today));
+    if (!due.length) return null;
+    const weak = weakTopics(areas.map(profile)).find(area => area.clips.some(c => isDue(c.index, today)));
+    return recommendation(weak ? weak.clips : due).index;
+  }
+
+  function weakTopics(skills) {
+    return skills.filter(a => a.hits < 2 * a.completed)
+      .sort((a,b) => a.hits / a.completed - b.hits / b.completed || b.completed - a.completed);
+  }
+
+  function insights(skills, suggestion) {
+    // Avoid calling an untried topic a weakness or a single solve a strength.
+    if (!skills.some(a => a.completed)) {
+      return '<div><small>Tactical skills</small><p>Your Film Room predictions will show which patterns you spot and where to focus.</p></div>';
+    }
+    const focus = weakTopics(skills)[0];
+    const strongest = skills.filter(a => a !== focus && a.solved && a.hits >= 1.5 * a.completed)
+      .sort((a,b) => b.confirmed - a.confirmed || b.solved - a.solved)[0];
+    const next = focus || skills.find(a => a.name === skill(suggestion.index));
+    let summary = '';
+    if (strongest) {
+      const evidence = strongest.confirmed
+        ? 'You solved the same pattern again on a later review.'
+        : 'You predicted both moves in ' + (strongest.solved === 1 ? 'a clip' : strongest.solved + ' clips') + '.';
+      summary = `<div><small>${strongest.solved > 1 || strongest.confirmed ? 'Strength' : 'Good start'}</small>
+        <b>${strongest.name}</b><p>${evidence}</p></div>`;
+    }
+    if (strongest !== next) {
+      summary += `<div><small>${focus ? 'Practice focus' : 'Watch for'}</small>
+        <b>${next.name}</b><p>${next.cue}</p></div>`;
+    }
+    return summary;
   }
 
   function showProgress() {
@@ -244,103 +281,99 @@ window.Training = (() => {
     const s = stats();
     const { icon } = TouchUI;
     const suggestion = recommendation();
-    const chosen = s.skills.find(area => area.name === skill(suggestion.index));
-    const start = clip => {
-      dialog.close();
-      play(clip.index, isDue(clip.index));
-    };
-    const nextGoals = s.nextRank ? ranks[s.tier + 1][1] : [];
-    const goalList = nextGoals.map((goal, i) => {
+    const next = window.Journey?.current();
+    const streakText = s.streak + (s.streak === 1 ? ' day' : ' days');
+    const goalList = (s.nextRank ? ranks[s.tier + 1][1] : []).map((goal, i) => {
       if (!goal) return '';
       const reached = s.counts[i] >= goal;
       return '<li>' + goals[i] + '<b>' + (reached ? icon('tick') : '') + s.counts[i] + '/' + goal + '</b></li>';
     }).join('');
-    const prompt = s.due ? s.due + (s.due === 1 ? ' review due' : ' reviews due')
-      : s.completed === course.length ? 'Extra practice' : 'Try next';
-    // Only app-owned strings and numeric counts enter the template.
+    // Only app-owned labels and numeric counts enter the template.
     dialog.innerHTML = `
       <div class="bar">
         <h2 id="trainingTitle">My progress</h2>
         <button type="button" aria-label="Close progress" autofocus>${icon('close')}</button>
       </div>
       <div class="tp-body">
-        <div class="tp-profile">
-          <div class="tp-rank">
-            <span aria-hidden="true">${icon('star')}</span>
-            <div><small>Touchline · Rank ${s.tier + 1} of ${ranks.length}</small><strong>${s.rank}</strong></div>
-          </div>
+        <div class="tp-rank">
+          <span aria-hidden="true">${icon('star')}</span>
+          <div><small>Rank ${s.tier + 1} of ${ranks.length}</small><strong>${s.rank}</strong></div>
+          <div class="tp-streak"><small>Streak</small><strong>${streakText}</strong></div>
+        </div>
+        <div class="tp-insights">${insights(s.skills,suggestion)}</div>
+        <button type="button" class="tp-next">
+          <span><small>Continue playing</small><b></b><span></span></span>
+          <i aria-hidden="true">${icon('play')}</i>
+        </button>
+        <details class="tp-details">
+          <summary>Detailed stats</summary>
           <div class="tp-stats">
             <div><b>${s.completed}</b>Clips</div>
             <div><b>${s.xp}</b>XP</div>
             <div><b>${s.stars}</b>Stars</div>
-            <div><b>${s.streak}</b>Day streak</div>
+            <div><b>${s.due}</b>Due</div>
           </div>
+          <ul>
+            <li>Matches analyzed<b>${s.analysis.length}</b></li>
+            <li>Matches managed<b>${s.manager.length}</b></li>
+            <li>Passing drills played<b>${s.build.length}</b></li>
+            <li>Pitch drills played<b>${s.drills.length}</b></li>
+            <li>Best streak<b>${s.bestStreak} ${s.bestStreak===1?'day':'days'}</b></li>
+          </ul>
           <details>
             <summary>${s.nextRank ? 'Reach ' + s.nextRank : 'Top rank reached'}</summary>
             ${goalList ? '<ul>' + goalList + '</ul>' : ''}
             <p>Get both predictions right on a first attempt or a scheduled review to solve a clip. Do it again on a later review to confirm it.</p>
-            <p>Advanced solves come from levels 3 and 4. Independent reads come from scoring 4/6 in a new Match Analysis or 2/2 without hints in an advanced clip you have never completed or are due to review after at least seven days.</p>
-            <p>Score at least 4/6 in Match Analysis. In Manager earn 70% of the coaching points, regardless of the final score. Previously earned ranks carry over.</p>
+            <p>Advanced clips are levels 3 and 4. For an independent read, score 4/6 on your first try in Match Analysis, or get 2/2 without hints in a new advanced clip or one due for review after at least seven days.</p>
+            <p>An analysis win takes 4/6. Manager grades count coaching points regardless of the final score.</p>
             <ol>${ranks.map(([name], i) => '<li' + (i === s.tier ? ' aria-current="step"' : '') + '>' + name + '</li>').join('')}</ol>
           </details>
-        </div>
-        <div class="tp-matches">
-          <button data-session="analysis">Match Analysis<b>${s.analysis.length} played · ${s.counts[5]} won</b></button>
-          <button data-session="manager">Manager<b>${s.manager.length} played · ${s.counts[6]} at 70%+</b></button>
-          <button data-session="build">Build an attack<b>${s.build.length} played</b></button>
-          <button data-session="blind">Blind challenge<b>${s.counts[4]} independent reads</b></button>
-        </div>
-        <button class="tp-next">
-          <span><small>${prompt} · ${s.due?'No hints':suggestion.coach?.short || 'Foundations'}</small>
-            <b>${chosen.name}</b>
-            <span>${s.due ? 'Read a mirrored play without the opening hint.' : chosen.cue}</span>
-          </span>
-          <i>${icon('play')}</i>
-        </button>
-        <h3>Film Room skills</h3>
-        <p>Choose a skill to train. Each bar combines different clips solved, later confirmations and successful reads without hints.</p>
-        <div class="tp-skills"></div>
-        <details>
-          <summary>How scoring and reviews work</summary>
-          <p>Earn 5 XP for finishing a clip the first time. Each prediction earns 10 XP once, when you get it right on the first try. Finish both predictions to collect your XP.</p>
-          <p>You get one star for finishing and one for each prediction you get right on the first try in that run. Your best star count for each clip is saved.</p>
-          <p>A full bar takes ten different solves, ten confirmations on later reviews and three no-hint solves on new or due clips. These are game milestones.</p>
-          <p>Each new match or passing challenge earns 5 XP plus up to 20 XP for your best score. Improving it adds only the difference.</p>
-          <p>Review tomorrow. Each successful review extends the next gap to 3, 7, 14 and then 30 days. Miss a prediction and the clip returns tomorrow. You keep the credit you earned.</p>
-          <p>Finish a match, passing challenge or Film Room lesson each day to build a streak. Your longest streak is ${s.bestStreak} ${s.bestStreak === 1 ? 'day' : 'days'}.</p>
-          ${course.some(c => history(c.index)?.first === null) ? '<p>Earlier clips keep their XP and known stars. Scheduled reviews let you earn mastery for them.</p>' : ''}
+          <details>
+            <summary>Scoring and reviews</summary>
+            <p>Earn 5 XP for finishing a clip the first time. Each prediction earns 10 XP once, when you get it right on the first try. Finish both predictions to collect your XP.</p>
+            <p>You get one star for finishing and one for each prediction you get right on the first try in that run. Your best star count for each clip is saved.</p>
+            <p>Each new match or Film Room drill earns 5 XP plus up to 20 XP for your best score. Improving it earns the difference.</p>
+            <p>Review tomorrow. Each successful review extends the next gap to 3, 7, 14 and then 30 days. Miss a prediction and the clip returns tomorrow. You keep the credit you earned.</p>
+            <p>Finish a match, drill or Film Room lesson each day to build a streak.</p>
+          </details>
+          <h3>Film Room skills</h3>
+          <p>Choose a skill to practice. A full bar takes ten different solves, ten confirmations and three solves without hints on new or due clips.</p>
+          <div class="tp-skills"></div>
         </details>
-        <p class="tp-save">${s.persistent ? 'Film Room progress is saved in this browser.' : 'Storage unavailable. Progress lasts only for this session.'}</p>
+        <p class="tp-save">${s.persistent ? 'Progress saves on this device.' : 'Storage unavailable. Progress lasts only for this session.'}</p>
       </div>`;
     dialog.querySelector('.bar button').onclick = () => dialog.close();
-    for(const button of dialog.querySelectorAll('[data-session]')) button.onclick=()=>{
-      const mode=button.dataset.session;
+    const resume = dialog.querySelector('.tp-next');
+    resume.querySelector('b').textContent = next?.title || suggestion.title;
+    resume.querySelector('span span').textContent = next
+      ? [next.label, next.detail].filter(Boolean).join(' · ') : skill(suggestion.index);
+    resume.onclick = () => {
       dialog.close();
-      if(mode!=='blind')return Studio.open(mode);
-      const pool=course.filter(advanced);
-      const fresh=pool.filter(c=>!history(c.index));
-      const due=pool.filter(c=>isDue(c.index)&&day()-history(c.index).lastDay>=7&&!history(c.index).independent);
-      const candidates=fresh.length?fresh:due.length?due:pool;
-      play(candidates[Math.floor(Math.random()*candidates.length)].index,true);
+      if (next) window.Journey.play();
+      else play(suggestion.index, isDue(suggestion.index));
     };
-    dialog.querySelector('.tp-next').onclick = () => start(suggestion);
     const list = dialog.querySelector('.tp-skills');
     for (const area of s.skills) {
       const button = document.createElement('button');
-      button.setAttribute('aria-label', 'Practice ' + area.name + ', ' + area.mastery + '% mastery');
+      const status = area.mastery ? area.mastery + '% mastery' : area.completed ? 'Practiced' : 'New';
+      button.setAttribute('aria-label', 'Practice ' + area.name + ', ' + status);
       button.innerHTML = `
         <span>
-          <span class="tp-label">${area.name} <b>${area.mastery}%</b></span>
-          <span class="tp-track"><span style="width:${area.mastery}%"></span></span>
-          <span class="tp-foot">${area.completed} of ${area.clips.length} played · ${area.solved} solved · ${area.confirmed} confirmed · ${area.unaided} unaided</span>
+          <span class="tp-label">${area.name} <b>${area.mastery ? area.mastery + '%' : status}</b></span>
+          ${area.mastery ? '<span class="tp-track"><span style="width:' + area.mastery + '%"></span></span>' : ''}
+          <span class="tp-foot">${area.completed} of ${area.clips.length} played${area.mastery ? ' · '+area.solved+' solved · '+area.confirmed+' confirmed · '+area.unaided+' unaided' : ''}</span>
         </span>
         ${icon('chevron')}`;
-      button.onclick = () => start(recommendation(area.clips));
+      button.onclick = () => {
+        const clip = recommendation(area.clips);
+        dialog.close();
+        play(clip.index, isDue(clip.index));
+      };
       list.append(button);
     }
     dialog.showModal();
     dialog.scrollTop = 0;
   }
 
-  return { init, stats, skill, daily, recommendation, record, stars, isDue, showProgress, previous, complete };
+  return { init, stats, skill, daily, recommendation, review, record, stars, isDue, showProgress, previous, complete };
 })();

@@ -10,10 +10,9 @@
 
 <p align="center">
   <a href="https://jvosteen.github.io/touchline/"><strong>Play Touchline</strong></a> ·
-  <a href="https://jvosteen.github.io/touchline/#library">Explore Film Room</a> ·
+  <a href="https://jvosteen.github.io/touchline/#room">Explore Film Room</a> ·
   <a href="https://jvosteen.github.io/touchline/#analysis">Match Analysis</a> ·
-  <a href="https://jvosteen.github.io/touchline/#manager">Manager</a> ·
-  <a href="https://jvosteen.github.io/touchline/academy.html">Open Academy</a>
+  <a href="https://jvosteen.github.io/touchline/#manager">Manager</a>
 </p>
 
 [![Film Room at the moment of a decision. Yellow 11 holds the touchline while red 2 guards the space between yellow 11 and 8.](docs/screenshots/film-room.webp)](https://jvosteen.github.io/touchline/#guardiola-1)
@@ -34,13 +33,15 @@ The winger holds the same position in both plays. The defender’s decision chan
 
 </details>
 
-## Your first lesson
+## Start with one button
 
-Choose **Start guided lesson** on [Home](https://jvosteen.github.io/touchline/) or select **Tutorial** to play it again.
+Choose **Continue playing** on [Home](https://jvosteen.github.io/touchline/). Your first lesson shows how a winger can draw a defender out of position. When you come back, the same button resumes an unfinished activity or suggests what to try next.
 
-| Choose a session | Follow the highlighted players | Check your progress |
+| Pick up where you left off | Follow the highlighted players | Check your progress |
 | :---: | :---: | :---: |
-| ![Home with guided, daily, quick and personal practice options.](docs/screenshots/home.webp) | ![The tutorial highlights yellow 7 and red 3 before the pass.](docs/screenshots/guided-lesson.webp) | ![The progress screen after a three-star lesson, with a suggested exercise on creating space.](docs/screenshots/skill-progress.webp) |
+| ![Home with Continue playing, the daily challenge and three modes.](docs/screenshots/home.webp) | ![The tutorial highlights yellow 7 and red 3 before the pass.](docs/screenshots/guided-lesson.webp) | ![A player's progress after a lesson on creating space.](docs/screenshots/skill-progress.webp) |
+
+### How to play a lesson
 
 1. **Watch the move.** Yellow attacks right and red attacks left. The white ring marks the player with the ball. Follow the highlighted winger and defender.
 2. **Make a prediction.** When play stops, tap or click the pitch to place your blue pin. You can move it until you choose **Check prediction**.
@@ -54,24 +55,27 @@ Each target represents one possible solution. If you spot a **Viable option**, c
 <details>
 <summary><strong>Replay tools, glossary and keyboard controls</strong></summary>
 
-Open **Tools** to track up to three players, show movement trails or count the players near the ball. Use **Lens** to divide the pitch into lanes or thirds. Tap an underlined term for an illustrated definition, or browse all 48 terms in the **Glossary**.
+Open **Tools** to track up to three players, show movement trails or count the players near the ball. Use **Lens** to divide the pitch into lanes or thirds. Tap an underlined term for an illustrated definition, or browse all 48 terms under **More → Glossary**. You can also choose **More → Replay the tutorial** at any time.
 
 With the pitch focused, move the pin with the arrow keys. Hold **Shift** for smaller steps, press **Enter** to check and use **Space** to pause or resume.
 
 </details>
 
-## Take the coach’s view
+## Three ways to play
 
 | Mode | What you do |
 | --- | --- |
-| [Match Analysis](https://jvosteen.github.io/touchline/#analysis) | Watch one of eight anonymous 11v11 sequences. Follow the players away from the ball, then make three decisions on the pitch. Replay each moment to see which movement gave the tactic away. |
-| [Manager](https://jvosteen.github.io/touchline/#manager) | Take charge of yellow in four matches, each with three linked phases. Move up to two players per phase, set the height of your back line and decide when to use your one substitution. Watch how red responds, then try another plan or advance the clock. |
-| [Build an attack](https://jvosteen.github.io/touchline/#build) | Link three ground passes to reach the green zone in six challenges. Red shifts after every pass. Undo a move to try a different route or replay the sequence to see how the lane opened. |
-| [Match footage](https://jvosteen.github.io/touchline/#study) | Study six patterns across Film Room, Match Analysis and UEFA Champions League footage. Pause at the suggested moment, make your prediction and compare it with the breakdown. Save observations for each pattern. |
+| [Film Room](https://jvosteen.github.io/touchline/#room) | Learn a tactical pattern, predict two versions of a play and practice the idea on the pitch. Start with Foundations or study one of six coaches. |
+| [Match Analysis](https://jvosteen.github.io/touchline/#analysis) | Watch 16 anonymous 11v11 sequences. Follow players away from the ball and make three decisions in each match. Replay the key moments to see which movement gave the tactic away. |
+| [Manager](https://jvosteen.github.io/touchline/#manager) | Coach yellow through a four-match campaign against opponents with different styles. Each fixture has three linked phases. Move up to two players per phase, set the height of your back line and decide when to use your one substitution. |
 
-**Try protecting a lead.** In Manager, choose **Matches → Close it out**. Yellow leads 2–1 in the 78th minute. Before dropping your back line, pick the player who will receive the first pass if you win the ball. Can you defend the box and still give your team a way out?
+**Continue playing** connects these modes. For example, after learning how width creates space, you can switch the attack with three passes, spot the free winger in a new sequence and try to break down Vale’s narrow 4-4-2. Then look for the switch in footage of Liverpool against Real Madrid. You can also choose any mode directly from Home.
 
-The matches use original diagrams and scripted outcomes. Manager grades five coaching decisions per phase separately from the scoreline, so a well-planned attack can earn a strong grade even if the chance goes wide.
+### Can you win the title?
+
+Earn 10 points across four fixtures. A win earns three points and a draw earns one. Replays keep your best result for each opponent. Your coaching grade measures decisions separately from the scoreline. Touchline uses original diagrams and scripted outcomes based on your setup.
+
+In **Manager → Matches → Close it out**, yellow leads Harbor 2–1 in the 78th minute. Before dropping your back line, pick the player who could receive the first pass if you win the ball. Can you defend the box and still give your team a way out?
 
 ## What you can learn
 
@@ -92,24 +96,26 @@ The animations are original illustrations. Each debrief connects the tactic to a
 
 ### Try it during a live match
 
-Watch one team’s next three goal kicks. Count the opponents pressing the first pass. Before the goalkeeper plays, name the teammate you expect to be free. If the press changes on the next restart, does the same pass still work? Use **Match notes** to record the pattern and the response.
+Watch one team’s next three goal kicks. Count the opponents pressing the first pass. Before the goalkeeper plays, name the teammate you expect to be free. If the press changes on the next restart, does the same pass still work? Open **More → Match notes** to record the pattern and the response.
 
 ## Practice between matches
 
-| If you want to… | Choose |
+For a single puzzle, choose **Daily challenge** on Home. For a particular tactic, open **Film Room** and select **Browse lessons**. The **Lesson hints** setting lets you switch from **Guided** to **No hints**. With hints off, the pitch is mirrored and the coach stays hidden until you finish both predictions.
+
+Film Room also includes shorter exercises and real examples.
+
+| Activity | How to play |
 | --- | --- |
-| Play a single scenario | **Daily challenge** for today’s play or **Quick play** for a random one |
-| Work on a weakness | **Personal practice** for scheduled reviews and new situations based on your results |
-| Test recognition | **Play without hints** in the [Film Room library](https://jvosteen.github.io/touchline/#library) for a mirrored situation with the coach hidden |
-| Isolate one decision | [Academy](https://jvosteen.github.io/touchline/academy.html) for 43 board puzzles and 67 question-based challenges |
+| [Build an attack](https://jvosteen.github.io/touchline/#build) | Link three passes in six challenges. Red shifts after every pass. Undo a move to try another route. |
+| [Pitch drills](https://jvosteen.github.io/touchline/#drill) | Solve six short tactical problems by acting directly on the pitch. |
+| [Match footage](https://jvosteen.github.io/touchline/#study) | Follow six guided exercises with UEFA Champions League footage. Pause at the suggested moment, make a prediction and compare it with the breakdown. Related lessons also link to the footage at the end. |
+| [Academy puzzles](https://jvosteen.github.io/touchline/academy.html) | Revisit the basics with 43 board puzzles and 67 question-based challenges. |
 
 ### How progress works
 
-Open **Progress** to see your seven tactical skills, your next rank and any reviews due. Finish a lesson, match or passing challenge each day to build a streak.
+**Progress** shows your coaching rank, daily streak and next activity. As you play, it highlights strengths and suggests what to practice. Finish a lesson, drill or match each day to keep your streak going.
 
-* **Film Room** awards one star for finishing and one for each correct first try. Get both predictions right on your first attempt or a scheduled review to solve the scenario. Repeat that result on a later review to confirm it.
-* **Independent reads** reward recognition in unfamiliar situations. Score at least 4/6 on your first attempt at a Match Analysis sequence, or get 2/2 without hints on a new advanced clip or one due for review after at least seven days. Choose **Blind challenge** in Progress to practice.
-* **Higher ranks** require independent reads and Match Analysis wins of at least 4/6. The top two ranks also require Manager grades of at least 21/30. Each match or passing challenge earns 5 XP plus up to 20 XP for your best score. Improving that score earns only the difference.
+Open **Detailed stats** for XP, stars, reviews and rank requirements. Pick one of seven tactical skills to practice it directly. Scheduled reviews bring back earlier situations so you can test whether you still recognize the pattern.
 
 <details>
 <summary><strong>Try an Academy puzzle</strong></summary>
@@ -141,8 +147,9 @@ python3 -m http.server 8000
 | --- | --- |
 | [course.js](course.js) | Organizes the lessons and keeps saved identifiers stable as lesson order changes. |
 | [film.js](film.js), [reads.js](reads.js) and [film-pitch.js](film-pitch.js) | Run Film Room predictions, assess alternative plays and draw the animated pitch. |
-| [studio.js](studio.js), [analysis.js](analysis.js) and [manager.js](manager.js) | Connect the modes, run anonymous match sequences and grade coaching decisions. |
-| [build.js](build.js) and [study.js](study.js) | Evaluate passing routes and pair practice situations with UEFA footage. |
+| [journey.js](journey.js) and [studio.js](studio.js) | Resume unfinished play and connect lessons, practice and matches. |
+| [analysis.js](analysis.js) and [manager.js](manager.js) | Run anonymous match sequences and grade coaching decisions across the campaign. |
+| [build.js](build.js), [drills.js](drills.js) and [study.js](study.js) | Run passing and pitch drills and pair practice situations with UEFA footage. |
 | [progress.js](progress.js) and [tactics.js](tactics.js) | Schedule reviews, track skills and illustrate tactical terms. |
 | [app.js](app.js) and [puzzles.js](puzzles.js) | Run Academy and load its puzzle sets. |
 | [sw.js](sw.js) | Caches the game for offline use. Increment the cache version when changing cached files. |

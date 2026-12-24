@@ -37,17 +37,17 @@
   const progress=()=>Training.showProgress();
   function score(){
     const stats=Training.stats();
-    $('count').textContent=stats.xp+' XP';
+    $('count').textContent=stats.streak?stats.streak+(stats.streak===1?' day':' days'):'';
+    $('total').classList.toggle('empty',!stats.streak);
+    $('total').setAttribute('aria-label','My progress, '+stats.streak+' day streak');
     $('total').title=stats.rank+' · '+stats.streak+' day streak';
   }
   function setPage(home){
     window.Studio?.leave();
     hub.hidden=!home;game.hidden=home;
     document.body.classList.toggle('inGame',!home);
-    for(const id of ['homeNav','scenes']){
-      if(home===(id==='homeNav'))$(id).setAttribute('aria-current','page');
-      else $(id).removeAttribute('aria-current');
-    }
+    if(home)$('homeNav').setAttribute('aria-current','page');
+    else $('homeNav').removeAttribute('aria-current');
     if(home)playing=false;
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -59,43 +59,79 @@
   function startPath(key){
     data.path=key;
     const next=nextCourse(key);
-    load(next.index,false,data.attempt?.index===next.index);
+    const restore=data.attempt?.index===next.index&&!!data.blind===!!data.noHints;
+    load(next.index,restore?data.blind:!!data.noHints,restore);
+  }
+  function saveCourse(){
+    if(!data.sideSession)data.savedCourse={path:data.path,index:data.index,attempt:data.attempt||null,inLesson:!!data.inLesson,failed:data.failed||false,blind:!!data.blind,guided:!!data.guided};
   }
   function special(item,type,hide=false){
-    if(!data.sideSession)data.savedCourse={path:data.path,index:data.index,attempt:data.attempt||null,inLesson:!!data.inLesson,failed:data.failed||false,blind:!!data.blind,guided:!!data.guided};
+    saveCourse();
     data.sideSession=type;
     data.path=item.coach?.key||'foundations';
     load(item.index,hide,false,type);
   }
-  function showHome(){
-    if(data.sideSession&&data.savedCourse){
-      Object.assign(data,data.savedCourse);
-      delete data.sideSession;delete data.savedCourse;
+  function restoreCourse(){
+    if(!data.savedCourse)return;
+    Object.assign(data,data.savedCourse);
+    delete data.sideSession;delete data.savedCourse;
+  }
+  function enter(task){
+    const {index,type='course',resume}=task;
+    restoreCourse();
+    if(resume){
+      if(task.side){
+        saveCourse();
+        data.sideSession=type;
+      }
+      data.path=task.path;
+      data.attempt=task.attempt||null;
+      data.failed=task.failed||false;
+      load(index,!!task.blind,true,type);
+    }else if(type==='practice')special(clips[index],type,task.blind);
+    else{
+      data.path=clips[index].coach?.key||'foundations';
+      load(index,!!task.blind||(!task.type&&!!data.noHints),false,type);
     }
+  }
+  function showHome(){
+    restoreCourse();
     setPage(true);
-    const stats=Training.stats(),daily=Training.daily(),rec=Training.recommendation();
-    const active=data.inLesson||data.attempt;
-    const next=active?clips[data.index]:nextCourse(data.path);
-    const fresh=!active&&!total()&&next===first;
-    $('resumeLabel').textContent=fresh?'Film Room  ·  Guided lesson':active&&data.blind?'Film Room  ·  No hints':(next.coach?.short||'Foundations')+'  /  Lesson '+pad(next.number);
-    $('welcome').textContent=fresh?'Read the ':active&&data.blind?'Read the play':next.title;
-    if(fresh)textBlock($('welcome'),'em','game');
-    $('subtitle').textContent=fresh?'Watch the play. Predict the pass. See what changes the next time.':
-      data.attempt?'One prediction down. See how the plan changes.':
-      active&&data.blind?'Read the play without hints.':(next.coach?levels[next.level].name:chapters[next.chapter].name)+' · '+Training.skill(next.index);
-    $('resume').querySelector('span').textContent=fresh?'Start guided lesson':active?'Continue lesson':'Next lesson';
-    $('resume').onclick=()=>{
-      if(fresh)runTutorial();
-      else load(next.index,!!(active&&data.blind),!!active,active&&data.guided?'tutorial':'course');
-    };
-    $('today').textContent=stats.dailyDone?'Completed today · Replay':daily.title;
-    $('practiceText').textContent=Training.isDue(rec.index)?'Review without hints':Training.skill(rec.index);
+    const stats=Training.stats(),task=Journey.current();
+    $('resumeLabel').textContent=task.label;
+    $('welcome').textContent=task.title;
+    if(task.title==='Read the game'){
+      $('welcome').textContent='Read the ';textBlock($('welcome'),'em','game');
+    }
+    $('subtitle').textContent=task.detail;
+    $('resume').onclick=Journey.play;
+    $('today').textContent=stats.dailyDone?'Completed today · Replay':Training.daily().title;
+    $('daily').dataset.done=String(stats.dailyDone);
     $('rank').textContent=stats.rank;
+    $('daily').onclick=()=>{
+      const active=Journey.recent('film'),daily=Training.daily();
+      if(active?.index===daily.index)enter({...active,resume:true});
+      else special(daily,'daily',!!data.noHints);
+    };
+    score();persist();
+  }
+  function room(){
     const foundations=path('foundations').filter(c=>studied(c.index)).length;
     document.querySelector('[data-path=foundations] strong').textContent=foundations+'/32';
     $('managers').querySelector('strong').textContent=(total()-foundations)+'/192';
-    $('daily').onclick=()=>special(Training.daily(),'daily');
-    score();persist();
+    $('guidance').value=data.noHints?'off':'on';
+    describeHints();
+    $('room').showModal();
+  }
+  function describeHints(){
+    $('difficultyTip').textContent=data.noHints?'Lessons hide the coach, mirror the pitch and leave the clues to you.':'Guided lessons point out a player or movement to watch. Academy is optional beginner practice.';
+  }
+  $('guidance').onchange=()=>{
+    data.noHints=$('guidance').value==='off';describeHints();persist();
+  };
+  $('moreNav').onclick=()=>$('moreMenu').showModal();
+  for(const btn of document.querySelectorAll('#moreMenu .menuRows button,#room .menuRows button')){
+    btn.addEventListener('click',()=>btn.closest('dialog').close());
   }
   function runTutorial(){
     $('instructions').close();
@@ -103,11 +139,6 @@
       data.path='foundations';
       load(first.index,false,false,'tutorial');
     }else special(first,'tutorial');
-  }
-  function randomClip(){
-    const fresh=clips.filter(c=>!studied(c.index)&&c.index!==clip?.index);
-    const candidates=fresh.length?fresh:clips.filter(c=>c.index!==clip?.index);
-    special(candidates[Math.floor(Math.random()*candidates.length)],'quick');
   }
   function showPaths(){
     const list=$('choices');
@@ -134,8 +165,6 @@
   $('walk').onclick=$('tryGuide').onclick=runTutorial;
   $('dictionary').onclick=()=>Tactics.glossary();
   $('managers').onclick=showPaths;
-  $('quick').onclick=randomClip;
-  $('practice').onclick=()=>{const c=Training.recommendation();special(c,'practice',Training.isDue(c.index))};
   $('profileLink').onclick=$('progressNav').onclick=$('total').onclick=progress;
   document.querySelector('[data-path=foundations]').onclick=()=>startPath('foundations');
   $('tools').onclick=()=>{
@@ -239,7 +268,7 @@
     $('contextInfo').textContent=who&&!hidden?who.short+' · '+(clip.side==='A'?'Red':'Yellow'):'';
     $('guide').hidden=hidden;
     $('guideName').textContent=who?'Coach guide':'Field guide';
-    const trackName={tutorial:'Tutorial',daily:'Daily challenge',practice:'Practice',quick:'Quick play',study:'Film study'}[mode];
+    const trackName={tutorial:'Tutorial',daily:'Daily challenge',practice:'Practice',study:'Film study'}[mode];
     $('clip').textContent=hidden?'No hints':trackName||((who?.short||'Foundations')+' · '+pad(clip.number)+'/32');
     $('clip').title='Choose a lesson';
   }
@@ -299,6 +328,7 @@
         finish:series(clip.finish),alternate:series(clip.alternate)};
     }
     build=extend([{players:clip.start,ball:clip.ball}],clip.build);
+    Journey.track('film',Journey.snapshot(data));
     const attempt=data.attempt;
     if(restore&&attempt?.index===data.index&&attempt.firstPin){
       pins[0]=attempt.firstPin;firstTry[0]=results[0]=attempt.hit;
@@ -330,6 +360,8 @@
         if(track[n+1])data.resume[data.path]=track[n+1].index;
       }
     }
+    if(round===0)Journey.track('film',Journey.snapshot(data));
+    else Journey.finish('film',data.index);
     score();persist();
   }
   const textBlock=(parent,tag,content,css='')=>{
@@ -385,7 +417,7 @@
     const label=hit?(firstTry[round]?'Correct!':'Correct on retry'):option?'Viable option':status==='close'?'Almost!':'Missed the play';
     const sound=option?'correct':status;
     if(!hit&&!reveal){
-      waiting=true;data.failed=firstOptions[round]?'option':true;persist();
+      waiting=true;data.failed=firstOptions[round]?'option':true;Journey.track('film',Journey.snapshot(data));persist();
       flash(status,label,option?(newOption?'+1 alternative':first?'Found before':'On retry'):'Try again or reveal');
       TouchUI.chime(sound);
       $('retry').hidden=false;
@@ -485,19 +517,22 @@
     $('takeaway').textContent=clip.topic;
     linked('lessonSummary',clip.trade);
     linked('matchCue',clip.watch);
-    const nextButton=$('next');
-    nextButton.textContent=guided?'Continue Foundations':mode==='study'?'Back to match footage':mode==='daily'?'Back to home':mode==='quick'?'Another quick play':mode==='practice'?'Next practice':blind?'Play without hints':!next?'See my progress':next.level!==clip.level?'Next level':next.chapter!==clip.chapter?'Next chapter':'Next lesson';
-    nextButton.onclick=()=>{
-      modal.close();
-      if(guided){data.path='foundations';load(path('foundations')[1].index)}
-      else if(mode==='study')Studio.open('study');
-      else if(mode==='daily')showHome();
-      else if(mode==='quick')randomClip();
-      else if(mode==='practice')$('practice').click();
-      else if(blind)shuffle();
-      else if(next)load(next.index);
-      else progress();
-    };
+    const target=Journey.current();
+    $('nextLabel').textContent='Up next · '+target.label;
+    Journey.next($('next'));
+    const stay=$('stayCourse');
+    stay.hidden=!next||!!data.sideSession||(target.mode==='film'&&target.index===next.index);
+    stay.textContent=blind?'Next without hints':'Next '+(data.path==='all'?'Film Room':clip.coach?.short||'Foundations')+' lesson';
+    stay.onclick=()=>{modal.close();load(next.index,blind)};
+    let footage=StudyMode.cases.findIndex(({lesson:[key,n]})=>path(key)[n-1].index===clip.index);
+    if(footage<0)footage=Journey.footage(clip.index);
+    const link=$('matchLink');
+    link.hidden=footage<0||mode==='study';
+    if(!link.hidden){
+      link.textContent='Watch it in '+StudyMode.cases[footage].match;
+      link.onclick=()=>{modal.close();Studio.open('study',footage)};
+    }
+    $('lessonOptions').open=false;
     modal.showModal();modal.scrollTop=0;TouchUI.chime('complete');
   }
   $('again').onclick=()=>{$('finish').close();load(data.index,blind,false,mode)};
@@ -717,7 +752,7 @@
         badge.setAttribute('aria-label',points(index)+' of two predictions matched');
       }
       if(index===data.index&&(game.hidden?!data.blind:!anonymous()))btn.setAttribute('aria-current','true');
-      btn.onclick=()=>chooseFromList(item,false);
+      btn.onclick=()=>chooseFromList(item,!!data.noHints);
     }
     if(!found.length)textBlock(list,'p','No clips match these filters. Clear them to see the whole course.');
     list.scrollTop=0;
@@ -742,7 +777,7 @@
   for(const id of ['stage','situation','status'])$(id).onchange=showList;
   $('clearFilters').onclick=()=>resetFilters();
   $('blind').onclick=shuffle;
-  $('scenes').onclick=()=>library('all');
+  $('allClips').onclick=()=>library('all');
   $('clip').onclick=()=>library(anonymous()?'all':data.path);
 
   function showNotes(){
@@ -789,16 +824,23 @@
       if(list[index])load(list[index].index);
       else startPath(key);
       history.replaceState(null,'',location.pathname+location.search);
+    }else if(hash==='room'){
+      history.replaceState(null,'',location.pathname+location.search);
+      showHome();room();
     }else if(hash==='library'){
       history.replaceState(null,'',location.pathname+location.search);
       showHome();library();
     }else if(/^[a-z0-9-]+$/i.test(hash)&&hash!=='film'){
       location.replace('./academy.html'+location.hash);
-    }else if(hash==='film')load(data.index,!!data.blind,true,data.sideSession||(data.inLesson&&data.guided?'tutorial':'course'));
+    }else if(hash==='film'){
+      const active=Journey.recent('film');
+      if(active)enter({...active,resume:true});
+      else load(data.index,!!data.blind,true,data.sideSession||(data.inLesson&&data.guided?'tutorial':'course'));
+    }
     else showHome();
   }
   window.FilmRoom={
-    home:showHome,score,
+    home:showHome,score,room,enter,
     play(key,number,test){
       const next=path(key)[number-1];
       if(!next)return;
@@ -807,6 +849,7 @@
   };
   window.addEventListener('hashchange',openRoute);
   Training.init(data,(index,test)=>special(clips[index],'practice',test));
+  Journey.init(data);
   settings();openRoute();requestAnimationFrame(tick);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

@@ -2,10 +2,10 @@
 // teaching model. The scoring rules describe space and cover, not goal odds.
 window.ManagerMode = (() => {
   const matches = [
-    {title:'The comeback',clock:[67,76,88],score:[0,1],first:'attack',goal:'Win against a narrow 4-4-2.'},
-    {title:'Close it out',clock:[78,85,90],score:[2,1],first:'defend',goal:'Protect a one-goal lead.'},
-    {title:'Set the trap',clock:[59,72,86],score:[0,0],first:'press',goal:'Win the ball high and take the lead.'},
-    {title:'Beat the press',clock:[71,81,89],score:[1,1],first:'build',goal:'Play through pressure and find a winner.'}
+    {title:'The comeback',club:'Vale',style:'Narrow 4-4-2',clock:[67,76,88],score:[0,1],first:'attack',goal:'Win against a narrow 4-4-2.'},
+    {title:'Close it out',club:'Harbor',style:'Crosses and late runners',clock:[78,85,90],score:[2,1],first:'defend',goal:'Protect a one-goal lead.'},
+    {title:'Set the trap',club:'Grove',style:'Short passing triangles',clock:[59,72,86],score:[0,0],first:'press',goal:'Win the ball high and take the lead.'},
+    {title:'Beat the press',club:'Summit',style:'High pressure',clock:[71,81,89],score:[1,1],first:'build',goal:'Play through pressure and find a winner.'}
   ];
   // Shirt positions for one side of each setup. The opposition can switch
   // flanks or shift a line between highlights in response to the last play.
@@ -37,6 +37,33 @@ window.ManagerMode = (() => {
       clue:'Send #7 up to arrive as the pass reaches red #2. Move #8 across the inside lane to red #6. Try pushing the line up.',
       watch:'After a backpass, see whether the midfield steps with the forwards. If the back line stays deep, a pass over the press may defeat it.'
     },
+    cross:{
+      title:'Guard the far post',ball:'A7',pick:5,helper:8,
+      h:[[4,35],[19,10],[12,27],[15,39],[25,57],[23,30],[38,17],[36,43],[53,33],[35,29],[42,54]],
+      a:[[93,36],[49,10],[66,25],[65,42],[49,56],[42,32],[14,5],[29,40],[14,24],[19,34],[16,51]],
+      points:[[11,48],[22,41],[13,27],[18,11],[53,33]],
+      brief:'Their far winger is darting inside. Cover that run and protect the second ball at the edge of the box.',
+      clue:'Tuck #5 inside the far winger. Bring #8 back to cover the space just outside the box. Hold your line.',
+      watch:'As the cross starts, watch the opposite fullback. Can they see both the ball and the runner behind them?'
+    },
+    break:{
+      title:'Break into the channel',ball:'H6',pick:7,helper:8,
+      h:[[13,34],[37,12],[31,24],[31,44],[38,58],[43,32],[46,14],[40,24],[62,36],[51,41],[41,51]],
+      a:[[92,34],[37,7],[66,28],[65,43],[45,57],[46,40],[27,10],[39,25],[32,39],[35,34],[29,57]],
+      points:[[63,8],[55,21],[63,35],[34,26],[34,42]],
+      brief:'Both red fullbacks have gone forward. Get a runner level with the last defenders and a teammate underneath for the first pass.',
+      clue:'Send #7 wide but keep level with the center backs. Position #8 halfway between the ball and that run.',
+      watch:'When both fullbacks push forward, watch where the first two passes go after a turnover. Which runner draws a center back away?'
+    },
+    screen:{
+      title:'Stop the through ball',ball:'A6',pick:6,helper:8,
+      h:[[10,34],[43,14],[38,26],[37,44],[42,56],[62,31],[68,9],[60,16],[77,34],[63,42],[66,58]],
+      a:[[94,36],[77,10],[78,22],[78,44],[77,57],[56,34],[44,11],[65,23],[41,38],[46,26],[46,56]],
+      points:[[49,34],[42,22],[35,43],[36,27],[67,50]],
+      brief:'Red #6 has time to look up. Close the passer, take away the diagonal and keep cover behind you.',
+      clue:'Get #6 between the ball and red #9. Move #8 across to block #10. Hold the line or drop off.',
+      watch:'When the passer has time to look up, do the defenders step toward the ball or turn to protect the space behind them?'
+    },
     build:{
       title:'Escape the first line',ball:'H1',pick:2,helper:8,
       h:[[6,34],[18,18],[18,28],[17,41],[20,51],[30,35],[51,10],[29,24],[56,31],[39,44],[50,55]],
@@ -56,14 +83,27 @@ window.ManagerMode = (() => {
   const flip=([x,y])=>[x,68-y];
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
   const shirt=(n,sub)=>sub?.out===n?sub.num:n;
-  const typeOf=(s)=>{
+  // The opponent adapts to the accepted plan. A successful trap changes
+  // the next problem, while an exposed back line invites a direct attack.
+  function typeOf(s){
     const last=s.log.at(-1);
     if(!last)return matches[s.match].first;
-    if(s.score[0]>s.score[1])return last.type==='defend'&&last.points>=7?'build':'defend';
-    if(last.type==='build'||last.type==='press')return 'attack';
-    if(last.type==='attack')return last.points>=7?'build':'press';
+    if(s.pendingType)return s.pendingType;
+    const ahead=s.score[0]>s.score[1],solid=last.kept??(last.points>=7);
+    if(ahead){
+      if(last.type==='defend')return s.match===1?'cross':solid?'build':'cross';
+      if(last.type==='cross')return solid?'break':'defend';
+      if(last.type==='screen')return solid?'build':'defend';
+      return ['cross','defend','screen','defend'][s.match];
+    }
+    if(last.type==='screen'||last.type==='cross'||last.type==='defend')return solid?'break':'attack';
+    if(last.type==='build')return solid?'break':'press';
+    if(last.type==='press')return solid?'attack':'screen';
+    if(last.type==='break')return 'attack';
+    if(last.goal>0)return 'press';
+    if(last.points<7&&s.log.length===1)return 'screen';
     return 'press';
-  };
+  }
   const isMirrored=s=>!!(s.log.length%2);
   const fresh=m=>({match:m,score:matches[m].score.slice(),log:[],line:0,sub:null,moves:{}});
   function setup(s,plan) {
@@ -77,9 +117,9 @@ window.ManagerMode = (() => {
       let [x,y]=p;
       if(n>=2&&n<=5)x=clamp(x+plan.line*7,6,92);
       if(sub?.out===n){
-        if(n===7)[x,y]=type==='defend'?[33,11]:type==='build'?[51,6]:play.points[0];
+        if(n===7)[x,y]=({defend:[33,11],build:[51,6],cross:[43,9],screen:[62,7]})[type]||play.points[0];
         if(n===8)[x,y]=play.points[1];
-        if(n===10)[x,y]=({attack:[80,46],defend:[56,49],press:[75,49],build:[53,44]})[type];
+        if(n===10)[x,y]=({attack:[80,46],defend:[56,49],press:[75,49],build:[53,44],cross:[54,44],break:[64,46],screen:[70,48]})[type];
       }
       players['H'+n]=orient([x,y]);
     });
@@ -101,7 +141,7 @@ window.ManagerMode = (() => {
   // One shirt cannot simultaneously press the ball and cover inside.
   function assess(s,plan){
     const {players,type,play,targets,orient,mirrored}=setup(s,plan);
-    const leading=s.score[0]>s.score[1],behind=s.score[0]<s.score[1];
+    const behind=s.score[0]<s.score[1];
     const available=Object.keys(players).filter(k=>k[0]==='H'&&k!=='H1'&&k!==play.ball);
     const assigned=new Set();
     const role=(target,r1,r2)=>{
@@ -185,7 +225,7 @@ window.ManagerMode = (() => {
       }
     }else if(type==='press'){
       a=role(target(0),7,11);b=role(target(1),6,12);c=role(target(2),8,14);
-      const high=inside(48,58,19,49).length;
+      const high=inside(48,58,19,49).filter(id=>['H2','H3','H4','H5'].includes(id)).length;
       const anchor=inside(42,58,21,47).filter(id=>!assigned.has(id)).length;
       add('Trigger',a.value,num(a.id)+' arrives as the fullback receives.','Start close enough to jump as the ball travels wide.');
       add('Inside lane',b.value,num(b.id)+' blocks the pass into red #6.','Screen the return inside instead of sending two players wide.');
@@ -205,6 +245,65 @@ window.ManagerMode = (() => {
         explanation='You force red to play long, but they win the second ball. The trap needs support behind it.';
       }else{
         path=[['A2',{}],['A6',{}],['A8',{}]];explanation='Red escape through midfield before the second presser can help.';
+      }
+    }else if(type==='cross'){
+      const far=role(target(0),6,10),edge=role(target(1),6,11),near=role(target(2),6,10);
+      const pressure=role(target(3),7,12),outlet=role(target(4),13,23);
+      add('Far post',far.value,num(far.id)+' gets goal side of the far winger.','Bring the weak-side defender inside the far winger.');
+      add('Second ball',edge.value,num(edge.id)+' protects the edge of the area.','Recover a midfielder toward the likely clearance.');
+      add('Near post',near.value,num(near.id)+' tracks the first run.','Keep a defender between the first runner and the goal.');
+      add('Delivery',pressure.value,num(pressure.id)+' hurries the cross.','Close the crosser before the delivery.');
+      add('Outlet',outlet.value,num(outlet.id)+' gives the block an exit.','Keep a forward available for the clearance.');
+      if(far.value<2||near.value===0){
+        goal=-1;
+        const free=far.value<2;
+        path=[[free?'A11':'A9',free?{A11:orient([9,45])}:{A9:orient([9,28])}],['AGoal',{}]];
+        explanation=free?'Red #11 starts outside the fullback and arrives unmarked at the back post.':'Your line leaves red #9 space for the first header.';
+      }else if(edge.value===0){
+        path=[[far.id,{}],['A8',{A8:orient([21,40])}],['H1',{}]];
+        explanation=num(far.id)+' clears the cross, but the second ball drops to red #8. Your keeper has to save.';
+      }else{
+        path=[[far.id,{}],[edge.id,{}],[outlet.value?outlet.id:'A6',{}]];
+        explanation=num(far.id)+' beats the winger to the cross. '+num(edge.id)+' collects the clearance and '+(outlet.value?'finds the outlet.':'tries a long pass but red regain it.');
+      }
+    }else if(type==='break'){
+      a=role(target(0),8,14);b=role(target(1),7,12);c=role(target(2),8,13);
+      const offside=[a,b,c].filter(r=>players[r.id][0]>66);
+      offside.forEach(r=>r.value=0);
+      const safety=inside(24,44,19,49).length;
+      const support=inside(41,60,32,51).length;
+      add('Wide run',a.value,num(a.id)+' attacks the open flank.','Start wide, level with the deepest red center back.');
+      add('First pass',b.value,num(b.id)+' connects the ball to the runner.','Offer a short diagonal between the ball and the runner.');
+      add('Depth',c.value,num(c.id)+' occupies the second center back.','Keep an onside forward between the center backs.');
+      add('Cover',safety,'Your defenders cover a turnover.','Keep two central players behind the first pass.');
+      add('Support',support?2:0,'A second wave can support the finish.','Keep one midfielder free on the opposite side.');
+      if(a.value===2&&b.value===2&&c.value>=1){
+        goal=1;
+        path=[[b.id,{}],[a.id,{[a.id]:orient([77,14]),A3:orient([71,20])}],
+          [c.id,{[c.id]:orient([85,32]),A4:orient([78,40])}],['HGoal',{}]];
+        explanation=num(b.id)+' releases '+num(a.id)+' beyond the fullback. As the center back moves out, '+num(c.id)+' arrives to finish.';
+      }else{
+        path=[['A3',{A3:orient([59,22])}],['A6',{}]];
+        explanation=offside.length?'The run starts too early. '+offside.map(r=>num(r.id)).join(', ')+' moved beyond the back line, so the passer delays and loses the ball.':'Without a pair of connected runs, red recover in time to cut out the first diagonal.';
+      }
+    }else if(type==='screen'){
+      a=role(target(0),6,10);b=role(target(1),6,10);c=role(target(2),8,12);
+      const far=role(target(3),8,12),outlet=role(target(4),18,24);
+      add('Pressure',a.value,num(a.id)+' screens the pass into #9.','Close from the goal side to block the forward pass.');
+      add('Diagonal',b.value,num(b.id)+' cuts off #10.','Place a second player across the diagonal.');
+      add('Cover',c.value,num(c.id)+' protects the central run.','Keep cover between the forward and your goal.');
+      add('Depth',far.value,num(far.id)+' tracks the inside channel.','Leave room to recover if the pass gets through.');
+      add('Outlet',outlet.value,num(outlet.id)+' stays ready for a counter.','Keep someone ahead of the ball.');
+      if(a.value+b.value<2||c.value+far.value<2){
+        goal=-1;
+        path=[['A10',{A10:orient([40,24])}],['A9',{A9:orient([28,34])}],['A9',{A9:orient([15,35])}],['AGoal',{}]];
+        explanation='Red #10 receives between the lines and releases #9 into the space behind your center backs.';
+      }else if(a.value===2&&b.value===2){
+        path=[['A10',{}],[b.id,{[b.id]:orient([44,25])}],[outlet.value?outlet.id:'A4',{}]];
+        explanation=num(a.id)+' screens #9. The next pass goes toward #10, where '+num(b.id)+' steps in to intercept.';
+      }else{
+        path=[['A10',{}],['A7',{}],[far.id,{}]];
+        explanation='Your midfield leaves a diagonal open, but '+num(far.id)+' recovers to clear the danger.';
       }
     }else{
       a=role(target(0),8,13);b=role(target(1),8,14);c=role(target(2),10,16);
@@ -228,19 +327,42 @@ window.ManagerMode = (() => {
       }
     }
     const points=grade.reduce((n,m)=>n+m.value,0);
-    return {type,points,grade,goal,path,explanation,switched};
+    const kept=goal===1||(!goal&&path.at(-1)[0].startsWith('H'));
+    return {type,points,grade,goal,path,explanation,switched,kept};
   }
 
   const storage='touchline-manager-v1';
-  const copy=v=>JSON.parse(JSON.stringify(v));
+  const fixturePoints=score=>score[0]>score[1]?3:score[0]===score[1]?1:0;
+  const goalPoints=10;
+  function campaign(results){
+    const played=matches.map((m,i)=>results[i]).filter(Boolean);
+    const points=played.reduce((n,r)=>n+fixturePoints(r.score),0);
+    const finished=played.length===matches.length;
+    const won=finished&&points>=goalPoints;
+    return {points,played:played.length,won,finished};
+  }
+  // Honor plans saved before the campaign added new phase branches.
+  function legacyPhase(s){
+    const last=s.log.at(-1);
+    if(!last)return matches[s.match].first;
+    if(s.score[0]>s.score[1])return last.type==='defend'&&last.points>=7?'build':'defend';
+    if(last.type==='build'||last.type==='press')return 'attack';
+    if(last.type==='attack')return last.points>=7?'build':'press';
+    return 'press';
+  }
   const initialPlan=s=>({moves:{},line:s.line,sub:s.sub});
   const rating=points=>points>=9?'Excellent':points>=7?'Good':points>=5?'Risky':'Poor';
-  const actionLabel={attack:'Attack',press:'Press',build:'Build',defend:'Defend'};
+  const actionLabel={attack:'Attack',press:'Press',build:'Build',defend:'Defend',screen:'Cover',cross:'Defend',break:'Counter'};
   const scoreLabel=g=>g===1?'Goal for yellow!':g===-1?'Red score':'No goal';
   function open(root,api){
     const {icon,chime}=TouchUI;
     let saved={};
     try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
+    saved.results ||= {};
+    const nextFixture=after=>{
+      const order=matches.map((m,i)=>(after+i+1)%matches.length);
+      return order.find(i=>!saved.results[i])??order.find(i=>fixturePoints(saved.results[i].score)<3)??order[0];
+    };
     let s,plan,picked,playback,showClue=false,stage='edit',dirty=true,subPanel=false,baseline;
     let drag=null,frames,raf,last=0,t=0,playing=false,compare=null;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,16 +381,23 @@ window.ManagerMode = (() => {
           <div id="mgDeck"></div>
         </div>
         <div id="mgPanel"></div>
-        <dialog id="mgPicker" aria-labelledby="mgPickerTitle"><div class="bar"><h2 id="mgPickerTitle">Choose a match</h2>
-        <button id="mgClose" aria-label="Close">${icon('close')}</button></div><div id="mgCards"></div></dialog>
+        <dialog id="mgPicker" aria-labelledby="mgPickerTitle"><div class="bar"><h2 id="mgPickerTitle">Campaign</h2>
+        <button id="mgClose" aria-label="Close">${icon('close')}</button></div>
+        <div id="mgStandings"></div>
+        <p>Earn 10 points in four fixtures to win the title. A win earns 3 points, a draw 1. Replay any match to improve your best result.</p>
+        <div id="mgCards"></div></dialog>
       </div>`;
     const canvas=el('Pitch'),camera=tacticalCamera(canvas);
     const picker=el('Picker'),panel=el('Panel'),deck=el('Deck');
     const redraw=()=>{dirty=true};
     function save(){
-      saved.current=s.match;
-      if(stage==='final')delete saved[s.match];
-      else saved[s.match]={s,plan};
+      if(stage==='final'){
+        delete saved[s.match];
+        saved.current=nextFixture(s.match);
+      }else{
+        saved.current=s.match;
+        saved[s.match]={s,plan,stage,picked};
+      }
       try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
     }
     function start(index,restart=false){
@@ -276,13 +405,16 @@ window.ManagerMode = (() => {
       const ok=entry?.s?.match===index&&entry.s.log?.length<3&&entry.plan?.moves;
       s=ok?entry.s:fresh(index);
       plan=ok?entry.plan:initialPlan(s);
+      if(ok&&!entry.stage)s.pendingType=legacyPhase(s);
       compare=null;
-      prepare();
+      prepare(ok?entry.picked:null);
+      if(ok&&entry.stage==='result')run(true);
     }
-    function prepare(){
-      picked=plays[typeOf(s)].pick;showClue=false;subPanel=false;
+    function prepare(selection){
+      picked=valid(selection)?selection:plays[typeOf(s)].pick;showClue=false;subPanel=false;
       playback=null;playing=false;stage='edit';drag=null;baseline=null;
       edit();save();top();
+      api.track?.({index:s.match,phase:s.log.length+1,title:matches[s.match].title});
     }
     function top(){window.scrollTo({top:0,behavior:'instant'})}
     function scoreboard(){
@@ -291,18 +423,32 @@ window.ManagerMode = (() => {
       el('Clock').textContent=stage==='final'?'FT':clock+'′';
       el('Score').innerHTML='<span>Yellow</span><b>'+home+' : '+away+'</b><span>Red</span>';
     }
+    function standings(){
+      const {points,played,won}=campaign(saved.results);
+      const badges=matches.map((m,i)=>{
+        const r=saved.results[i];
+        const badge=r?['L','D','','W'][fixturePoints(r.score)]:'';
+        return '<span class="mg-mark mg-'+badge+'">'+(badge||i+1)+'</span>';
+      });
+      return '<div class="mg-campaign"><div><b>'+(won?icon('star')+' Title won':played+' / 4 fixtures')+'</b><small>'+
+        points+(points===1?' point':' points')+' · Target '+goalPoints+'</small></div><div aria-hidden="true">'+badges.join('')+'</div></div>';
+    }
     el('Matches').onclick=()=>{
+      el('Standings').innerHTML=standings();
       const cards=el('Cards');cards.replaceChildren();
       matches.forEach((m,i)=>{
         const previous=api.previous?.('manager-'+i);
         const current=i===s.match&&stage!=='final',ongoing=saved[i]?.s;
         const card=document.createElement('button');
-        const label=current?'Playing':ongoing?'Resume · '+(ongoing.log.length+1)+'/3':previous?previous.score+'/30':'Play';
-        card.innerHTML='<span><strong>'+m.title+'</strong><small>'+m.clock[0]+'′ · '+m.score.join(' : ')+' · '+m.goal+'</small></span><b>'+label+'</b>';
+        const best=saved.results[i];
+        const progress=ongoing?'Resume · '+(ongoing.log.length+1)+'/3':previous?previous.score+'/30':'Play';
+        const label=current?'Playing':progress;
+        const status=best?'<small>Best result '+best.score.join(' : ')+' · '+fixturePoints(best.score)+(fixturePoints(best.score)===1?' pt':' pts')+'</small>':'';
+        card.innerHTML='<span><strong>'+(i+1)+' · '+m.title+'</strong><small>vs '+m.club+' · '+m.style+'</small><small>'+m.clock[0]+'′ · '+m.score.join(' : ')+' · '+m.goal+'</small>'+status+'</span><b>'+label+'</b>';
         card.onclick=()=>{picker.close();if(!current)start(i)};
         cards.append(card);
       });
-      picker.showModal();
+      picker.showModal();picker.scrollTop=0;
     };
     el('Close').onclick=()=>picker.close();
     const player=n=>shirt(n,plan.sub);
@@ -314,9 +460,13 @@ window.ManagerMode = (() => {
         attack:last.type==='press'?'Red now sit deeper and squeeze the middle.':'Red retreat into two narrow banks.',
         defend:'Red send another runner toward the far post.',
         press:'Red start short again with a spare midfielder close to the ball.',
-        build:'Red step up to pressure your keeper.'
+        build:'Red step up to pressure your keeper.',
+        screen:last.type==='press'&&last.goal===1?'Red now skip your first press.':'Red bypass your forwards and attack centrally.',
+        cross:last.type==='defend'?'Red switch from cutbacks to early crosses.':'Red now target the back post.',
+        break:last.type==='build'?'You bypassed the press. Both fullbacks are up.':'Red commit extra players and lose possession.'
       };
-      const aim=s.score[0]>s.score[1]?'Protect the lead.':s.score[0]===s.score[1]?'Find a winner.':'Chase the equalizer.';
+      const deficit=s.score[1]-s.score[0];
+      const aim=deficit<0?'Protect the lead.':deficit===0?'Find a winner.':deficit===1?'Chase the equalizer.':'Get a goal back.';
       return aim+' '+response[typeOf(s)];
     }
     function valid(n){return n>=2&&n<=11&&'H'+n!==plays[typeOf(s)].ball}
@@ -345,7 +495,7 @@ window.ManagerMode = (() => {
       }
       const prior=compare?'<div class="mg-prior">Last plan · '+compare.points+'/10 · '+scoreLabel(compare.goal)+'</div>':'';
       panel.innerHTML=`
-        <div class="mg-kicker"><span>${matches[s.match].title}</span><span>Phase ${s.log.length+1}/3</span></div>
+        <div class="mg-kicker"><span>${matches[s.match].title} · vs ${matches[s.match].club}</span><span>Phase ${s.log.length+1}/3</span></div>
         <h2>${play.title}</h2><p class="mg-brief"><strong>${message()}</strong> ${play.brief}</p>
         <p id="mgInstruction" aria-live="polite"></p>
         ${showClue?'<p class="mg-clue">'+play.clue.replace(/#(\d+)/g,(_,n)=>number(+n))+'</p>':''}
@@ -359,6 +509,8 @@ window.ManagerMode = (() => {
           ${button('Bench',icon('shuffle')+(sub?'#'+sub.num+' on for #'+sub.out+(s.sub?' · Used':' · Edit'):'Make a substitution')+'<small> '+(s.sub?'0':'1')+' left</small>')}
           ${changeHtml}
         </div>
+        <details><summary>Campaign · Fixture ${s.match+1} of 4</summary>
+        ${standings()}<p>Select Matches to view the four opponents. Earn 10 league points to win the title. A win earns 3 and a draw earns 1. Replays keep your best result.</p></details>
         <details><summary>How to manage</summary><p>You manage yellow and attack right. Tap a yellow shirt, then a space. Dragging works too. On a keyboard, select a shirt and use the arrow keys on the pitch. Hold Shift for smaller moves.</p>
         <p>Move up to two outfield players per phase, set your line, or leave the team as it is. Your line and one permanent substitution carry over. Each new highlight resets individual positions as play shifts.</p>
         <p>Each of five coaching checks earns up to two points. The scoreline follows a scripted outcome for your shape. A strong decision can still lead to a missed chance. You can try another plan before advancing.</p></details>`;
@@ -380,7 +532,7 @@ window.ManagerMode = (() => {
         bench.forEach((v,i)=>el('Sub'+i).onclick=()=>change(v));
         if(sub)el('CancelSub').onclick=()=>change(null);
       }
-      el('Run').onclick=run;
+      el('Run').onclick=()=>run();
       refreshPin();
     }
     function refreshPin(text){
@@ -453,7 +605,7 @@ window.ManagerMode = (() => {
       delete players[from];
       return {players,ball:frame.ball===from?to:frame.ball};
     }
-    function run(){
+    function run(restore=false){
       if(stage!=='edit')return;
       const {play,players}=setup(s,plan);
       playback=assess(s,plan);stage='play';
@@ -477,31 +629,31 @@ window.ManagerMode = (() => {
       frames=steps.map(renumber);t=0;last=performance.now();playing=true;
       panel.innerHTML='<div class="mg-kicker">Phase '+(s.log.length+1)+' of 3</div><h2>Plan in motion</h2><p>Watch the first pass, then the defenders who move to cover it.</p>'+button('Skip','See outcome','primary');
       deck.innerHTML=group('mg-playing','<span>Yellow attack right</span><span>Red attack left</span>');
-      el('Skip').onclick=finishPlay;
+      el('Skip').onclick=()=>finishPlay();
       top();redraw();
-      if(reduce)finishPlay();
+      if(reduce||restore)finishPlay(restore);
     }
-    function finishPlay(){
+    function finishPlay(silent=false){
       t=frames.length-1;playing=false;redraw();
       if(stage==='result'){el('Replay').textContent='Replay';return}
-      stage='result';scoreboard();
+      stage='result';scoreboard();save();
       const {points,explanation,goal,grade}=playback;
       const style=points>=7?'good':points>=5?'risk':'bad';
       const scoreTag=rating(points)+' · '+points+'/10';
       const old=compare||baseline;
-      chime(goal===1?'complete':goal===-1?'miss':points>=7?'correct':'close');
+      if(!silent)chime(goal===1?'complete':goal===-1?'miss':points>=7?'correct':'close');
       deck.innerHTML='<div class="mg-controls"><span class="mg-tag '+style+'">'+scoreTag+'</span>'+button('Replay','Replay')+button('Retry','Try another plan')+'</div>';
       el('Replay').onclick=()=>{
         if(playing){playing=false;el('Replay').textContent='Resume'}
         else{if(t===frames.length-1)t=0;last=performance.now();playing=true;el('Replay').textContent='Pause'}
       };
       el('Retry').onclick=()=>{
-        compare=playback;stage='edit';playing=false;playback=null;subPanel=false;edit();top();
+        compare=playback;stage='edit';playing=false;playback=null;subPanel=false;edit();save();top();
       };
       const next=s.log.length===2?'Full time':'Next phase · '+matches[s.match].clock[s.log.length+1]+'′';
       panel.innerHTML=`
         <div class="mg-kicker"><span>Phase ${s.log.length+1} of 3</span><span>${actionLabel[playback.type]}</span></div>
-        <h2 aria-live="polite">${goal?scoreLabel(goal):points>=7?'Control restored':'Chance gone'}</h2>
+        <h2 aria-live="polite">${goal?scoreLabel(goal):playback.kept?'Yellow have the ball':'Red have the ball'}</h2>
         <p class="mg-brief">${explanation}</p>
         ${button('Next',next+' '+icon('arrow'),'primary')}
         <div class="mg-breakdown">
@@ -515,29 +667,50 @@ window.ManagerMode = (() => {
       if(stage!=='result')return;
       playing=false;
       s.score=score();
-      const {type,goal,points,explanation}=playback;
-      s.log.push({type,goal,points,explanation});
+      const {type,goal,points,explanation,kept}=playback;
+      const weak=playback.grade.reduce((a,b)=>a.value<=b.value?a:b);
+      delete s.pendingType;
+      s.log.push({type,goal,points,explanation,kept,weak:weak.value<2?weak:null});
       s.sub=plan.sub;s.line=plan.line;
       compare=null;
       if(s.log.length<3){
         plan=initialPlan(s);prepare();return;
       }
+      const tally=fixturePoints(s.score);
+      if(!saved.results[s.match]||tally>fixturePoints(saved.results[s.match].score)){
+        saved.results[s.match]={score:s.score.slice()};
+      }
       stage='final';save();scoreboard();
       const m=matches[s.match],total=s.log.reduce((v,item)=>v+item.points,0);
       api.complete({id:'manager-'+s.match,title:m.title,score:total,max:30});
-      const next=(s.match+1)%matches.length;
+      const next=saved.current;
+      const record=campaign(saved.results);
       const diff=s.score[0]-s.score[1],result=diff>0?'You won':diff===0?'Draw':'Red win';
-      deck.innerHTML='<div class="mg-playing"><b>'+m.title+'</b><span>Full time</span></div>';
+      const turningPoint=s.log.findLastIndex(item=>item.goal!==0);
+      const weakest=s.log.reduce((a,b)=>a.points<=b.points?a:b);
+      const moment=turningPoint>=0?turningPoint:s.log.indexOf(weakest);
+      const advice=weakest.weak?weakest.weak.text:plays[weakest.type].watch;
+      const focus=weakest.weak?'Try next time · '+weakest.weak.name:'Watch it live';
+      deck.innerHTML='<div class="mg-playing"><b>vs '+m.club+'</b><span>Full time · '+tally+' league '+(tally===1?'point':'points')+'</span></div>';
       panel.innerHTML=`
-        <div class="mg-kicker"><span>Manager report</span><span>${total}/30 points</span></div>
+        <div class="mg-kicker"><span>Manager report</span><span>Coaching ${total}/30</span></div>
         <h2 aria-live="polite">${result} · ${s.score.join(' : ')}</h2>
-        <p>${diff>0?'You saw the game out.':diff===0?'Level at the whistle.':'Red took the points.'} The coaching score rates your decisions across all three phases.</p>
-        <div class="mg-breakdown">${s.log.map((item,i)=>'<div><strong>'+m.clock[i]+'′ · '+plays[item.type].title+'</strong><b>'+item.points+'/10</b><p>'+item.explanation+'</p></div>').join('')}</div>
-        ${button('Continue','Next · '+matches[next].title,'primary')}
-        <div class="mg-line">${button('Again','Rematch')}${button('Analyze','Match Analysis')}</div>`;
-      el('Continue').onclick=()=>start(next);
+        <p><strong>${m.clock[moment]}′ · ${turningPoint>=0?scoreLabel(s.log[moment].goal):'Key moment'}</strong><br>${s.log[moment].explanation}</p>
+        ${standings()}
+        ${record.finished&&!record.won?'<p>Replay a draw or defeat to reach 10 league points.</p>':''}
+        ${button('Continue','Continue playing','primary')}
+        <div class="mg-line">${button('Again','Rematch')}${button('Fixture',record.finished?'Fixtures':'Next fixture')}</div>
+        <div class="mg-kicker">${focus}</div><p>${advice}</p>
+        <details><summary>All three phases</summary>
+        <p>Your coaching score rates the shape you chose. League points depend on the result.</p>
+        <div class="mg-breakdown">${s.log.map((item,i)=>'<div><strong>'+m.clock[i]+'′ · '+plays[item.type].title+'</strong><b>'+item.points+'/10</b><p>'+item.explanation+'</p></div>').join('')}</div></details>`;
       el('Again').onclick=()=>start(s.match,true);
-      el('Analyze').onclick=()=>api.open('analysis');
+      el('Fixture').onclick=()=>record.finished?el('Matches').click():start(next);
+      if(!api.next?.(el('Continue'))){
+        el('Continue').textContent='Next · '+matches[next].title;
+        el('Continue').onclick=()=>start(next);
+        el('Fixture').hidden=true;
+      }
       top();redraw();chime('complete');
     }
 
@@ -600,5 +773,5 @@ window.ManagerMode = (() => {
     raf=requestAnimationFrame(loop);
     return ()=>{cancelAnimationFrame(raf);camera.dispose();picker.close()};
   }
-  return {open,matches,fresh,setup,assess};
+  return {open,matches,fresh,setup,assess,campaign};
 })();

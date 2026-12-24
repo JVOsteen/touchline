@@ -37,7 +37,8 @@
 .ma-clue,.ma-mini button{min-height:42px;padding:0 4px;font-size:14px;font-weight:bold;gap:7px;color:#cfe1fb}
 .ma-card>.ma-clue{margin:12px auto 0}
 .ma-card small{display:block;text-align:center}
-.ma-recaps{display:grid;gap:6px;margin:14px 0 19px}
+.ma-recaps{display:grid;gap:6px;margin:14px 0 19px;padding-top:15px;border-top:1px solid var(--stroke)}
+.ma-recaps .ma-label{margin-bottom:4px}
 .ma-recaps button{padding:8px 10px;border:1px solid var(--stroke);border-radius:8px;background:#212e48;font-size:15px;min-height:44px}
 .ma-recaps b{margin-left:auto}
 .ma-card .ma-label+p{margin-top:8px}
