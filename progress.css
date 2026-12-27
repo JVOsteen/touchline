@@ -160,3 +160,22 @@
   #trainingProgress .tp-label b { font-size: 12px; }
   #trainingProgress .tp-stats { font-size: 12px; }
 }
+#trainingProgress .tp-proofGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+#trainingProgress .tp-proofGrid div {
+  padding: 12px;
+  background: #101d35;
+  border-radius: 9px;
+  color: #d1dff3;
+  font-size: 14px;
+}
+#trainingProgress .tp-proofGrid b {
+  display: block;
+  color: var(--tp-green);
+  margin-bottom: 4px;
+  font-size: 18px;
+}

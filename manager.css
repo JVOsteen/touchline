@@ -55,7 +55,7 @@
 .mg #mgCards{display:grid;gap:10px}
 .mg #mgCards button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#202f4d;border:1px solid #435775;border-radius:10px;padding:12px}
 .mg #mgCards small{display:block;margin-top:6px;font-size:14px;color:#c5d5ed}
-.mg #mgCards b{white-space:nowrap;font-size:14px;color:var(--gold)}
+.mg #mgCards b{font-size:14px;color:var(--gold)}
 @media(hover:hover){.mg button:not(:disabled):hover{filter:brightness(1.22)}}
 @media(max-width:900px){
   #studio .mg{grid-template-columns:minmax(0,1fr);gap:12px;max-width:680px;margin-inline:auto}
@@ -90,17 +90,25 @@
   .mg #mgPitch{aspect-ratio:1.64}
   .mg #mgPanel{padding:11px}
 }
-.mg .mg-campaign{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;padding:11px;border-radius:10px;background:#101b30;color:#f7faff}
-.mg .mg-campaign small{display:block;font-size:13px;color:#bed0e9;margin-top:2px}
-.mg .mg-campaign div+div{display:flex;gap:5px}
-.mg .mg-mark{display:grid;place-items:center;width:27px;height:29px;background:#253650;color:#c7d3ea;border:1px solid #3f5476;border-radius:7px;font:var(--mono);font-size:13px;font-weight:700}
+.mg .mg-campaign{display:grid;gap:9px;margin:12px 0;padding:11px;border-radius:10px;background:#101b30;color:#f7faff}
+.mg .mg-campaign small{display:flex;align-items:center;gap:5px;font-size:13px;color:#ffdf77}
+.mg .mg-campaign small svg{width:15px}
+.mg .mg-campaign>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:14px}
+.mg .mg-campaign progress{width:100%;height:6px;border:0;background:#35425d;accent-color:#83efc6;border-radius:4px;overflow:hidden}
+.mg .mg-campaign progress::-webkit-progress-bar{background:#35425d}
+.mg .mg-campaign progress::-webkit-progress-value{background:#83efc6}
+.mg .mg-campaign .mg-form{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.mg #mgCards h3{color:var(--gold);font:var(--mono);font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin:12px 0 2px}
+.mg #mgCards span{min-width:0}
+.mg #mgCards button b{white-space:normal;flex-shrink:0;max-width:95px;text-align:right}
+.mg .mg-mark{display:grid;place-items:center;min-width:0;height:29px;background:#253650;color:#c7d3ea;border:1px solid #3f5476;border-radius:7px;font:var(--mono);font-size:13px;font-weight:700}
 .mg .mg-W{color:#a2fdd8;background:#13433a;border-color:#368876}
 .mg .mg-D{color:#ffdf77;background:#423823;border-color:#8c7132}
 .mg .mg-L{color:#ffaca3;background:#47242d;border-color:#8a4548}
 .mg .mg-campaign+#mgContinue{margin-top:0}
 .mg .mg-controls button,.mg #mgChoose,.mg .mg-line button,.mg #mgBench,.mg .mg-sublist button,.mg #mgMatches{min-height:44px}
 @media(max-width:360px){
-  .mg .mg-mark{width:22px;height:25px;font-size:12px}
+  .mg .mg-mark{height:25px;font-size:11px}
   .mg .mg-campaign{padding:8px;font-size:14px}
   .mg .mg-campaign small{font-size:12px}
   .mg .mg-kicker{letter-spacing:.2px}
@@ -108,3 +116,13 @@
 }
 .mg .mg-campaign b{display:flex;align-items:center;gap:4px}
 .mg .mg-campaign b svg{width:16px;color:var(--gold)}
+.mg .mg-actions{display:flex;gap:8px;align-items:stretch;margin:12px 0}
+.mg .mg-actions button{min-height:46px;border-radius:9px;font-size:15px;font-weight:700}
+.mg .mg-actions #mgRun{margin:0;flex:1;gap:6px;padding-inline:5px}
+.mg #mgWatch{color:#deedff;background:#203151;border:1px solid #466184;padding-inline:12px}
+.mg #mgWatch:hover{background:#2a4064}
+@media(max-width:380px){
+  .mg .mg-actions button{font-size:14px}
+  .mg #mgWatch{padding-inline:7px}
+  .mg #mgRun svg{display:none}
+}

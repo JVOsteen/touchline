@@ -579,3 +579,11 @@ header{background:var(--navy)}
  #game .broadcast{min-height:34px}
  .inGame header{position:static}
 }
+
+#game #askHint{min-height:44px;width:100%;color:#a8dffa;font-size:15px;font-weight:700;margin:4px 0 -8px}
+#hintTip{color:#c6d5ec;line-height:1.4;font-size:15px;margin:0 0 16px}
+#finishStats .proofLabel{display:block;color:#a9ddec;font-size:14px;margin-top:6px}
+#liveTest{padding:0 12px;background:#10182b;border-radius:10px}
+#liveTest summary{padding:13px 0;cursor:pointer;color:#90ead7;font-weight:700;font-size:15px}
+#liveTest label{display:block;margin-bottom:12px}
+#liveTest p{margin-top:0;color:#ccdbef}

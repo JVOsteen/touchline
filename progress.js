@@ -22,16 +22,16 @@ window.Training = (() => {
     : byPhase.get(Course.clips[index].phase);
   for (const area of areas) area.clips = course.filter(c => skill(c.index) === area.name);
 
-  // Solves, skills, confirmations, advanced solves, independent reads, analysis wins, managed matches.
+  // Each threshold uses the corresponding evidence in goals and stats().counts.
   const ranks = [
     ['Academy Analyst', [0, 0, 0, 0]],
     ['Match Analyst', [2, 1, 0, 0]],
     ['Assistant Coach', [6, 3, 0, 0]],
     ['First Team Coach', [14, 4, 2, 1, 1, 1]],
-    ['Head Coach', [30, 5, 8, 5, 2, 2, 1]],
-    ['Tactical Master', [56, areas.length, 20, 14, 4, 4, 2]]
+    ['Head Coach', [30, 5, 8, 5, 2, 2, 1, 1]],
+    ['Tactical Master', [56, areas.length, 20, 14, 4, 4, 2, 3, 2, 2]]
   ];
-  const goals = ['Solved clips', 'Skills covered', 'Confirmed clips', 'Advanced solves', 'Independent reads', 'Analysis wins', 'Manager grades ≥70%'];
+  const goals = ['Solved clips', 'Skills covered', 'Confirmed clips', 'Advanced solves', 'Independent reads', 'Analysis wins', 'Manager grades ≥70%', 'Remembered after 7+ days', 'Extended matches without help', 'Fixtures without help'];
   const sum = pair => Number(!!pair[0]) + Number(!!pair[1]);
   const validPair = pair => Array.isArray(pair) && pair.length === 2;
   const positive = n => Number.isSafeInteger(n) && n > 0 ? n : 0;
@@ -63,6 +63,7 @@ window.Training = (() => {
     const today = day();
     progress = {
       log: {},
+      exposed: stored?.exposed || {},
       sessions: stored?.sessions && typeof stored.sessions === 'object' ? stored.sessions : {},
       lastDay: positive(stored?.lastDay),
       streak: positive(stored?.streak),
@@ -101,21 +102,36 @@ window.Training = (() => {
   const earnedFor = item => item ? 5 + 10 * sum(item.best) : 0;
   const advanced = c => c.level >= 3;
 
+  // Only advance from repeated success, never from opening a lesson.
+  // A new skill still gets context even for experienced players.
+  function levelFor(index, preference='auto') {
+    if (preference==='on') return 'learn';
+    if (preference==='off' || isDue(index)) return 'analyze';
+    const area = areas.find(a => a.name === skill(index));
+    const solved = area.clips.filter(c => history(c.index)?.level >= 1).length;
+    const total = Object.values(progress.log).filter(r => r.level >= 1).length;
+    if (solved >= 3 || (solved && total >= 8)) return 'analyze';
+    return solved || total >= 4 ? 'recognize' : 'learn';
+  }
+  const clue = index => areas.find(a => a.name===skill(index)).cue;
+  const repeats = index => history(index)?.plays ?? Number(!!history(index));
+
   function profile(area) {
-    let solved = 0, confirmed = 0, completed = 0, hits = 0, unaided = 0;
+    let solved = 0, confirmed = 0, completed = 0, hits = 0, unaided = 0, retained = 0;
     for (const { index } of area.clips) {
       const item = history(index);
       if (!item) continue;
       completed++;
       if(item.unaided) unaided++;
+      if(item.retained) retained++;
       hits += item.latest;
       if (item.level >= 1) solved++;
       if (item.level >= 2) confirmed++;
     }
     const target = Math.min(10,area.clips.length);
-    const mastery = Math.floor(40 * (Math.min(target,solved) + Math.min(target,confirmed)) / target
-      + 20 * Math.min(1,unaided / Math.min(3,target)));
-    return { ...area, solved, confirmed, mastery, completed, hits, unaided };
+    const mastery = Math.floor(30 * (Math.min(target,solved) + Math.min(target,confirmed)) / target
+      + 20 * Math.min(1,unaided / Math.min(3,target)) + 20 * Math.min(1,retained / Math.min(3,target)));
+    return { ...area, solved, confirmed, mastery, completed, hits, unaided, retained };
   }
 
   function stats() {
@@ -127,18 +143,29 @@ window.Training = (() => {
     const attempts = prefix => sessions.filter(([id])=>id.startsWith(prefix+'-')).map(([,r])=>r);
     const analysis = attempts('analysis'), manager = attempts('manager');
     const build = attempts('build'), drills = attempts('drill');
-    const independent = analysis.filter(item=>item.first >= 2/3).length +
-      solved.filter(c=>history(c.index).independent).length;
+    // Unlabelled legacy scores preserve XP and ranks, but have no evidence of help used.
+    const records = studied.map(c=>history(c.index));
+    const proof = {
+      first: records.filter(r=>r.freshTest).length,
+      correct: records.filter(r=>r.freshTest && r.first===2).length,
+      delayed: records.filter(r=>r.delayedTest).length,
+      retained: records.filter(r=>r.retained).length,
+      analysis: analysis.filter(r=>r.proven).length,
+      extended: analysis.filter(r=>r.proven && r.extended).length,
+      manager: manager.filter(r=>r.proven).length
+    };
+    const independent = proof.analysis + solved.filter(c=>history(c.index).independent).length;
     const counts = [
       solved.length,
       skills.filter(s => s.solved).length,
       solved.filter(c => history(c.index).level === 2).length,
       solved.filter(advanced).length,
-      independent, analysis.filter(r=>r.best>=2/3).length, manager.filter(r=>r.best>=.7).length
+      independent, analysis.filter(r=>r.best>=2/3).length, manager.filter(r=>r.best>=.7).length,
+      proof.retained, proof.extended, proof.manager
     ];
     const tier = Math.max(progress.earnedTier || 0, ranks.filter(([, targets]) => targets.every((n,i)=>counts[i]>=n)).length-1);
     return {
-      analysis, manager, build, drills, completed: studied.length,
+      analysis, manager, build, drills, proof, completed: studied.length,
       xp: studied.reduce((total, c) => total + earnedFor(history(c.index)), 0) + sessions.reduce((n,[,r])=>n+r.xp,0),
       stars: studied.reduce((total, c) => total + stars(c.index), 0),
       due: studied.filter(c => isDue(c.index, today)).length,
@@ -161,29 +188,52 @@ window.Training = (() => {
     progress.bestStreak = Math.max(progress.bestStreak,progress.streak);
     progress.lastDay = today;
   }
-  function complete({id,score,max,title}) {
+  function complete({id,score,max,title,independent=false,assisted=false,extended=false}) {
     if (!/^(analysis|manager|build|drill)-[a-z0-9-]+$/i.test(id) || !(max>0) || !Number.isFinite(score)) return;
     const before=stats(), old=previous(id), fraction=Math.min(1,Math.max(0,score/max));
     const best=Math.max(old?.best||0,fraction), xp=5+Math.round(best*20);
-    progress.sessions[id]={title,score,max,best,xp,first:old?.first??fraction,plays:(old?.plays||0)+1};
-    streak(day());
+    const today=day();
+    const test=independent && !assisted && (!old || (old.lastDay!=null && today-old.lastDay>=7));
+    const threshold=id.startsWith('manager-') ? .7 : 2/3;
+    const proven=!!old?.proven || (test && fraction>=threshold);
+    progress.sessions[id]={title,score,max,best,xp,first:old?.first??fraction,plays:(old?.plays||0)+1,
+      lastDay:today,independent,assisted,extended,proven};
+    streak(today);
     const after=stats();
     progress.earnedTier=after.tier;
     save();
     return {earned:xp-(old?.xp||0),rankUp:after.tier>before.tier?after.rank:null};
   }
 
-  function record(index, results, {blind=false}={}) {
+  // Restarting an abandoned clip after seeing a clue or checking a pin
+  // must not turn it back into a first-look test. Resume keeps the same run.
+  function startRead(index, restore){
+    const old=progress.exposed[index];
+    if(!restore || !old)progress.exposed[index]={day:day(),practice:!!old && day()-old.day<7};
+    else old.day=day();
+    save();
+  }
+
+  function record(index, results, {blind=false,assisted=false}={}) {
     const today = day();
     const before = stats();
     const old = history(index);
     const correct = sum(results);
+    // Looking up a cue or retrying immediately is practice, even after a perfect score.
+    const repeat=progress.exposed[index]?.practice;
+    delete progress.exposed[index];
+    const unaided=blind && !assisted && !repeat;
+    const delayed=!!old && old.lastDay>0 && today-old.lastDay>=7 && isDue(index,today);
     const item = {
+      plays:repeats(index)+1,
+      freshTest:old ? !!old.freshTest : unaided,
+      delayedTest:!!old?.delayedTest || (unaided && delayed && old.level>=1),
+      retained:!!old?.retained || (unaided && delayed && old.level>=1 && correct===2),
       best: results.map((hit, i) => Number(!!(hit || old?.best[i]))),
       first: old ? old.first : correct,
-      unaided: !!old?.unaided || (blind && correct===2 && (!old || isDue(index,today))),
-      independent: !!old?.independent || (blind && correct===2 && advanced(Course.clips[index]) &&
-        (!old || (isDue(index,today) && today-old.lastDay>=7))),
+      unaided: !!old?.unaided || (unaided && correct===2 && (!old || isDue(index,today))),
+      independent: !!old?.independent || (unaided && correct===2 && advanced(Course.clips[index]) &&
+        (!old || delayed)),
       high: Math.max(correct, old?.high || 0), latest: correct, lastDay: today,
       level: old?.level || 0, interval: old?.interval || 0, due: old?.due || today
     };
@@ -205,6 +255,9 @@ window.Training = (() => {
     return {
       ...after, stars: 1 + correct, bestStars: stars(index), earned: after.xp - before.xp,
       rankUp: after.tier > before.tier ? after.rank : null,
+      evidence: assisted ? 'Hint used · Practice' : !blind ? '' :
+        delayed && old.level>=1 ? (correct===2?'Remembered after a week or more':'Reviewed without hints') :
+        !old&&!repeat ? 'First look · No hints' : 'Practice · No hints',
       skill: name, mastery: masteryOf(after), skillGain: masteryOf(after) - masteryOf(before),
       dailyEarned: after.dailyDone && !before.dailyDone
     };
@@ -305,6 +358,18 @@ window.Training = (() => {
           <span><small>Continue playing</small><b></b><span></span></span>
           <i aria-hidden="true">${icon('play')}</i>
         </button>
+        <details class="tp-details tp-proof" ${s.proof.first+s.proof.analysis+s.proof.manager+s.proof.delayed ? 'open':''}>
+          <summary>Reading the game without hints</summary>
+          <div class="tp-proofGrid">
+            <div><b>${s.proof.first?s.proof.correct+' / '+s.proof.first:'No tries yet'}</b>New clips solved</div>
+            <div><b>${s.proof.delayed?s.proof.retained+' / '+s.proof.delayed:'No tries yet'}</b>Remembered after 7+ days</div>
+            <div><b>${s.proof.analysis}</b>Matches read</div>
+            <div><b>${s.proof.manager}</b>Fixtures coached</div>
+          </div>
+          <p>Get both predictions right on your first look. Try a solved clip again when due after a week away. Each clip counts once per test.</p>
+          <p>Score at least 4/6 in Analysis or 70% in Manager without help on a new match or after a week away. Immediate retries still earn XP.</p>
+          <p>${s.proof.extended} of 6 extended matches read independently.</p>
+        </details>
         <details class="tp-details">
           <summary>Detailed stats</summary>
           <div class="tp-stats">
@@ -324,7 +389,7 @@ window.Training = (() => {
             <summary>${s.nextRank ? 'Reach ' + s.nextRank : 'Top rank reached'}</summary>
             ${goalList ? '<ul>' + goalList + '</ul>' : ''}
             <p>Get both predictions right on a first attempt or a scheduled review to solve a clip. Do it again on a later review to confirm it.</p>
-            <p>Advanced clips are levels 3 and 4. For an independent read, score 4/6 on your first try in Match Analysis, or get 2/2 without hints in a new advanced clip or one due for review after at least seven days.</p>
+            <p>Advanced clips are levels 3 and 4. For an independent read, score 4/6 without help in a new Match Analysis game or one you last played at least seven days ago, or get 2/2 without hints in a new advanced clip or one due for review after at least seven days.</p>
             <p>An analysis win takes 4/6. Manager grades count coaching points regardless of the final score.</p>
             <ol>${ranks.map(([name], i) => '<li' + (i === s.tier ? ' aria-current="step"' : '') + '>' + name + '</li>').join('')}</ol>
           </details>
@@ -337,7 +402,7 @@ window.Training = (() => {
             <p>Finish a match, drill or Film Room lesson each day to build a streak.</p>
           </details>
           <h3>Film Room skills</h3>
-          <p>Choose a skill to practice. A full bar takes ten different solves, ten confirmations and three solves without hints on new or due clips.</p>
+          <p>Choose a skill to practice. A full bar takes ten different solves, ten confirmations, three unassisted solves on new or due clips and three solved clips remembered without help after a week away.</p>
           <div class="tp-skills"></div>
         </details>
         <p class="tp-save">${s.persistent ? 'Progress saves on this device.' : 'Storage unavailable. Progress lasts only for this session.'}</p>
@@ -361,7 +426,7 @@ window.Training = (() => {
         <span>
           <span class="tp-label">${area.name} <b>${area.mastery ? area.mastery + '%' : status}</b></span>
           ${area.mastery ? '<span class="tp-track"><span style="width:' + area.mastery + '%"></span></span>' : ''}
-          <span class="tp-foot">${area.completed} of ${area.clips.length} played${area.mastery ? ' · '+area.solved+' solved · '+area.confirmed+' confirmed · '+area.unaided+' unaided' : ''}</span>
+          <span class="tp-foot">${area.completed} of ${area.clips.length} played${area.mastery ? ' · '+area.solved+' solved · '+area.confirmed+' confirmed · '+area.unaided+' unaided · '+area.retained+' retained' : ''}</span>
         </span>
         ${icon('chevron')}`;
       button.onclick = () => {
@@ -375,5 +440,5 @@ window.Training = (() => {
     dialog.scrollTop = 0;
   }
 
-  return { init, stats, skill, daily, recommendation, review, record, stars, isDue, showProgress, previous, complete };
+  return { init, stats, skill, startRead, levelFor, clue, repeats, daily, recommendation, review, record, stars, isDue, showProgress, previous, complete };
 })();

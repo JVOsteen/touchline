@@ -187,3 +187,34 @@
 body:not(.inGame) #total.empty{display:none}
 .inGame #total.empty{color:#a4b7d6}
 @media(max-width:370px){.hubHead{gap:8px}.hubHead button{max-width:46%}.hubHead i{display:none}.inGame #total{padding-inline:3px}}
+
+/* Match footage. Keep the selected exercise and the cue together on phones. */
+.studyList{min-width:0}
+.studyCases{max-height:clamp(360px,67vh,750px);overflow:auto;scroll-padding-block:5px;padding:5px;margin:12px -5px -5px}
+.studyCases button{width:100%}
+.studyCases b{line-height:1.3}
+.studyCase{grid-template-columns:minmax(0,1fr);line-height:1.42}
+.studyCase h3{font-size:17px;line-height:1.25;color:#91f6d7;margin:18px 0 6px}
+.watchCard label{display:block;font-size:14px;font-weight:700;margin-top:14px}
+.watchCard label span{font-weight:400;color:var(--pale)}
+.studyCase textarea{display:block;width:100%;font:16px/1.4 DM,sans-serif;background:#0e182d;border:1px solid #526d96;color:white;border-radius:8px;padding:10px;resize:vertical;margin:6px 0}
+.studyCase textarea::placeholder{color:#a5b5ce}
+.watchCard .studyClue{font-size:15px;border:0;margin-top:0}
+.watchCard summary{min-height:44px;line-height:1.3}
+.studyClue summary{color:#a2ddff}
+.studyCompare summary{color:var(--gold)}
+.studyCompare h3{margin:10px 0 4px}
+.studyCompare p{margin-bottom:14px}
+.studyCompare .studyJournal{padding:10px 14px;margin:12px 0}
+.studyCase>.studyJournal label{margin:0}
+.studySteps button{min-width:0}
+.studyConnection{margin-top:9px}
+@media(max-width:800px){
+ .studyPage{grid-template-columns:minmax(0,1fr)}
+ .studyList label{font-size:0;margin:0}
+ .studyList select{max-width:100%}
+ .studyList{padding:10px 12px}
+ .watchCard>strong,.watchCard>a,.watchCard>h3,.watchCard>label,.watchCard>details{margin-top:9px}
+ .watchCard>.studyClue{margin-top:0}
+ .watchCard .studyContinue{margin-top:10px}
+}

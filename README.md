@@ -22,7 +22,7 @@ Choose **Continue playing** on the [home screen](https://jvosteen.github.io/touc
 | [Film Room](https://jvosteen.github.io/touchline/#room) | [Match Analysis](https://jvosteen.github.io/touchline/#analysis) | [Manager](https://jvosteen.github.io/touchline/#manager) |
 | :---: | :---: | :---: |
 | [![Film Room highlights yellow 7 and red 3 before a pass.](docs/screenshots/guided-lesson.webp)](https://jvosteen.github.io/touchline/#foundations-1) | [![Match Analysis asks where four attackers outnumber three defenders.](docs/screenshots/match-analysis.webp)](https://jvosteen.github.io/touchline/#analysis) | [![Manager asks you to move players to break down a narrow defense while trailing in the 67th minute.](docs/screenshots/manager.webp)](https://jvosteen.github.io/touchline/#manager) |
-| Predict the next move in **224 animated scenarios**. | Make **48 decisions** across 16 unlabeled 11v11 sequences. | Coach a team through a **four-match title race**. |
+| Predict the next move in **224 animated scenarios**. | Make **66 decisions** across 22 matches. | Coach a team through a **12-match season**. |
 
 ## One idea across three modes
 
@@ -32,12 +32,12 @@ Choose **Continue playing** on the [home screen](https://jvosteen.github.io/touc
 
 **Make it happen yourself.** In Manager, you're a goal down against Vale in the 67th minute. Their narrow 4-4-2 leaves little room through the middle. Where would you move two players to pull a defender wide and send a runner through the gap?
 
-**Look for it on TV.** The next time one team crowds a wing, watch the player farthest from the ball. Before the pass, ask whether the nearest defender can still reach them. Try this with Liverpool against Real Madrid under [Match footage](https://jvosteen.github.io/touchline/#study) → **Draw them in, switch out**, then record what you see under **More → Match notes**.
+**Look for it on TV.** The next time one team crowds a wing, watch the player farthest from the ball. Before the pass, ask whether the nearest defender can still reach them. Try this with Liverpool against Real Madrid under [Match footage](https://jvosteen.github.io/touchline/#study) → **Draw them in, switch out**, then record what you see under **More → Match notes**. Use **Test it over three possessions** to check whether your explanation still fits the next two attacks.
 
 <details>
 <summary><strong>How the Manager campaign works</strong></summary>
 
-Each match has three connected phases. Move up to two players per phase, set your defensive line and choose when to use your one substitution. The opposition reacts to your decisions through scripted scenarios.
+Each match has three connected phases. Choose **Watch buildup** to see the passes before a decision. Move up to two players per phase, set your defensive line and choose when to use your one substitution. The opposition reacts to your decisions through scripted scenarios.
 
 | Opponent | Starting situation | Your challenge |
 | --- | --- | --- |
@@ -46,9 +46,20 @@ Each match has three connected phases. Move up to two players per phase, set you
 | Grove | 59th minute, tied 0–0 | Set a pressing trap against short passing triangles. |
 | Summit | 71st minute, tied 1–1 | Play through a high press to find a winner. |
 
-Earn **10 of 12 points** to win the title. A win earns three points and a draw earns one. Replays keep your best result against each opponent. Your coaching grade measures your decisions separately from the scoreline.
+These first four matches form the **Opening Cup**. Earn 10 of 12 points to win it. In midseason, attack one opponent with a switch and defend against a switch in the next fixture. Then try to create and stop third-player combinations. In the final four matches, manage turnovers, defend direct play and chase a comeback against a back five.
+
+Play all 12 fixtures and earn **28 of 36 points** to win the league. A win earns three points and a draw earns one. Rematches vary the setup and keep your best result against each opponent. Your coaching grade measures your decisions separately from the scoreline.
 
 </details>
+
+## How the help fades
+
+**Adaptive** is the default under **More → Game hints**. You can also choose **Guided** or **No hints** for new activities.
+
+1. **Learn.** Follow a player in Film Room. Watch the defense respond, then predict again.
+2. **Recognize.** As you solve clips, the game removes player names and gives you one tactical clue. Ask for more help if you need it.
+3. **Analyze.** Try matches 17 through 22 in [Match Analysis](https://jvosteen.github.io/touchline/#analysis). Compare three possessions, write down your theory if you like and see how the teams adapt. Check the report against your prediction. Only on-pitch decisions are scored. Rematches can change the final response.
+4. **Coach.** The opening four fixtures give specific instructions. The next four ask a question. In the last four you decide from the score, clock and players' positions. **Guide** is available throughout the season.
 
 ## Try a play
 
@@ -109,7 +120,7 @@ The animations are original illustrations. Each debrief connects the tactic to a
 
 ## Practice between matches
 
-For a single puzzle, choose **Daily challenge** on Home. For a particular tactic, open **Film Room** and select **Browse lessons**. The **Lesson hints** setting lets you switch from **Guided** to **No hints**. With hints off, the pitch is mirrored and the coach stays hidden until you finish both predictions.
+For a single puzzle, choose **Daily challenge** on Home. For a particular tactic, open **Film Room** and select **Browse lessons**. In independent lessons the coach stays hidden until you finish both predictions. Replays can change the flank and spacing.
 
 Film Room also includes shorter exercises and real examples.
 
@@ -117,7 +128,7 @@ Film Room also includes shorter exercises and real examples.
 | --- | --- |
 | [Build an attack](https://jvosteen.github.io/touchline/#build) | Link three passes in six challenges. Red shifts after every pass. Undo a move to try another route. |
 | [Pitch drills](https://jvosteen.github.io/touchline/#drill) | Move a defender, find a numerical advantage or spot the cue to press in six short exercises. |
-| [Match footage](https://jvosteen.github.io/touchline/#study) | Follow six guided exercises with UEFA Champions League footage. Pause at the suggested moment, make a prediction and compare it with the breakdown. Related lessons also link to the footage at the end. |
+| [Match footage](https://jvosteen.github.io/touchline/#study) | Explore 18 exercises linked to UEFA Champions League analysis. Pause at the suggested moment, save a prediction and compare it with the breakdown. Record what changed your mind. |
 | [Academy puzzles](https://jvosteen.github.io/touchline/academy.html) | Revisit the basics with 43 board puzzles and 67 question-based challenges. |
 
 <details>
@@ -126,6 +137,8 @@ Film Room also includes shorter exercises and real examples.
 | Resume a lesson | Switch the play | Review your skills |
 | :---: | :---: | :---: |
 | ![Home with Continue playing and the three modes.](docs/screenshots/home.webp) | ![Pass two of three with the target zone on the opposite wing.](docs/screenshots/switch-play.webp) | ![Progress with a suggested skill to practice.](docs/screenshots/skill-progress.webp) |
+
+**Reading the game without hints** tracks first attempts, solved clips remembered on a due review after at least seven days away, independent match analysis and coaching decisions. Immediate retries can earn XP. For an independent match result, score 4/6 in Analysis or 70% in Manager on a fresh match or after a week away.
 
 **Progress** shows your coaching rank, daily streak and next activity. As you play, it highlights strengths and suggests what to practice. Finish a lesson, drill or match each day to keep your streak going.
 

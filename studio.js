@@ -45,7 +45,7 @@ window.Studio=(()=>{
     window.scrollTo(0,0);
     el('studioName').focus({preventScroll:true});
     const api={
-      open,segment,home,previous:id=>Training.previous(id),
+      open,segment,home,assistance:Journey.assistance(),stats:Training.stats,previous:id=>Training.previous(id),
       track:info=>Journey.track(key,info),
       next:button=>Journey.next(button),
       complete:result=>{
