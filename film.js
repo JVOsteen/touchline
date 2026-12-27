@@ -15,6 +15,9 @@
   // Fresh visitors to the previous release had a blank scorecard at the original first clip.
   if(!data.courseRevision&&data.index===0&&!Object.keys(data.best).length&&!data.attempt)data.index=path('all')[0].index;
   data.courseRevision=2;
+  // Preserve the previous explicit No hints setting. Unset preferences adapt.
+  if(!['on','off','auto'].includes(data.assistance))data.assistance=data.noHints?'off':'auto';
+  delete data.noHints;
   let persistent=true;
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{persistent=false}};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +35,7 @@
   const first=path('foundations')[0];
   let guided=false,mode='course',waiting=false,teaching=true,report=null,firstTry=[],startPending=false;
   let firstOptions=[],reviews=[];
+  const supportFor=index=>Training.levelFor(index,data.assistance);
   const hub=$('hub'),game=$('game');
   const linked=(id,text)=>{const el=$(id);el.textContent=text;Tactics.link(el)};
   const progress=()=>Training.showProgress();
@@ -59,11 +63,11 @@
   function startPath(key){
     data.path=key;
     const next=nextCourse(key);
-    const restore=data.attempt?.index===next.index&&!!data.blind===!!data.noHints;
-    load(next.index,restore?data.blind:!!data.noHints,restore);
+    const restore=data.inLesson && data.index===next.index && !data.sideSession;
+    load(next.index,restore&&data.blind,restore);
   }
   function saveCourse(){
-    if(!data.sideSession)data.savedCourse={path:data.path,index:data.index,attempt:data.attempt||null,inLesson:!!data.inLesson,failed:data.failed||false,blind:!!data.blind,guided:!!data.guided};
+    if(!data.sideSession)data.savedCourse={support:data.support,hints:data.hints,variant:data.variant,path:data.path,index:data.index,attempt:data.attempt||null,inLesson:!!data.inLesson,failed:data.failed||false,blind:!!data.blind,guided:!!data.guided};
   }
   function special(item,type,hide=false){
     saveCourse();
@@ -85,13 +89,14 @@
         data.sideSession=type;
       }
       data.path=task.path;
+      data.support=task.support;data.hints=task.hints;data.variant=task.variant;
       data.attempt=task.attempt||null;
       data.failed=task.failed||false;
       load(index,!!task.blind,true,type);
     }else if(type==='practice')special(clips[index],type,task.blind);
     else{
       data.path=clips[index].coach?.key||'foundations';
-      load(index,!!task.blind||(!task.type&&!!data.noHints),false,type);
+      load(index,!!task.blind,false,type);
     }
   }
   function showHome(){
@@ -105,13 +110,14 @@
     }
     $('subtitle').textContent=task.detail;
     $('resume').onclick=Journey.play;
-    $('today').textContent=stats.dailyDone?'Completed today · Replay':Training.daily().title;
+    const daily=Training.daily();
+    $('today').textContent=stats.dailyDone?'Completed today · Replay':supportFor(daily.index)==='learn'?daily.title:'Mystery play';
     $('daily').dataset.done=String(stats.dailyDone);
     $('rank').textContent=stats.rank;
     $('daily').onclick=()=>{
       const active=Journey.recent('film'),daily=Training.daily();
       if(active?.index===daily.index)enter({...active,resume:true});
-      else special(daily,'daily',!!data.noHints);
+      else special(daily,'daily');
     };
     score();persist();
   }
@@ -119,17 +125,24 @@
     const foundations=path('foundations').filter(c=>studied(c.index)).length;
     document.querySelector('[data-path=foundations] strong').textContent=foundations+'/32';
     $('managers').querySelector('strong').textContent=(total()-foundations)+'/192';
-    $('guidance').value=data.noHints?'off':'on';
     describeHints();
     $('room').showModal();
   }
   function describeHints(){
-    $('difficultyTip').textContent=data.noHints?'Lessons hide the coach, mirror the pitch and leave the clues to you.':'Guided lessons point out a player or movement to watch. Academy is optional beginner practice.';
+    const description={
+      auto:'Clues fade as you solve lessons, read matches and progress through the season. You can still ask for help.',
+      on:'Start new activities with tactical pointers. Replays still explain the movement after each decision.',
+      off:'Start new activities without tactical clues. You can ask for a hint at any time. The tutorial stays guided.'
+    }[data.assistance];
+    for(const id of ['guidance','gameHints'])$(id).value=data.assistance;
+    for(const id of ['difficultyTip','hintTip'])$(id).textContent=description;
   }
-  $('guidance').onchange=()=>{
-    data.noHints=$('guidance').value==='off';describeHints();persist();
+  for(const option of $('guidance').options)$('gameHints').add(option.cloneNode(true));
+  $('gameHints').onchange=$('guidance').onchange=e=>{
+    data.assistance=e.target.value;describeHints();persist();
+    if(!hub.hidden)showHome();
   };
-  $('moreNav').onclick=()=>$('moreMenu').showModal();
+  $('moreNav').onclick=()=>{describeHints();$('moreMenu').showModal()};
   for(const btn of document.querySelectorAll('#moreMenu .menuRows button,#room .menuRows button')){
     btn.addEventListener('click',()=>btn.closest('dialog').close());
   }
@@ -250,13 +263,13 @@
     $('matchContext').textContent=state.context;
     $('matchState').title='Illustrative match situation';
   }
-  const anonymous=()=>blind&&(!revealed||round===0);
+  const anonymous=()=>data.support!=='learn'&&(!revealed||round===0);
   const blindCue=()=>round?'Same starting point. Look for the change in movement.':'Read both teams before committing to a spot.';
   function identify(){
     const who=clip.coach;
     const hidden=anonymous();
     const label=$('coachName');
-    label.textContent=hidden?'Blind read':who?who.name:'Foundations';
+    label.textContent=hidden?(blind?'Analyze':'Recognize'):who?who.name:'Foundations';
     label.className=hidden||!who?'':clip.side==='A'?'redSide':'yellowSide';
     const level=who?levels[clip.level]:chapters[clip.chapter];
     $('phase').textContent=hidden?'Predict':clip.phase;
@@ -269,7 +282,7 @@
     $('guide').hidden=hidden;
     $('guideName').textContent=who?'Coach guide':'Field guide';
     const trackName={tutorial:'Tutorial',daily:'Daily challenge',practice:'Practice',study:'Film study'}[mode];
-    $('clip').textContent=hidden?'No hints':trackName||((who?.short||'Foundations')+' · '+pad(clip.number)+'/32');
+    $('clip').textContent=hidden?(data.hints?.[round]?'Hint used':blind?'No hints':'One clue'):trackName||((who?.short||'Foundations')+' · '+pad(clip.number)+'/32');
     $('clip').title='Choose a lesson';
   }
   function newRound(number){
@@ -296,37 +309,48 @@
       for(const id of (alternate?['A3','A4','H8']:['H7','A3']))tracked.add(id);
       trackMessage();
     }
-    $('title').textContent=guided?(alternate?'The defender moves wide':'Watch yellow #7'):alternate?'One change of plan':blind?'Read the play':clip.title;
+    promptForRound();
     $('kicker').textContent=alternate?'Prediction 2 of 2':'Prediction 1 of 2';
-    const cue=guided?(alternate?'Red #3 now runs out to stop #7. This change is called an adjustment. Look inside, toward yellow #8.':'Yellow attacks right. Watch #7 near the top line and the red defender #3.'):
-      blind?blindCue():alternate?clip.adjustment.replace(/[.]+$/,'')+'.':clip.focus;
-    linked('cue',cue);
-    linked('prompt',blind?FilmReads.question(clip,alternate):guided?(alternate?'Where can #8 get the pass between red #3 and #4?':'Where can #7 receive the next pass?'):alternate?clip.secondQuestion:clip.question);
-    linked('assignment',blind?trainingPrompt:alternate?clip.watch:chapters[clip.chapter]?.cue||scouting[clip.phase]||trainingPrompt);
+    linked('assignment',anonymous()?trainingPrompt:alternate?clip.watch:chapters[clip.chapter]?.cue||scouting[clip.phase]||trainingPrompt);
     rounds();
     seek(startPending?0:reduce?end():0,!startPending&&!reduce);
     score();persist();
   }
+  function promptForRound(){
+    const hinted=data.hints[round],limited=anonymous()&&!hinted;
+    $('askHint').hidden=!limited;
+    $('askHint').textContent=blind?'Show hint':'Show another clue';
+    $('title').textContent=guided?(round?'The defender moves wide':'Watch yellow #7'):
+      limited?(round?'What changed?':blind?'Read the play':'Spot the opening'):round?'One change of plan':clip.title;
+    const cue=guided?(round?'Red #3 now runs out to stop #7. This change is called an adjustment. Look inside, toward yellow #8.':'Yellow attacks right. Watch #7 near the top line and the red defender #3.'):
+      limited?(blind?blindCue():Training.clue(clip.index)):round?clip.adjustment.replace(/[.]+$/,'')+'.':clip.focus;
+    linked('cue',cue);
+    linked('prompt',limited?FilmReads.question(clip,!!round):guided?(round?'Where can #8 get the pass between red #3 and #4?':'Where can #7 receive the next pass?'):round?clip.secondQuestion:clip.question);
+  }
+  $('askHint').onclick=()=>{
+    data.hints[round]=true;
+    identify();promptForRound();
+    Journey.track('film',Journey.snapshot(data));persist();
+  };
   function load(index,test=false,restore=false,type='course'){
     if(type==='course'){
       delete data.sideSession;delete data.savedCourse;
     }
     mode=type;guided=type==='tutorial';
-    data.index=clips[index]?index:path('all')[0].index;blind=test;
-    data.blind=test;data.guided=guided;data.inLesson=true;
+    data.index=clips[index]?index:path('all')[0].index;
+    Training.startRead(data.index,restore);
+    data.support=guided?'learn':restore?(data.support||(test?'analyze':'learn')):test?'analyze':supportFor(data.index);
+    blind=data.support==='analyze';
+    data.hints=restore&&Array.isArray(data.hints)?data.hints.slice():[false,false];
+    data.variant=restore?(data.variant||0):Training.repeats(data.index);
+    data.blind=blind;data.guided=guided;data.inLesson=true;
     if(!data.sideSession)data.resume[data.path]=data.index;
     setPage(false);
     tracked.clear();setLens('');
     $('analysisTools').hidden=true;$('tools').setAttribute('aria-expanded','false');
     if(!restore){data.attempt=null;data.failed=false}
     clip=clips[data.index];results=[];pins=[];firstTry=[];firstOptions=[];reviews=[];report=null;
-    if(blind){
-      const flip=([x,y])=>[x,68-y];
-      const mirror=points=>Object.fromEntries(Object.entries(points).map(([id,point])=>[id,flip(point)]));
-      const series=items=>items.map(step=>({...step,move:mirror(step.move)}));
-      clip={...clip,start:mirror(clip.start),answer:flip(clip.answer),build:series(clip.build),
-        finish:series(clip.finish),alternate:series(clip.alternate)};
-    }
+    if(blind)clip=FilmReads.variant(clip,data.variant);
     build=extend([{players:clip.start,ball:clip.ball}],clip.build);
     Journey.track('film',Journey.snapshot(data));
     const attempt=data.attempt;
@@ -354,7 +378,7 @@
       data.latest[data.index]=results.slice();
       const prev=data.best[data.index]||[0,0];
       data.best[data.index]=results.map((correct,i)=>Math.max(correct,prev[i]));
-      report=Training.record(data.index,results,{blind});
+      report=Training.record(data.index,results,{blind,assisted:data.hints.some(Boolean)});
       if(!data.sideSession){
         const track=path(data.path),n=track.indexOf(clips[data.index]);
         if(track[n+1])data.resume[data.path]=track[n+1].index;
@@ -494,7 +518,7 @@
     waiting=false;mark=null;render=true;delete game.dataset.result;
     $('retry').hidden=true;$('verdict').hidden=true;$('decision').hidden=false;
     $('title').textContent='Try another spot';
-    linked('cue',blind?blindCue():round?clip.adjustment:clip.focus);
+    promptForRound();
     previousStatus='';seek(end());returnToField();
     $('field').focus({preventScroll:true});
   };
@@ -514,6 +538,7 @@
     const options=firstOptions.filter(Boolean).length;
     const optionsLine=options?' · '+options+' alternative'+(options===1?'':'s'):'';
     $('finishStats').textContent=(results[0]+results[1])+'/2 matched on the first try'+optionsLine+' · '+(a.earned?'+'+a.earned+' XP':'XP already earned');
+    if(a.evidence)textBlock($('finishStats'),'span',a.evidence,'proofLabel');
     $('takeaway').textContent=clip.topic;
     linked('lessonSummary',clip.trade);
     linked('matchCue',clip.watch);
@@ -522,8 +547,8 @@
     Journey.next($('next'));
     const stay=$('stayCourse');
     stay.hidden=!next||!!data.sideSession||(target.mode==='film'&&target.index===next.index);
-    stay.textContent=blind?'Next without hints':'Next '+(data.path==='all'?'Film Room':clip.coach?.short||'Foundations')+' lesson';
-    stay.onclick=()=>{modal.close();load(next.index,blind)};
+    stay.textContent=data.assistance==='off'?'Next without hints':'Next '+(data.path==='all'?'Film Room':clip.coach?.short||'Foundations')+' lesson';
+    stay.onclick=()=>{modal.close();load(next.index)};
     let footage=StudyMode.cases.findIndex(({lesson:[key,n]})=>path(key)[n-1].index===clip.index);
     if(footage<0)footage=Journey.footage(clip.index);
     const link=$('matchLink');
@@ -752,7 +777,7 @@
         badge.setAttribute('aria-label',points(index)+' of two predictions matched');
       }
       if(index===data.index&&(game.hidden?!data.blind:!anonymous()))btn.setAttribute('aria-current','true');
-      btn.onclick=()=>chooseFromList(item,!!data.noHints);
+      btn.onclick=()=>chooseFromList(item,false);
     }
     if(!found.length)textBlock(list,'p','No clips match these filters. Clear them to see the whole course.');
     list.scrollTop=0;
@@ -787,6 +812,7 @@
       textBlock(card,'h3',item.name);
       if(item.tactic)textBlock(card,'small',item.tactic);
       textBlock(card,'p',item.observation);
+      item.possessions?.forEach((line,i)=>{if(line)textBlock(card,'p','Possession '+(i+1)+' · '+line)});
       if(item.counter)textBlock(card,'p',item.counter);
       const remove=textBlock(card,'button','Delete note');
       remove.onclick=()=>{
@@ -805,7 +831,9 @@
     const fields=['matchName','observation','counter'].map(id=>$(id).value.trim());
     if(!fields[0]||!fields[1])return;
     const tactic=game.hidden?'':anonymous()?'Blind read':(clip.coach?clip.coach.short+' · ':'')+(revealed||studied(clip.index)?clip.topic:clip.title);
-    data.notes.unshift({name:fields[0],observation:fields[1],counter:fields[2],tactic});
+    const possessions=[1,2,3].map(i=>$('pos'+i).value.trim());
+    data.notes.unshift({name:fields[0],observation:fields[1],counter:fields[2],tactic,possessions});
+    $('liveTest').open=false;
     persist();showNotes();$('entry').reset();$('saved').textContent=persistent?'Saved on this device.':'Saved for this session only.';
   };
   $('help').onclick=()=>$('instructions').showModal();
@@ -848,7 +876,7 @@
     }
   };
   window.addEventListener('hashchange',openRoute);
-  Training.init(data,(index,test)=>special(clips[index],'practice',test));
+  Training.init(data,index=>special(clips[index],'practice'));
   Journey.init(data);
   settings();openRoute();requestAnimationFrame(tick);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

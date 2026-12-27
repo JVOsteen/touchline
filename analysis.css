@@ -82,3 +82,25 @@
  .ma-transport{gap:4px}
  .ma-card p{font-size:14px}
 }
+
+/* Keep the help choice and the possession cuts separate from match tools. */
+.ma-level,.ma-cuts:not([hidden]){display:flex;align-items:center;gap:8px}
+.ma-level{justify-content:space-between;margin-top:14px;color:#cbdcf9;font-weight:700;font-size:14px}
+.ma-level select,.ma-theory textarea{background:#101b31;color:#e4eaf6;border:1px solid #465777;border-radius:8px;font:16px DM,sans-serif}
+.ma-level select{appearance:auto;min-height:42px;padding:0 7px;max-width:60%;cursor:pointer}
+.ma-cuts{padding:4px 10px;background:#131d32;border-bottom:1px solid var(--stroke)}
+.ma-cuts button{flex:1;min-height:40px;border-radius:8px;font-weight:700;font-size:14px;color:#d7e8ff}
+.ma-cuts button[aria-current=true]{background:#19444e;color:#8ffff0}
+.ma-cuts button:disabled{opacity:.6}
+.ma-mini .ma-hint{color:#ffe286;min-width:46px}
+.ma-theory{border-top:1px solid var(--stroke);margin:10px 0 0;color:#bdd0ec;font-size:14px}
+.ma-theory summary{cursor:pointer;font-weight:700;padding:12px 0 6px}
+.ma-theory label{display:block;padding-top:6px}
+.ma-theory textarea{width:100%;margin:6px 0;padding:9px;resize:vertical;display:block}
+.ma-theory textarea::placeholder{color:#90a3c5}
+.ma-theory div{font-size:13px;line-height:1.4}
+.ma-summary-help{font-size:14px;margin:0 0 16px;font-weight:700;color:#93e8fb}
+.ma-comparison:not(:empty){padding:12px 14px;margin:0 0 16px;background:#101a2e;border-radius:9px;overflow-wrap:anywhere}
+.ma-comparison strong{display:block;color:#f8de85;font-size:14px;margin-bottom:5px}
+.ma-comparison p{font-size:15px}
+.ma-comparison p+strong{margin-top:12px}

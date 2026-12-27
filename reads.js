@@ -169,5 +169,20 @@ window.FilmReads = (() => {
       return risk('A forward pass to '+shirt(runner)+' would leave little cover behind the receiver if possession changes.');
     return risk(shirt(runner)+' is near your pin. Compare the passing angle, pressure and space ahead with the replay.');
   }
-  return {situation, question, assess};
+  // Keep all pass endpoints and the scoring target in the same coordinate system.
+  // Repeat reads change flank, depth and spacing without changing who is onside.
+  function variant(clip,run){
+    const sign=run%2===0?-1:1;
+    const depth=[0,3,-3,2][run%4];
+    const width=[0,-2,2,0][run%4];
+    const movePoint=([x,y])=>[
+      x+depth*(1-Math.abs(x-50)/50),
+      34+sign*(y-34)+width*(1-Math.abs(y-34)/34)
+    ];
+    const shape=players=>Object.fromEntries(Object.entries(players).map(([id,p])=>[id,movePoint(p)]));
+    const steps=series=>series.map(step=>({...step,move:shape(step.move)}));
+    return {...clip,start:shape(clip.start),answer:movePoint(clip.answer),
+      build:steps(clip.build),finish:steps(clip.finish),alternate:steps(clip.alternate)};
+  }
+  return {situation, question, assess, variant};
 })();

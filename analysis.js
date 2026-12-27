@@ -399,6 +399,271 @@ window.AnalysisMode = (() => {
     }
   ];
 
+  // Match 17 onward follows a problem through three separate possessions.
+  // Each reset is a cut in time, never a pass from the end of the last clip.
+  // On a rematch the last possession can change, including the best destination.
+  const clip=(beats,read,question)=>({beats,read:{...read,question}});
+  const next=(to,players,why,other,reason)=>predict(0,'Where will the next touch be?',to,players,why,other,reason);
+  function series(match,alternate=false){
+    const beats=[],cuts=[],tasks=[];
+    const clips=[match.first,match.second,alternate?match.response:match.last];
+    for(const {beats:move,read} of clips){
+      cuts.push(beats.length);
+      const at=read.type==='forecast'?move.length-2:move.length-1;
+      tasks.push({...read,at:beats.length+at});
+      beats.push(...move);
+    }
+    return {...match,cuts,beats,tasks};
+  }
+  games.push(...[
+    {
+      title:'Invite the press, then escape',start:'07:22',score:[0,0],home:yellows,away:reds,
+      first:clip([
+        'H1 H3:17,18 H4:16,51 H2:25,5 H5:25,63 A9:31,42 A10:28,27',
+        'H4 A9:24,48 H6:28,32 A8:34,29',
+        'H1 H1:7,36 A9:16,44 A10:21,23 A11:31,12',
+        'H3 H3:14,19 A10:19,19 A11:24,12',
+        'H1 H1:6,30 A10:12,24 A9:16,39 A11:21,16 H2:29,5',
+        'H2 H2:33,5 A11:26,13'
+      ],next([33,5],'H2 A11 H1','Red #11 has followed the ball inside. The goalkeeper can skip the center back and find #2 beyond the first wave.',[28,32],'The central pass is shorter, but #6 has an opponent on his shoulder.'),'Where can the keeper pass beyond the two forwards?'),
+      second:clip([
+        'H4 H4:16,48 H3:18,17 H2:30,6 A9:26,45 A10:28,25 A11:38,14',
+        'H1 A9:19,43 A10:23,22 A11:32,11',
+        'H3 H3:15,16 A10:22,17 A11:32,8',
+        'H1 H1:7,30 A10:15,22 A9:19,39 A11:29,7 H2:32,5 H6:25,29 A8:40,27'
+      ],shirt(0,'Which red stays with yellow #2 instead of following the ball inside?','A11','Red #11 has changed the press. The same return to the keeper now leaves the pass to #2 covered.'),'Which red has changed position since the first possession?'),
+      last:clip([
+        'H1 H6:33,36 H2:29,6 A8:40,29 A11:32,10',
+        'H4 H4:16,46 A9:23,45 H6:29,34',
+        'H1 A9:16,38 H3:18,17 A10:22,22',
+        'H3 H3:15,16 A10:20,16 A11:29,7 H2:31,5',
+        'H1 H1:7,32 A10:13,21 A9:16,42 A11:30,8 A8:38,26 H6:27,32',
+        'H6 H6:24,31 A8:33,29'
+      ],next([24,31],'H6 A8 A11','Both forwards have split. The winger covers #2, but red #8 has not stepped close enough to yellow #6. Play through the gap.',[16,46],'Going back to #4 invites another chase from red #9.'),'Look between the two forwards as red protect the flank.'),
+      response:clip([
+        'H1 H6:33,36 H2:29,6 A8:40,29 A11:32,10',
+        'H4 H4:16,46 A9:23,45 H6:29,34 A8:34,33',
+        'H1 A9:18,39 H3:18,17 A10:22,22 H5:27,62',
+        'H3 H3:15,16 A10:20,16 A11:29,7 H2:31,5 A7:36,42',
+        'H1 H1:7,32 A10:13,21 A9:17,35 A11:30,8 A8:29,30 H6:26,31 H5:31,63 A7:33,44',
+        'H5 H5:34,62 A7:32,50'
+      ],next([34,62],'H5 A7 A8','This time red #8 follows #6, with #7 tucked inside behind him. The keeper can clip the ball beyond the press to #5.',[16,46],'The short ball to #4 is on, but red #9 can quickly close it.'),'One winger has narrowed to help the center. Look outside.'),
+      live:'On successive goal kicks, compare the far winger with the nearest midfielder. Which passing lane does each leave when the keeper gets the ball back?'
+    },
+    {
+      title:'The switch that stops working',start:'18:42',score:[0,1],home:homeHigh,away:awayDeep,
+      first:clip([
+        'H3 H2:56,6 H5:61,62 H11:73,48',
+        'H2 H2:63,7 H8:61,18 A11:67,13 A2:80,9',
+        'H7 H7:77,7 H10:72,16 A8:69,20 A6:70,29 A7:71,42',
+        'H8 H8:62,16 H5:68,62 A5:82,44 A7:69,38',
+        'H6 H6:55,31 H5:70,62 A7:70,39 A5:82,45',
+        'H5 H5:76,61 A7:71,47 A5:83,49'
+      ],next([76,61],'H5 H11 A7','Red slide across to contain the ball. Yellow #11 occupies the fullback, leaving #5 free to attack the opposite wing.',[63,7],'Returning to #2 keeps the ball, but red are ready to trap the next pass.'),'Look beyond the group around the ball.'),
+      second:clip([
+        'H3 H2:57,6 H5:61,62 H11:75,47 A7:71,52',
+        'H2 H2:61,7 H8:63,16 A11:65,11',
+        'H7 H7:75,6 H10:71,17 A8:71,21 A6:70,30 A7:70,57',
+        'H8 H8:63,18 H5:68,62 A5:83,45 A7:69,57',
+        'H6 H6:56,31 H5:70,62 A7:72,60 A5:82,46'
+      ],shirt(0,'Who now stays wide to take away the pass to yellow #5?','A7','Red #7 tracks #5 instead of following the other midfielders across. The long diagonal is no longer free.'),'Which red has stopped shifting with the rest of midfield?'),
+      last:clip([
+        'H3 H2:56,6 H5:61,62 H11:73,48 A7:69,52',
+        'H2 H2:63,7 H8:61,18 A11:67,13 A2:80,9',
+        'H7 H7:77,7 H10:72,16 A8:69,20 A6:70,29 A7:69,57',
+        'H8 H8:62,16 H5:68,62 A5:82,45 A7:69,58',
+        'H6 H6:55,31 H5:70,62 H11:74,44 A7:72,59 A5:83,49 A6:68,28',
+        'H11 H11:70,42 A5:79,46'
+      ],next([70,42],'H11 A7 A6','The wide pass is marked. Red #7 and #6 are too far apart, so #11 checks into the gap before the fullback can follow.',[63,7],'Going back to the first wing misses the opening between the midfielders.'),'With the wide player marked, inspect the gap in midfield.'),
+      response:clip([
+        'H3 H2:56,6 H5:61,62 H11:73,48 A7:69,52',
+        'H2 H2:63,7 H8:61,18 A11:67,13 A2:80,9',
+        'H7 H7:77,7 H10:72,16 A8:69,20 A6:70,29 A7:69,57',
+        'H8 H8:62,16 H5:68,62 A5:79,45 A7:69,58 A6:69,37',
+        'H6 H6:55,31 H5:70,62 H11:74,44 A7:72,59 A5:78,45 A6:71,41 H9:77,31 A8:67,17',
+        'H9 H9:73,30 A3:81,26'
+      ],next([73,30],'H9 A6 A8','Red #6 stays near #11 as #7 marks #5. That stretches midfield on both sides of the ball. Yellow #9 can drop into the middle.',[63,7],'The return pass works, but the middle is open now.'),'The two midfielders have split. Who can come short?'),
+      live:'Watch what happens after the first successful switch. If the defending winger stays out next time, who can play in the space just inside?'
+    },
+    {
+      title:'Defending the second runner',start:'32:07',score:[1,1],
+      home:'4,34 17,12 15,26 15,42 17,56 29,41 31,13 29,27 46,34 35,34 31,55',
+      away:'89,34 40,6 56,22 56,45 42,62 46,34 24,59 35,23 21,36 36,44 25,9',
+      first:clip([
+        'A6 A5:38,63 H6:25,42 A10:32,41',
+        'A5 A5:28,62 H5:19,54 A7:21,51',
+        'A7 A7:21,49 A5:18,62 H5:17,49 A9:15,37 A10:27,39',
+        'A5 A5:10,56 H5:12,51 H6:16,43 H4:9,39 H3:11,30 A10:22,36',
+        'A5 A5:6,47 H5:9,46 H6:7,41 H4:7,37 H3:9,29 A9:10,34 A10:19,36',
+        'A10 A10:16,35 H6:11,39'
+      ],next([16,35],'A10 H6 A5','Yellow #6 has joined the defenders on the six-yard line. Red #10 holds back until the defenders are facing goal, then steps onto the cutback.',[10,34],'A low cross is possible, but #9 is between two defenders.'),'Compare the space near goal with the space behind the striker.'),
+      second:clip([
+        'A6 A5:38,63 H6:25,42 A10:32,41',
+        'A5 A5:28,62 H5:19,54 A7:21,51',
+        'A7 A7:21,49 A5:18,62 H5:17,49 A9:15,37 A10:27,39',
+        'A5 A5:10,56 H5:12,51 H6:17,42 H4:9,39 H3:11,30 A10:22,36',
+        'A5 A5:6,47 H5:9,46 H6:13,40 H4:7,37 H3:9,29 A9:10,34 A10:19,36'
+      ],shirt(0,'Who has stopped following the back line toward goal to block the cutback?','H6','Yellow #6 checks the run and holds a few steps ahead of the center backs. That takes away the pass back to #10.'),'Which yellow has adjusted the depth of the cover?'),
+      last:clip([
+        'A6 A5:38,63 H6:25,42 A10:32,41 A11:22,10 H2:19,15',
+        'A5 A5:28,62 H5:19,54 A7:21,51 A11:18,14',
+        'A7 A7:21,49 A5:18,62 H5:17,49 A9:15,37 A10:27,39 H2:17,19',
+        'A5 A5:10,56 H5:12,51 H6:17,42 H4:9,39 H3:11,30 A10:22,36 A11:13,18',
+        'A5 A5:6,47 H5:9,46 H6:13,40 H4:7,37 H3:9,30 A9:10,34 A10:19,36 A11:10,21 H2:16,24',
+        'A11 A11:7,24 H2:13,25'
+      ],next([7,24],'A11 H2 H6','The cutback is covered. The far winger is goal side of yellow #2, so #5 can lift the cross beyond the center backs.',[21,49],'Keeping the ball is safe, but the far winger has a head start.'),'Look beyond both center backs before the cross.'),
+      response:clip([
+        'A6 A5:38,63 H6:25,42 A10:32,41 A11:22,10 H2:17,16',
+        'A5 A5:28,62 H5:19,54 A7:21,51 A11:18,14',
+        'A7 A7:21,49 A5:18,62 H5:17,49 A9:15,37 A10:27,39 H2:12,20',
+        'A5 A5:10,56 H5:12,51 H6:17,42 H4:9,39 H3:11,30 A10:22,36 A11:13,18',
+        'A5 A5:6,47 H5:9,46 H6:13,40 H4:7,37 H3:9,30 A9:10,34 A10:19,36 A11:10,21 H2:8,23 A7:19,54',
+        'A7 A7:20,55 H5:12,50'
+      ],next([20,55],'A7 H2 H6','Yellow #2 is goal side at the far post and #6 still screens the cutback. Red #7 has stayed outside to restart the attack.',[10,34],'The near cross puts #9 in a crowded duel.'),'Check the far post, then look for the pass that keeps possession.'),
+      live:'Compare two attacks down the same wing. As a defender protects the cutback, who takes responsibility for the far post?'
+    },
+    {
+      title:'Who protects the attack?',start:'52:13',score:[1,0],home:homeHigh,away:awayDeep,
+      first:clip([
+        'H3 H3:44,26 H4:45,44 A9:53,36 A10:56,21',
+        'H6 H6:54,33 H2:66,6 H5:67,62',
+        'H10 H10:66,24 A8:69,24 H6:60,28 A9:53,36',
+        'H7 H7:78,9 A2:80,11 H6:69,26',
+        'A8 A8:67,24 H6:72,21 A9:52,35 H3:43,23 H4:44,46',
+        'A9 A9:50,35 A10:47,19'
+      ],next([50,35],'A9 H6 H3','Yellow #6 has run past the ball. Red #9 can turn between the two center backs before the midfield recovers.',[56,21],'The short touch to #10 is possible, but more yellow shirts can pursue it.'),'Who is free behind the midfield when red regain the ball?'),
+      second:clip([
+        'H3 H3:44,26 H4:45,44 A9:53,36 A10:56,21',
+        'H6 H6:54,33 H2:66,6 H5:67,62',
+        'H10 H10:66,24 A8:69,24 H6:57,30 A9:53,36',
+        'H7 H7:78,9 A2:80,11 H6:57,32',
+        'A8 A8:67,24 H6:58,31 A9:52,35 H3:43,23 H4:44,46'
+      ],shirt(0,'Who now stands between red #8 and the previous outlet?','H6','Yellow #6 stayed behind the attack. Screening the first forward pass buys the back line time without asking the center backs to step out.'),'Which yellow has made the first break harder to repeat?'),
+      last:clip([
+        'H3 H3:44,26 H4:45,44 A9:53,36 A10:56,21 A11:51,9',
+        'H6 H6:54,33 H2:66,6 H5:67,62 A11:49,7',
+        'H10 H10:66,24 A8:69,24 H6:57,30 A9:53,36',
+        'H7 H7:78,9 A2:80,11 H6:57,32 H2:73,5 A11:47,6',
+        'A8 A8:67,24 H6:58,31 A9:52,35 H3:43,23 H4:44,46 A11:45,6',
+        'A11 A11:38,6 H3:39,17'
+      ],next([38,6],'A11 H2 H6','The center is covered but both yellow fullbacks have attacked. Red #11 can start level with #3 and race into the open lane.',[56,21],'Red #10 can receive, but the space beyond the advanced fullback is already open.'),'Look outside the midfielder who now shields the center.'),
+      response:clip([
+        'H3 H3:44,26 H4:45,44 A9:53,36 A10:56,21 A11:51,9',
+        'H6 H6:54,33 H2:48,10 H5:67,62 A11:49,7',
+        'H10 H10:66,24 A8:69,24 H6:57,30 A9:53,36 A7:50,59',
+        'H7 H7:78,9 A2:80,11 H6:57,32 H2:45,10 A11:47,6',
+        'A8 A8:67,24 H6:58,31 A9:52,35 H3:43,23 H4:44,46 A11:45,6 H2:42,10 A7:47,60 H5:72,62',
+        'A7 A7:39,61 H4:40,50'
+      ],next([39,61],'A7 H5 H2','Yellow #2 stayed home this time. The other fullback is well ahead of play, so red can send #7 down the opposite flank.',[56,21],'The short pass is on, but an early diagonal releases a runner in space.'),'Which fullback is still high?'),
+      live:'Freeze the play just before a turnover. Name the first outlet, the player blocking it and the runner who becomes available if the center is closed.'
+    },
+    {
+      title:'Beat the line or come short?',start:'66:04',score:[1,1],home:yellows,away:reds,
+      first:clip([
+        'H4 A2:60,13 A3:61,27 A4:61,41 A5:60,55 H7:50,9',
+        'H6 H6:34,36 A9:29,45 A10:30,25 H7:54,8',
+        'H3 H3:26,21 A10:32,23 A3:58,27 A2:58,13',
+        'H6 H6:37,31 A8:47,24 H7:55,8 A2:56,15 A3:57,26 A4:57,41 A5:57,55',
+        'H7 H7:68,10 A2:61,14'
+      ],next([68,10],'H7 A2 H6','Yellow #6 has time to look up. Red step toward halfway as #7 begins a run from just inside the line. Lead the runner.',[26,21],'Recycling protects the ball but wastes the early run.'),'Compare the depth of the last defender with the runner closest to the touchline.'),
+      second:clip([
+        'H4 A2:60,13 A3:61,27 A4:61,41 A5:60,55 H7:50,9',
+        'H6 H6:34,36 A9:29,45 A10:30,25 H7:54,8',
+        'H3 H3:26,21 A10:32,23 A3:60,26 A2:60,13 A8:49,27',
+        'H6 H6:37,31 A8:41,30 H7:55,8 A2:64,12 A3:65,26 A4:65,41 A5:64,55'
+      ],shirt(0,'Which red midfielder closes the passer as the back line retreats?','A8','Red #8 anticipates the return pass, denying #6 time to look up. The defenders use that time to drop and protect the long run.'),'Who has taken time away from the yellow passer?'),
+      last:clip([
+        'H4 A2:60,13 A3:61,27 A4:61,41 A5:60,55 H7:50,9',
+        'H6 H6:34,36 A9:29,45 A10:30,25 H7:54,8 H9:54,32',
+        'H3 H3:26,21 A10:32,23 A3:60,26 A2:60,13 A8:49,27 H10:47,16',
+        'H6 H6:37,31 A8:41,27 H7:55,8 A2:64,12 A3:65,26 A4:65,41 A5:64,55 H9:53,34 A6:55,47',
+        'H9 H9:49,34 A8:41,32'
+      ],next([49,34],'H9 A8 A3','The back four are dropping while #8 presses. Yellow #9 can come toward the ball in the gap between those two movements.',[26,21],'Playing backwards invites more pressure even though a forward pass is available.'),'Find the receiver between the retreat and the press.'),
+      response:clip([
+        'H4 A2:60,13 A3:61,27 A4:61,41 A5:60,55 H7:50,9',
+        'H6 H6:34,36 A9:29,45 A10:30,25 H7:54,8 H9:54,32',
+        'H3 H3:26,21 A10:32,23 A3:60,26 A2:60,13 A8:48,29 H2:31,6',
+        'H6 H6:37,31 A8:42,32 H7:55,8 A2:64,12 A3:65,26 A4:65,41 A5:64,55 H9:53,34 A6:50,35 H2:35,6 A11:55,19',
+        'H2 H2:41,6 A11:52,14'
+      ],next([41,6],'H2 A8 A6','Red #6 follows the striker and #8 blocks the straight pass. The fullback can move beyond the press while the winger pins the last line.',[26,21],'Returning to the center back keeps the ball but gives up the space outside.'),'If the striker is marked, which fullback can move beyond the press?'),
+      live:'Watch the passer before watching the runner. When the passer loses time, does the defense step up or drop? Where can a teammate receive instead?'
+    },
+    {
+      title:'When the press loses its cover',start:'79:14',score:[2,1],
+      home:'7,34 34,10 30,27 31,41 34,58 46,33 58,12 48,45 66,33 55,27 57,54',
+      away:'96,34 62,5 73,23 73,45 62,63 60,39 43,58 57,22 37,34 51,40 43,10',
+      first:clip([
+        'A1 A3:77,22 H9:69,35 H10:56,27 H7:57,14',
+        'A4 H9:70,40 A3:76,19',
+        'A1 H9:76,35 H10:62,30 A2:61,5',
+        'A3 A3:74,20 H9:72,26 H7:62,14 A8:55,24 H6:49,32',
+        'A2 A2:61,6 H7:61,11 H10:59,22 H2:41,10 A11:45,8',
+        'H10 H10:57,19 A8:54,24'
+      ],next([57,19],'H10 H7 A8','Yellow #7 presses the wide receiver while #10 anticipates the return inside. The two actions together force a turnover.',[45,8],'A pass along the line can escape, but #2 is close to the receiver.'),'Look at the red pass inside. Can a yellow arrive first?'),
+      second:clip([
+        'A1 A3:77,22 H9:69,35 H10:56,27 H7:57,14',
+        'A4 H9:70,40 A3:76,19',
+        'A1 H9:76,35 H10:62,30 A2:61,5 A6:58,30',
+        'A3 A3:74,20 H9:72,26 H7:62,14 A8:55,24 H6:49,32 A6:58,33 H10:59,30',
+        'A2 A2:61,6 H7:61,11 H10:59,31 H2:41,10 A11:45,8 A6:57,34 A8:55,22'
+      ],shirt(0,'Which yellow has been drawn toward red #6 and away from the inside lane?','H10','Red #6 moves close to the press. Yellow #10 follows him and leaves #8 available. A sprint from #7 alone no longer traps the fullback.'),'Which yellow is in a different position when red receive wide?'),
+      last:clip([
+        'A1 A3:77,22 H9:69,35 H10:56,27 H7:57,14',
+        'A4 H9:70,40 A3:76,19',
+        'A1 H9:76,35 H10:62,30 A2:61,5 A6:58,30',
+        'A3 A3:74,20 H9:72,26 H7:62,14 A8:55,24 H6:49,32 A6:58,33 H10:59,30',
+        'A2 A2:61,6 H7:61,11 H10:59,31 H2:41,10 A11:45,8 A6:57,34 A8:55,22',
+        'A8 A8:52,22 H10:57,28 H6:48,30'
+      ],next([52,22],'A8 H7 H10','The familiar pass wide is a false signal to press. With #10 occupied, #8 can receive facing forward. Yellow should delay until the inside is covered.',[45,8],'The fullback can pass down the line, but the central option opens both sides.'),'Can the player who intercepted in possession one still reach the same pass?'),
+      response:clip([
+        'A1 A3:77,22 H9:69,35 H10:56,27 H7:57,14',
+        'A4 H9:70,40 A3:76,19',
+        'A1 H9:76,35 H10:62,30 A2:61,5 A6:58,30',
+        'A3 A3:74,20 H9:72,26 H7:62,14 A8:55,24 H6:51,32 A6:58,33 H10:59,27',
+        'A2 A2:61,6 H7:61,11 H10:58,20 H2:35,21 A11:45,8 A6:57,34 A8:55,22 H6:54,32',
+        'A11 A11:38,6 H2:36,15'
+      ],next([38,6],'A11 H2 H10','Yellow #6 takes the extra player, so #10 can protect the inside again. Now #2 is too deep and narrow to intercept a pass down the line.',[74,20],'A reset invites pressure from #9. The open winger is already past the press.'),'If the inside is blocked again, compare the two players down the line.'),
+      live:'Track three identical passes to a fullback. For each one, ask whether the winger had cover inside and behind before committing to the press.'
+    }
+  ].map(match=>series(match)));
+
+  // Short prompts ask for evidence that can be found on the pitch without
+  // revealing the move, the numbers involved or the intended conclusion.
+  const questions=[
+    ['Mark the red midfield line.','Which red makes the first move toward the receiver?'],
+    ['Where has yellow created an advantage in numbers?','Which yellow is still free on the other side?'],
+    ['Which yellow run makes a turnover more dangerous?','Reposition the highlighted player to protect against a break.'],
+    ['Mark the deepest yellow outfield line.','Restore the highlighted defender to support the challenge.'],
+    ['Which red has left the biggest gap behind him?','Reposition the highlighted defender to protect the line.'],
+    ['Mark the first yellow line of pressure.','Who changes direction to rush the ball?'],
+    ['Which yellow collects the loose ball behind the challenge?','Move the highlighted player to protect against a break.'],
+    ['Mark all the yellow outlets ahead of midfield.','Which red defender has gambled by joining the attack?'],
+    ['Mark the deepest yellow outfield line.','Which yellow has moved into a new lane since the restart?'],
+    ['Which red blocks the pass into yellow #10?','Which yellow offers a new angle between the lines?'],
+    ['Which yellow draws the nearest fullback out?','Which yellow makes a new run beyond the ball?'],
+    ['Which yellow is responsible for the far side?','Adjust the highlighted defender to cover the next danger.'],
+    ['Mark the deepest yellow outfield line.','Move the highlighted defender to protect against a long pass.'],
+    ['Which red gets the first contact?','Where is yellow best placed to win the loose ball?'],
+    ['Which red arrives behind the first wave?','Move the highlighted defender to cut out the next pass.'],
+    ['Mark the deepest red outfield line.','Which red brings the ball through the press?']
+  ];
+  const forecastPrompt='Where will the next touch be? Mark a reception or interception.';
+  function variant(match,run=0){
+    const game=match.cuts&&run%2?series(match,true):match;
+    const mirror=game.cuts?[1,2].includes(run%4):run%2;
+    if(!mirror)return game;
+    const flip=p=>p&&[p[0],68-p[1]];
+    const tasks=game.tasks.map(t=>({...t,from:flip(t.from),to:flip(t.to),other:flip(t.other),
+      prompt:t.prompt.replace(/\btop\b/g,'bottom')}));
+    return {...game,mirror:true,tasks};
+  }
+  function assistance(mode,stats,game){
+    if(mode==='on')return 'guided';
+    if(mode==='off'||game.cuts)return 'analyze';
+    const solved=stats?.analysis?.filter(r=>r.best>=2/3).length||0;
+    return solved>=4?'analyze':solved?'recognize':'guided';
+  }
+
   const STEP = 2.4;
   const pad = n => String(n).padStart(2,'0');
   const clock = seconds => pad(Math.floor(seconds / 60))+':'+pad(Math.floor(seconds % 60));
@@ -408,8 +673,16 @@ window.AnalysisMode = (() => {
   const name = id => (id[0]==='H'?'Yellow ':'Red ')+'#'+id.slice(1);
 
   function build(game) {
+    const cuts=game.cuts||[0];
+    const frames=cuts.flatMap((from,i)=>buildClip(game,game.beats.slice(from,cuts[i+1])));
+    if(game.mirror){
+      for(const {players} of frames)for(const [id,[x,y]] of Object.entries(players))players[id]=[x,68-y];
+    }
+    return frames;
+  }
+  function buildClip(game,beats) {
     const starting={...shirts('H',game.home),...shirts('A',game.away)};
-    const frames=game.beats.map(beat=>{
+    const frames=beats.map(beat=>{
       const [ball,...runs]=beat.split(' ');
       const players={};
       for(const run of runs){
@@ -473,6 +746,7 @@ window.AnalysisMode = (() => {
           <canvas tabindex="0" aria-label="Match analysis pitch" aria-describedby="ma-instructions"></canvas>
           <div class="ma-telestrate" aria-hidden="true"></div>
         </div>
+        <div class="ma-cuts" hidden></div>
         <div class="ma-transport">
           <button class="ma-play" title="Play"></button>
           <button class="ma-rewind" aria-label="Replay from start" title="Replay from start">${icon('rewind')}</button>
@@ -489,6 +763,8 @@ window.AnalysisMode = (() => {
     const slot=requestAnimationFrame;
     let index,game,frames,offset,pos,lastFrame,playing,speed=1,raf,taskIndex,phase,reading,ceiling,total;
     let pick,point,results,report,cursor,keyboardIndex,dragging;
+    let level,hints,notes,clips,attempt;
+    const segment=()=>game.cuts?game.cuts.findLastIndex(begin=>pos>=begin):0;
     const review=()=>phase==='review'||phase==='summary';
     const question=()=>phase==='question';
     const onMoment=()=>Math.abs(pos-reading.at)<.02&&!playing;
@@ -504,7 +780,7 @@ window.AnalysisMode = (() => {
     function checkpoint(){
       if(results.length===game.tasks.length)return;
       saved[code(index)]={
-        phase,pos,pick:[...pick],point,
+        phase,pos,pick:[...pick],point,level,hints,notes,attempt,
         answers:results.map(item=>({point:item.point,pick:[...item.pick]}))
       };
       saved.last=index;
@@ -524,6 +800,10 @@ window.AnalysisMode = (() => {
         const pin=item?.point;
         return {pick:shirts,point:Array.isArray(pin)&&pin.length===2&&pin.every(Number.isFinite)?pin:null};
       };
+      if(Object.hasOwn(levels,data.level))level=data.level;
+      else level='guided'; // Unfinished matches played before help levels.
+      hints=hints.map((_,i)=>!!data.hints?.[i]);
+      notes=notes.map((_,i)=>typeof data.notes?.[i]==='string'?data.notes[i].slice(0,220):'');
       const answers=[];
       for(const item of data.answers){
         const task=game.tasks[answers.length],answer=choice(item);
@@ -537,6 +817,8 @@ window.AnalysisMode = (() => {
         reveal(taskIndex);
         seek(data.pos);
         track();
+      }else if(data.phase==='watch'&&game.cuts&&results.length){
+        watch(results.length);seek(data.pos);checkpoint();
       }else if(data.phase==='question'||results.length)ask(results.length,choice(data),data.pos);
       else {seek(data.pos);track()}
       return true;
@@ -546,20 +828,41 @@ window.AnalysisMode = (() => {
     window.addEventListener('pagehide',checkpoint);
     function options(){
       chooser.replaceChildren();
+      const sets=['Single sequence','Three possessions'].map(label=>{
+        const group=document.createElement('optgroup');
+        group.label=label;chooser.append(group);
+        return group;
+      });
       games.forEach((g,n)=>{
         const done=api.previous(code(n));
-        chooser.add(new Option('Match '+pad(n+1)+(saved[code(n)]?' •':done?' ✓':''),n));
+        sets[g.cuts?1:0].append(new Option('Match '+pad(n+1)+(saved[code(n)]?' •':done?' ✓':''),n));
       });
       chooser.value=index;
     }
     function begin(n){
       if(game)checkpoint();
-      index=n;game=games[n];frames=build(game);
+      index=n;
+      attempt=saved[code(n)]?.attempt??api.previous(code(n))?.plays??0;
+      game=variant(games[n],attempt);
+      level=assistance(api.assistance,api.stats?.(),game);
+      hints=game.tasks.map(()=>false);notes=game.tasks.map(()=>'');
+      frames=build(game);
+      clips=game.cuts?.map((start,i)=>frames.slice(start,game.cuts[i+1]));
+      const cuts=$('.ma-cuts');
+      cuts.hidden=!clips;
+      cuts.replaceChildren();
+      game.cuts?.forEach((start,i)=>{
+        const button=document.createElement('button');
+        button.textContent='Play '+(i+1);
+        button.setAttribute('aria-label','Replay possession '+(i+1));
+        button.onclick=()=>seek(start,true);
+        cuts.append(button);
+      });
       const [mins,secs]=game.start.split(':').map(Number);
       offset=mins*60+secs;
       total=0;results=[];report=null;taskIndex=0;reading=game.tasks[0];
       phase='watch';pick=new Set();point=cursor=dragging=null;
-      ceiling=game.tasks.at(-1).at;
+      ceiling=game.cuts?reading.at:game.tasks.at(-1).at;
       $('.ma-score strong').textContent=game.score.join(' : ');
       field.classList.remove('ma-active');
       options();resetOverlay();
@@ -567,17 +870,36 @@ window.AnalysisMode = (() => {
       if(!restore(saved[code(n)])){seek(0);track()}
       jump();
     }
+    const levels={guided:'Guided',recognize:'Recognize',analyze:'Analyze'};
     function watchPanel(){
-      const started=playing||pos>0;
+      const cut=game.cuts?.[taskIndex]||0;
+      const started=playing||pos>cut;
+      const seconds=Math.round((ceiling-cut)*STEP);
+      const skip=taskIndex?'Skip to the read':'Skip to the first read';
+      const heading=game.cuts?['What is the plan?','What changed?','How will they adapt?'][taskIndex]:'Read the game';
+      const instructions=game.cuts?
+        ['Compare three possessions from the same match. Predict the next touch, then watch for a response.',
+         'Watch the same situation a few minutes later. Which player is doing something different?',
+         'Test your first idea against this new shape. Is the same option still open?'][taskIndex]:
+        'Yellow attack right. Red attack left. Follow one team away from the ball. What are they trying to do?';
       panel.innerHTML=`
-        <div class="ma-label">Watch · ${Math.round(ceiling*STEP)} seconds <span>${index+1} / ${games.length}</span></div>
-        <h2>Read the game</h2>
-        <p>Yellow attack right. Red attack left. Follow one team away from the ball. What keeps happening?</p>
-        <button class="primary ma-watch">${playing?'Skip to the first read':icon('play')+(started&&pos<ceiling?' Resume the match':' Watch the match')}</button>
-        ${started&&!playing?'<button class="ma-clue">Skip to the first read</button>':''}
-        <div class="ma-note" id="ma-instructions">${started?'The first question opens when the clock stops. Watch for repeated movements before the final pass.':'Three decisions follow the clip. You can pause, replay or speed up at any time.'}</div>`;
-      $('.ma-watch').onclick=()=>playing?ask(0):toggle();
-      if(started&&!playing)$('.ma-clue').onclick=()=>ask(0);
+        <div class="ma-label">${game.cuts?'Possession '+(taskIndex+1)+' of 3':'Watch'} · ${seconds}s <span>${index+1} / ${games.length}</span></div>
+        <h2>${heading}</h2>
+        <p>${instructions}</p>
+        <button class="primary ma-watch">${playing?skip:icon('play')+(started&&pos<ceiling?' Resume':game.cuts?' Watch possession '+(taskIndex+1):' Watch the match')}</button>
+        ${started&&!playing?'<button class="ma-clue">'+skip+'</button>':''}
+        ${taskIndex?'':`<label class="ma-level">This match<select aria-label="Help for this match">${Object.entries(levels).map(([v,label])=>`<option value="${v}"${v===level?' selected':''}>${label}</option>`).join('')}</select></label>`}
+        <div class="ma-note" id="ma-instructions">${level==='guided'?'Detailed prompts point out what to watch.':level==='recognize'?'Shorter prompts. Ask for a hint if you need one.':'Make three reads on your own. Explanations follow in the report.'} ${game.cuts?'Yellow attack right. Red attack left.':'You can pause or replay.'}</div>`;
+      $('.ma-watch').onclick=()=>playing||pos>=ceiling?ask(taskIndex):toggle();
+      if(started&&!playing)$('.ma-clue').onclick=()=>ask(taskIndex);
+      if(!taskIndex)$('.ma-level select').onchange=e=>{level=e.target.value;checkpoint();watchPanel()};
+    }
+    function watch(n){
+      phase='watch';taskIndex=n;reading=game.tasks[n];
+      ceiling=reading.at;pick=new Set();point=cursor=dragging=null;
+      field.setAttribute('aria-label','Match analysis pitch');
+      resetOverlay();seek(game.cuts[n],!matchMedia('(prefers-reduced-motion: reduce)').matches);
+      jump();track();
     }
     function seek(t,advance=false){
       pos=clamp(t,ceiling);run(advance);
@@ -592,7 +914,7 @@ window.AnalysisMode = (() => {
       if(phase==='watch')watchPanel();
     }
     function toggle(){
-      if(pos>=ceiling)seek(review()?Math.max(0,reading.at-2):0,true);
+      if(pos>=ceiling)seek(review()?Math.max(0,reading.at-2):game.cuts?.[taskIndex]||0,true);
       else run(!playing);
     }
     play.onclick=toggle;
@@ -609,7 +931,7 @@ window.AnalysisMode = (() => {
         pos=Math.min(ceiling,pos+Math.min(120,Math.max(0,now-lastFrame))*speed/(1000*STEP));
         if(pos>=ceiling){
           run(false);
-          if(phase==='watch')ask(0);
+          if(phase==='watch')ask(taskIndex);
         }
         render();
       }else if(camera.dirty())render();
@@ -621,14 +943,21 @@ window.AnalysisMode = (() => {
       return [frozen,frozen];
     }
     function render(){
-      const now=clock(offset+pos*STEP);
+      const part=segment(),start=game.cuts?.[part]??0;
+      const now=clock(offset+part*154+(pos-start)*STEP);
+      if(clips)for(const [i,b] of Array.from($('.ma-cuts').children).entries()){
+        b.disabled=game.cuts[i]>ceiling;
+        if(b.getAttribute('aria-current')!==String(i===part))b.setAttribute('aria-current',String(i===part));
+      }
       if($('time').textContent!==now)$('time').textContent=now;
       slider.value=pos;
       slider.style.setProperty('--played',pos/ceiling*100+'%');
       $('.ma-time').textContent=clock(pos*STEP);
       const stop=onMoment(),task=reading;
       const pausedOnKey=!playing&&Math.abs(pos-ceiling)<.02;
-      let sequence=frames,time=pos;
+      // Hold the last frame at a cut. Interpolating through the restart
+      // would show players teleporting and the ball crossing the entire field.
+      let sequence=clips?clips[part]:frames,time=Math.min(pos-start,sequence.length-1);
       let track=new Set(),pin=null,target=null,trail=false;
       if(question()){
         const available=!pick.size&&!point;
@@ -682,20 +1011,47 @@ window.AnalysisMode = (() => {
       return `<svg viewBox="0 0 100 68" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width=".55" stroke-dasharray="1.25 1"/></svg>`;
     }
     function resetOverlay(){$('.ma-telestrate').replaceChildren()}
+    // A hypothesis is for reflection, never a keyword test. Keep it on this
+    // device only while a match is unfinished and render it as plain text.
+    const noteLabels=['What are they trying to do?','','Would you change your plan?'];
+    function noteField(n){
+      if(n===1||level==='guided'&&!game.cuts)return '';
+      return `<details class="ma-theory"${notes[n]?' open':''}>
+        <summary>${n?'Revise my plan':'Note my theory'} · optional</summary>
+        <label>${noteLabels[n]}<textarea rows="2" maxlength="220" placeholder="${n?'My response would be…':'I think they want to…'}"></textarea></label>
+        <div>Compare in the report. Private, unscored and cleared when you leave the finished match.</div>
+      </details>`;
+    }
     function ask(n,choice={},at){
       taskIndex=n;reading=game.tasks[n];phase='question';
       pick=choice.pick||new Set();point=choice.point||null;cursor=dragging=null;keyboardIndex=-1;
       ceiling=reading.at;
       field.classList.add('ma-active');
-      const {type,prompt}=reading;
+      const {type}=reading;
+      const guided=level==='guided'||hints[n];
+      const direct=game.cuts&&type==='forecast'?reading.question+' '+forecastPrompt:reading.prompt;
+      const short=type==='forecast'?forecastPrompt:reading.question||questions[index][n];
+      const heading=guided?action[type]:level==='recognize'?{...action,zone:'Mark the space'}[type]:
+        ['What is the plan?',game.cuts?'What changed?':'Find the evidence','What comes next?'][n];
       panel.innerHTML=`
-        <div class="ma-label">Read ${n+1} of 3 <span>${total} / 6 points</span></div>
-        <h2>${action[type]}</h2>
-        <p class="ma-prompt">${prompt}</p>
+        <div class="ma-label">${game.cuts?'Possession':'Read'} ${n+1} of 3 · ${hints[n]?'Hint used':levels[level]} <span>${total} / 6 points</span></div>
+        <h2>${heading}</h2>
+        <p class="ma-prompt">${guided?direct:short}</p>
         <div class="ma-entry" id="ma-instructions"></div>
         <button class="ma-check primary"></button>
-        <div class="ma-mini"><button class="ma-clue">${icon('replay')} Replay lead-up</button><button class="ma-clear">Clear</button></div>`;
-      $('.ma-clue').onclick=()=>seek(Math.max(0,reading.at-2),true);
+        <div class="ma-mini">
+          <button class="ma-clue">${icon('replay')} Replay${game.cuts?'':' lead-up'}</button>
+          ${guided?'':'<button class="ma-hint">Hint</button>'}
+          <button class="ma-clear">Clear</button>
+        </div>
+        ${noteField(n)}`;
+      const note=$('.ma-theory textarea');
+      if(note){
+        note.value=notes[n];
+        note.oninput=()=>{notes[n]=note.value;checkpoint()};
+      }
+      $('.ma-clue').onclick=()=>seek(game.cuts?.[n]??Math.max(0,reading.at-2),true);
+      if(!guided)$('.ma-hint').onclick=()=>{hints[n]=true;ask(n,{pick,point})};
       $('.ma-clear').onclick=()=>ask(n);
       $('.ma-check').onclick=()=>onMoment()?submit():seek(reading.at);
       if(type==='shirt'||type==='line')field.setAttribute('aria-label','Select shirts. Use arrow keys to cycle players and Space to choose.');
@@ -764,49 +1120,76 @@ window.AnalysisMode = (() => {
         delete saved[code(index)];
         delete saved.last;
         persist();
-        report=api.complete({id:code(index),score:total,max:6,title:game.title});
+        const assisted=level!=='analyze'||hints.some(Boolean);
+        const unaidedScore=results.reduce((sum,r,i)=>sum+(hints[i]||level!=='analyze'?0:r.score),0);
+        report=api.complete({id:code(index),score:total,max:6,title:game.title,
+          assisted,independent:!assisted,extended:!!game.cuts,unaidedScore});
         options();
       }
       reveal(taskIndex);
       checkpoint();
     }
     function reveal(i){
-      phase='review';reading=game.tasks[i];
+      const phaseBefore=phase;phase='review';reading=game.tasks[i];
       const item=results[i];point=item.point;pick=item.pick;
       const forecast=reading.type==='forecast';
       field.classList.remove('ma-active');
       ceiling=reading.at+(forecast?1:0);
-      const current=i===taskIndex;
+      const complete=results.length===game.tasks.length;
+      const current=!complete||phaseBefore==='question';
+      const held=level==='analyze'&&!complete;
       const desc=pick.size?(item.score===2?'You found '+reading.targets.map(name).join(', ')+'.':'You chose '+[...pick].map(name).join(', ')+'. Look for '+reading.targets.map(name).join(', ')+'.'):
         reading.type==='fix'?'Blue marks your position. Green shows the suggested cover.':'Blue marks your read. Green shows the example.';
       panel.innerHTML=`
-        <div class="ma-label">Read ${i+1} of 3 <span>${action[reading.type]}</span></div>
+        <div class="ma-label">Read ${i+1} of 3 <span>${hints[i]?'Hint used':held?'Analyze':action[reading.type]}</span></div>
         <h2 class="ma-earned-${item.score}">${item.result} · ${item.score}/2</h2>
-        <p>${item.alt?reading.reason+' ':''}${reading.why}</p>
-        <button class="ma-next primary">${!current?'Back to report':i===2?'View match report':'Next read'} ${icon('arrow')}</button>
+        <p>${held?'Keep your theory in mind. Compare it with the full explanation after the third read.':(item.alt?reading.reason+' ':'')+reading.why}</p>
+        <button class="ma-next primary">${!current?'Back to report':i===2?'View match report':game.cuts?'Next possession':'Next read'} ${icon('arrow')}</button>
         <button class="ma-clue">${icon('replay')} Replay the evidence</button>
         <div class="ma-note" id="ma-instructions">${desc}</div>`;
       $('.ma-clue').onclick=()=>seek(Math.max(0,reading.at-2),true);
-      $('.ma-next').onclick=()=>current&&i<2?ask(i+1):summary();
+      $('.ma-next').onclick=()=>{
+        if(!current||i===2)summary();
+        else if(game.cuts)watch(i+1);
+        else ask(i+1);
+      };
       resetOverlay();seek(forecast&&!matchMedia('(prefers-reduced-motion: reduce)').matches?reading.at:ceiling,forecast);jump();
     }
     function summary(){
       phase='summary';
+      reading=game.tasks.at(-1);
+      ceiling=reading.at+1;point=results.at(-1).point;pick=results.at(-1).pick;
       resetOverlay();seek(ceiling);
       const next=games.map((_,i)=>(i+index+1)%games.length).find(i=>!api.previous(code(i)))??(index+1)%games.length;
       const finished=games.filter((g,i)=>api.previous(code(i))).length;
       panel.innerHTML=`
         <div class="ma-label">Match report <span>${total} / 6 points${report?.earned?' · +'+report.earned+' XP':''}</span></div>
         <h2>${game.title}</h2>
+        <div class="ma-summary-help">${level==='analyze'&&!hints.some(Boolean)?'Independent read':levels[level]+(hints.some(Boolean)?' · Used hints':' · With prompts')}</div>
+        <div class="ma-comparison"></div>
         <div class="ma-label">Watch it live</div>
         <p id="ma-instructions">${game.live}</p>
         <button class="ma-next primary">Next match ${icon('arrow')}</button>
-        <div class="ma-mini"><button class="ma-retry">${icon('replay')} Retry</button><button class="ma-another">Next match ${icon('arrow')}</button></div>
+        <div class="ma-mini"><button class="ma-retry">${icon('replay')} ${game.cuts?'Try a variation':'Retry'}</button><button class="ma-another">Next match ${icon('arrow')}</button></div>
         <div class="ma-recaps">
           <div class="ma-label">Review your decisions</div>
           ${game.tasks.map((t,i)=>`<button><span>${action[t.type]}</span><b class="ma-earned-${results[i].score}">${results[i].score}/2</b>${icon('chevron')}</button>`).join('')}
         </div>
         <small>${report?.rankUp?'Promoted to '+report.rankUp+' · ':''}${finished} of ${games.length} matches reviewed</small>`;
+      const comparison=$('.ma-comparison');
+      for(const [i,label] of [[0,'Your first read'],[2,'Your revised plan']]){
+        if(!notes[i].trim())continue;
+        const title=document.createElement('strong'),note=document.createElement('p');
+        title.textContent=label;
+        note.textContent=notes[i];
+        comparison.append(title,note);
+      }
+      if(level==='analyze'||game.cuts||notes.some(Boolean)){
+        const title=document.createElement('strong'),explanation=document.createElement('p');
+        title.textContent=game.cuts?'What changed':'The tactical idea';
+        explanation.textContent=game.tasks.map(t=>t.why).join(' ');
+        comparison.append(title,explanation);
+      }
       const another=()=>begin(next);
       if(!api.next?.($('.ma-next'))){
         $('.ma-next').onclick=another;
@@ -829,5 +1212,5 @@ window.AnalysisMode = (() => {
       cancelAnimationFrame(raf);camera.dispose();
     };
   }
-  return {open,games,build,grade};
+  return {open,games,build,grade,variant,assistance};
 })();

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { resolve } = require('node:path');
 global.window = global;
 const dir = resolve(process.argv[2] || __dirname);
-for (const file of ['build-up','without-ball','final-third','foundations','klopp','ancelotti','simeone','guardiola','mourinho','ferguson','course']) {
+for (const file of ['build-up','without-ball','final-third','foundations','klopp','ancelotti','simeone','guardiola','mourinho','ferguson','course','reads']) {
   require(resolve(dir,file+'.js'));
 }
 const { clips, levels, coaches, path } = Course;
@@ -65,6 +65,16 @@ for (const [i,c] of clips.entries()) {
     const p=alternate.at(-1).point;
     assert.ok(Math.hypot(p[0]-c.answer[0],p[1]-c.answer[1])>8.25,name+' overlapping solutions');
   }
+}
+// Replays may change the shape or swap flanks. Actual recipients must
+// still meet the transformed targets and both predictions must stay distinct.
+for(const clip of clips)for(let run=0;run<4;run++){
+  const c=FilmReads.variant(clip,run);
+  const freeze=play(c.start,c.build,c.title).at(-1).shape;
+  const outcome=play(freeze,c.finish,c.title);
+  const second=play(freeze,c.alternate,c.title).at(-1).point;
+  assert.ok(outcome.some(f=>f.point[0]===c.answer[0]&&f.point[1]===c.answer[1]));
+  if(c.coach||c.index>=108)assert.ok(Math.hypot(second[0]-c.answer[0],second[1]-c.answer[1])>8.25,c.title+' overlapping targets');
 }
 for(const coach of coaches){
   const set=path(coach.key);

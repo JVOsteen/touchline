@@ -24,24 +24,31 @@ window.Journey=(()=>{
     save();
   }
   // Each row teaches a pattern, varies the task, then tests transfer.
-  // The first four culminate in the four fixtures of the Manager campaign.
+  // The opening cup introduces coaching. Later fixtures revisit a pattern from both sides.
   const units=[
     ['foundations',1,'build-2','analysis-02','manager-0','study-1'],
-    ['foundations',24,'drill-0','analysis-15','manager-1'],
+    ['foundations',24,'drill-0','analysis-15','manager-1','study-6'],
     ['foundations',19,'drill-1','analysis-01','manager-2','study-0'],
     ['foundations',10,'build-1','analysis-06','manager-3','study-4'],
-    ['foundations',5,'build-3','analysis-11'],
-    ['foundations',7,'build-6','analysis-12'],
-    ['foundations',13,'build-4','analysis-10'],
-    ['foundations',26,'build-5','analysis-08'],
-    ['foundations',29,'drill-2','analysis-03'],
-    ['foundations',22,'drill-3','analysis-13'],
-    ['simeone',9,'analysis-04','study-2'],
-    ['guardiola',18,'analysis-05','study-5'],
+    ['foundations',5,'build-3','analysis-11','study-11'],
+    ['foundations',7,'build-6','analysis-12','study-7'],
+    ['mourinho',23,'analysis-18','manager-4','study-14'],
+    ['simeone',9,'analysis-04','manager-5','study-2'],
+    ['foundations',13,'build-4','analysis-10','manager-6','study-8'],
+    ['guardiola',18,'analysis-05','manager-7','study-5'],
+    ['ancelotti',12,'study-16'],
+    ['foundations',26,'build-5','analysis-08','study-9'],
+    ['foundations',29,'drill-2','analysis-03','study-10'],
+    ['klopp',3,'analysis-20','manager-8','study-15'],
     ['foundations',14,'drill-4','analysis-09'],
-    ['foundations',15,'analysis-14'],
     ['foundations',12,'drill-5','analysis-16'],
-    ['guardiola',32,'analysis-07','study-3']
+    ['guardiola',13,'analysis-17','manager-9'],
+    ['foundations',22,'drill-3','analysis-13','study-13'],
+    ['mourinho',13,'analysis-19','study-17'],
+    ['foundations',15,'analysis-14','manager-10','study-12'],
+    ['ferguson',18,'analysis-21'],
+    ['guardiola',32,'analysis-07','study-3'],
+    ['klopp',26,'analysis-22','manager-11']
   ];
   let plans;
   function init(data){
@@ -61,9 +68,10 @@ window.Journey=(()=>{
       save();
     }
   }
+  function assistance(){return film.assistance || (film.noHints?'off':'auto')}
   function snapshot(data){
     const {index,path,attempt,failed,blind,guided,sideSession}=data;
-    return {index,path,attempt,failed,blind,guided,type:sideSession||(guided?'tutorial':'course'),side:!!sideSession};
+    return {index,path,attempt,failed,blind,guided,support:data.support,hints:data.hints,variant:data.variant,type:sideSession||(guided?'tutorial':'course'),side:!!sideSession};
   }
   function footage(index){
     const activity=plans.find(steps=>steps[0]===id('film',index))?.find(step=>step.startsWith('study-'));
@@ -87,34 +95,38 @@ window.Journey=(()=>{
     // Space out reviews without letting a backlog crowd out new situations.
     if(state.reviewDay!==new Date().toDateString()){
       const due=Training.review?.();
-      if(due!=null)return {mode:'film',index:due,type:'practice',blind:true};
+      if(due!=null)return {mode:'film',index:due,type:'practice',review:true};
     }
     const pending=plans.flat().find(step=>!complete(step));
     if(pending)return decode(pending);
     const item=Training.recommendation();
-    return {mode:'film',index:item.index,blind:film.noHints||Training.isDue(item.index),type:'practice'};
+    return {mode:'film',index:item.index,review:Training.isDue(item.index),type:'practice'};
   }
   function describe(item,resume){
     const {mode,index,phase}=item;
     let label,title,detail;
     if(mode==='film'){
       const clip=Course.clips[index];
-      if(!resume&&!item.type&&film.noHints)item.blind=true;
       const first=clip===Course.path('foundations')[0]&&!Object.keys(film.best).length;
-      const guided=item.type==='tutorial'||(!resume&&first&&!item.type);
-      if(guided){item.type='tutorial';item.blind=false}
-      const kind={daily:'Daily challenge',tutorial:'Guided lesson',practice:item.blind?'Review':'Practice',study:'Film study'};
-      label='Film Room · '+(kind[item.type]||(item.blind?'No hints':(clip.coach?.short||'Foundations')+' '+pad(clip.number)));
-      title=item.blind?'Read the play':guided?'Read the game':clip.title;
-      detail=item.attempt?'Prediction 2 of 2. Find the new opening.':guided?'Watch the move, predict the pass and see what changes.':item.blind?'Read the situation without hints.':clip.topic;
+      const guided=item.type==='tutorial'||(!resume&&first&&!item.type&&assistance()!=='off');
+      if(guided)item.type='tutorial';
+      item.support=guided?'learn':resume?(item.support||(item.blind?'analyze':'learn')):Training.levelFor(index,assistance());
+      item.blind=item.support==='analyze';
+      const kind={tutorial:'Guided lesson',daily:'Daily challenge',practice:item.review?'Review':'Practice',study:'Film study'};
+      const stage={learn:'Learn',recognize:'Recognize',analyze:'Analyze'}[item.support];
+      label='Film Room · '+(kind[item.type]||stage);
+      title=guided?'Read the game':item.support==='learn'?clip.title:item.blind?'Read the play':'Spot the change';
+      detail=item.attempt?'Prediction 2 of 2. Find the new opening.':guided?'Watch the move, predict the pass and see what changes.':
+        item.blind?'Predict without clues. Ask for a hint if you get stuck.':item.support==='recognize'?'One clue this time. Follow the movement.':clip.topic;
     }else if(mode==='analysis'){
       label='Match Analysis · Match '+pad(index+1);
-      title=resume?'Read '+(phase||1)+' of 3':'Spot the pattern';
+      title=resume?(index>=16?'Play ':'Read ')+(phase||1)+' of 3':index>=16?'Read three attacks':'Spot the pattern';
       detail=resume?'Pick up the match where you left it.':'Follow the players off the ball. Make three reads.';
     }else if(mode==='manager'){
-      label='Manager · Fixture '+(index+1);
-      title=ManagerMode.matches[index].title;
-      detail=(resume?'Phase '+phase+' of 3. ':'')+ManagerMode.matches[index].goal;
+      label='Manager · Coach';
+      const preview=ManagerMode.preview(index,assistance());
+      title=preview.title;
+      detail=resume?'Phase '+(phase||1)+' of 3. Continue your match against '+ManagerMode.matches[index].club+'.':preview.detail;
     }else if(mode==='build'){
       label='Film Room · Passing drill';
       title=BuildMode.cases[index][0];
@@ -125,7 +137,7 @@ window.Journey=(()=>{
       detail='Read the shape and solve one move on the pitch.';
     }else if(mode==='study'){
       label='Film Room · Match footage';
-      title=StudyMode.cases[index].name;
+      title=StudyMode.title(index,assistance());
       detail=StudyMode.cases[index].match+' · Optional UEFA video';
     }else if(mode==='academy'){
       label='Film Room · Academy';title=item.title;detail='Return to your puzzle.';
@@ -156,5 +168,5 @@ window.Journey=(()=>{
     button.onclick=()=>{button.closest('dialog')?.close();play()};
     return true;
   }
-  return {init,track,finish,current,play,next,snapshot,units,footage,recent};
+  return {init,assistance,track,finish,current,play,next,snapshot,units,footage,recent};
 })();

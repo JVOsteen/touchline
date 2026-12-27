@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101627">
-  <meta name="description" content="Read anonymous 11v11 sequences, manage a match, build passing moves and study six coaches through 224 tactical scenarios.">
+  <meta name="description" content="Read 11v11 sequences, learn from 224 tactical scenarios and coach a 12-match season. Get fewer clues as you improve.">
   <title>Touchline | Soccer tactics</title>
   <link rel="icon" href="touchline.svg" type="image/svg+xml">
   <link rel="icon" sizes="192x192" href="touchline-192.png" type="image/png">
@@ -122,16 +122,18 @@
     </button>
     <button data-mode="analysis">
       <svg viewBox="0 0 180 113" aria-hidden="true"><g fill="none" stroke="#8bf6ec" stroke-width="2"><path d="M14 18h140v81H14zM84 18v81M14 36h22v45H14m140 0h-22V36h22" opacity=".5"/><circle cx="84" cy="58" r="14" opacity=".5"/><path d="M63 36L104 52L70 80Z" stroke-dasharray="4 3"/><circle cx="81" cy="55" r="40" stroke-width="4"/><path d="M110 83l30 30" stroke-width="10"/></g><g fill="#ffe068" stroke="#163a4a" stroke-width="2"><circle cx="63" cy="36" r="7"/><circle cx="104" cy="52" r="7"/><circle cx="70" cy="80" r="7"/></g><g fill="#ff837d"><circle cx="76" cy="53" r="5"/><circle cx="95" cy="72" r="5"/><circle cx="120" cy="32" r="5"/></g></svg>
-      <span class="call"><b>Match Analysis</b><span>Spot patterns without hints.</span></span>
+      <span class="call"><b>Match Analysis</b><span>Read the play across attacks.</span></span>
     </button>
     <button data-mode="manager">
       <svg viewBox="0 0 180 113" aria-hidden="true"><g transform="rotate(-12 90 60)" stroke-linejoin="round"><rect x="34" y="10" width="108" height="125" rx="8" fill="#21335d" stroke="#aebce9" stroke-width="3"/><path d="M43 90V24h90v66zM73 24v20h30V24M44 90h89" fill="#204659" stroke="#8bbfd1" stroke-width="1.6"/><rect x="68" y="3" width="40" height="16" rx="4" fill="#ffe393"/><g fill="none" stroke-width="2.5" stroke="#7bf7dd"><path d="M55 82Q57 52 89 60L109 36M98 37l12-2 1 12"/><path d="M84 83l36-19" stroke-dasharray="4 4"/></g><g fill="#ffdc48" stroke="#11274e" stroke-width="2"><circle cx="55" cy="82" r="7"/><circle cx="89" cy="60" r="7"/><circle cx="121" cy="64" r="7"/></g><path d="M61 35l11 11m0-11L61 46m36 26 10 10m0-10-10 10" stroke-width="4" stroke="#ff9187" stroke-linecap="round"/></g></svg>
-      <span class="call"><b>Manager</b><span>Call the shots across four matches.</span></span>
+      <span class="call"><b>Manager</b><span>Coach a 12-match season.</span></span>
     </button>
   </section>
 </main>
 <dialog id="moreMenu" aria-labelledby="moreTitle">
   <div class="bar"><h2 id="moreTitle">More</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="roomSetting"><label for="gameHints">Game hints</label><select id="gameHints"></select></div>
+  <p id="hintTip"></p>
   <div class="menuRows">
     <button id="dictionary"><i data-icon="book"></i>Glossary</button>
     <button id="notebook"><i data-icon="notes"></i>Match notes</button>
@@ -140,7 +142,7 @@
 </dialog>
 <dialog id="room" aria-labelledby="roomTitle">
   <div class="bar"><h2 id="roomTitle">Film Room</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
-  <div class="roomSetting"><label for="guidance">Lesson hints</label><select id="guidance"><option value="on">Guided</option><option value="off">No hints</option></select></div>
+  <div class="roomSetting"><label for="guidance">Game hints</label><select id="guidance"><option value="auto">Adaptive</option><option value="on">Guided</option><option value="off">No hints</option></select></div>
   <div id="paths" class="menuRows">
     <button data-path="foundations"><i data-icon="pitch"></i><span><b>Foundations</b><small>Learn the tactical basics</small></span><strong></strong></button>
     <button id="managers"><i data-icon="coach"></i><span><b>Study a coach</b><small>Six coaching styles</small></span><strong></strong></button>
@@ -216,6 +218,7 @@
       <div id="decision">
         <p id="prompt"></p>
         <button class="primary" id="confirm"></button>
+        <button id="askHint" hidden>Show hint</button>
       </div>
       <div id="retry" hidden><button class="primary" id="retryPin">Try again</button><button id="reveal">Show answer</button></div>
       <div id="debrief" hidden></div>
@@ -260,6 +263,10 @@
   <h3>2. Tap the pitch</h3><p>When play stops, tap where you think the next action happens. Your blue pin can move until you check it. Land inside the green target to match the example. Other choices can also work.</p>
   <h3>3. See what changes</h3><p>An adjustment is a change of plan. For example, a defender might move wider to stop a winger. Find the new opening, then compare the two plays.</p>
   <p>The score and clock describe a practice situation. A different move can be useful even if it misses the predicted outcome.</p>
+  <details><summary>How hints fade</summary>
+    <p><strong>Learn.</strong> Follow a specific player. <strong>Recognize.</strong> Use one clue to find the opening. <strong>Analyze.</strong> Read the play without a prompt that gives away the pattern. <strong>Coach.</strong> Try your own plan in Manager and respond to the opposition.</p>
+    <p>Adaptive hints fade as you solve clips, read matches and progress through the season. Use More to choose Guided or No hints for new activities. The tutorial always helps. Asking for a hint still earns practice credit.</p>
+  </details>
   <details><summary>More ways to play</summary><p>Watch an anonymous sequence in Match Analysis. In Manager, change your team’s setup and respond to the opposition. Build an attack lets you combine passes. Match footage pairs drills with real UEFA clips.</p></details>
   <h3>Earn stars</h3><p>Finish both predictions for a star and earn another for each one correct on the first try. A first completion earns 5 XP. Each new first-try hit earns 10 XP once per prediction. Retry to learn, then replay to improve.</p>
   <details><summary>Analysis tools</summary><p>Use Tools to track up to three players, switch movement trails on or off and highlight areas of the pitch. Tap an underlined word for an illustrated definition. Each example is an original illustration with a link to further reading.</p></details>
@@ -293,6 +300,12 @@
   <form id="entry">
     <label>Match and minute<input id="matchName" placeholder="Teams, time, score" maxlength="90" required></label>
     <label>What keeps happening?<textarea id="observation" placeholder="When the ball goes to … the far winger …" required maxlength="600"></textarea></label>
+    <details id="liveTest"><summary>Test it over three possessions</summary>
+      <p>Watch the same team. Before the next pass, say what you expect. Record what actually happened, including any exceptions.</p>
+      <label>First possession<input id="pos1" placeholder="What started the move?" maxlength="180"></label>
+      <label>Second possession<input id="pos2" placeholder="Did the same movement happen?" maxlength="180"></label>
+      <label>Third possession<input id="pos3" placeholder="What did the other team change?" maxlength="180"></label>
+    </details>
     <label>What changed your read?<textarea id="counter" placeholder="After the change, I saw …" maxlength="600"></textarea></label>
     <button class="primary">Save observation</button>
   </form>
