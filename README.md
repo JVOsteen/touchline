@@ -5,7 +5,8 @@
 
 <p align="center">
   <strong>Read the game before the pass.</strong><br>
-  An interactive soccer tactics game for phones and computers.
+  An interactive soccer tactics game for phones and computers.<br>
+  Created by <a href="https://jvosteen.github.io/">Joshua Vera O’Steen</a>.
 </p>
 
 <p align="center">
